@@ -1,0 +1,18 @@
+{
+  "name": "Yvy Marãey — ¿La Tierra Sin Mal?",
+  "short_name": "Yvy Marãey",
+  "description": "Librojuego interactivo de terror y supervivencia en Posadas, Misiones.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c0d0d",
+  "theme_color": "#1c0d0d",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=IM+Fell+English:ital@0;1&display=swap');
+
+body {
+    /* Color base Barro Ñaú Oscuro */
+    background-color: #2b1111; 
+    /* Textura de ruido/granulado creada directamente en código */
+    background-image: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.12"/%3E%3C/svg%3E');
+    
+    font-family: 'IM Fell English', 'Georgia', serif;
+    color: #e8dcc8; /* Color letra: Hueso/Pergamino */
+    text-align: center;
+    padding: 20px;
+    margin: 0;
+    padding-bottom: 100px;
+}
+
+.narrativa {
+    font-size: 1.4rem;
+    line-height: 1.7;
+    text-align: justify;
+}
+
+/* Estilos de la Portada */
+.titulo-juego {
+    font-family: 'Cinzel', serif;
+    font-size: 3.2rem;
+    color: #c4995c;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+    margin-bottom: 0;
+    margin-top: 15vh;
+}
+
+.subtitulo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    color: #a36b6b;
+    margin-top: 5px;
+    margin-bottom: 40px;
+}
+
+.autor {
+    font-size: 1.2rem;
+    font-style: italic;
+    color: #8c7353;
+}
+
+/* Campos para ingresar nombres */
+.input-rol {
+    background-color: #1a0a0a;
+    border: 1px solid #733c3c;
+    color: #c4995c;
+    font-family: 'IM Fell English', serif;
+    font-size: 1.3rem;
+    padding: 10px;
+    margin: 10px 0;
+    width: 80%;
+    max-width: 300px;
+    text-align: center;
+    border-radius: 3px;
+}
+.input-rol:focus {
+    outline: none;
+    border-color: #c4995c;
+}
+
+/* Efecto de aparición suave */
+.texto-nuevo {
+    margin-top: 30px;
+    animation: aparecer 0.8s ease-in;
+}
+
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* El separador visual con una cruz jesuítica estilizada */
+.separador {
+    text-align: center;
+    font-size: 2rem;
+    color: #a36b6b;
+    margin: 20px 0;
+}
+
+.boton-decision {
+    background-color: #1a0a0a; 
+    border: 2px solid #733c3c; 
+    color: #e8dcc8; 
+    font-family: 'IM Fell English', serif;
+    font-size: 1.2rem;
+    font-weight: bold;
+    padding: 15px 30px;
+    margin: 15px auto;
+    cursor: pointer;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.6); 
+    border-radius: 4px;
+    width: 95%;
+    max-width: 350px;
+    display: block;
+    transition: all 0.3s;
+}
+
+.boton-decision:active {
+    background-color: #4a1919;
+    box-shadow: none;
+    transform: translateY(3px);
+}
