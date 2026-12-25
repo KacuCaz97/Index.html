@@ -8,8 +8,7 @@
 // 1. Estado global y estadísticas
 let stats = {};
 
-function reiniciarStats() {
-    // Guardado automático en localStorage
+// Guardado automático en localStorage (ámbito global)
 const CLAVE_GUARDADO = "yvy_maraey_save_v1";
 
 function guardarPartida(idEscena) {
@@ -37,6 +36,8 @@ function borrarPartidaGuardada() {
         localStorage.removeItem(CLAVE_GUARDADO);
     } catch (e) {}
 }
+
+function reiniciarStats() {
     stats = {
         salud: 100,
         infeccion: 0,
@@ -174,7 +175,7 @@ function textoFamiliaPareja() {
 // ============================================================================
 const escenas = {
     // --- PORTADA Y CREACIÓN DE PERSONAJE ---
-    tapa: {
+tapa: {
         nuevaPagina: true,
         accion: () => { reiniciarStats(); },
         texto: `<h1 class='titulo-juego'>Yvy Marãey</h1>
@@ -205,7 +206,8 @@ const escenas = {
             return botones;
         }
     },
-        presentacion: {
+    
+    presentacion: {
         nuevaPagina: true,
         texto: `<br><br><br>
                 <div style='text-align:center; font-style:italic; font-size:1.5rem;'>
