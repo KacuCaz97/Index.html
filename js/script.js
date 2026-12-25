@@ -9,6 +9,34 @@
 let stats = {};
 
 function reiniciarStats() {
+    // Guardado automático en localStorage
+const CLAVE_GUARDADO = "yvy_maraey_save_v1";
+
+function guardarPartida(idEscena) {
+    try {
+        localStorage.setItem(CLAVE_GUARDADO, JSON.stringify({
+            escena: idEscena,
+            stats: stats
+        }));
+    } catch (e) {
+        console.warn("No se pudo guardar la partida:", e);
+    }
+}
+
+function obtenerPartidaGuardada() {
+    try {
+        const datos = localStorage.getItem(CLAVE_GUARDADO);
+        return datos ? JSON.parse(datos) : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function borrarPartidaGuardada() {
+    try {
+        localStorage.removeItem(CLAVE_GUARDADO);
+    } catch (e) {}
+}
     stats = {
         salud: 100,
         infeccion: 0,
@@ -152,9 +180,32 @@ const escenas = {
         texto: `<h1 class='titulo-juego'>Yvy Marãey</h1>
                 <h2 class='subtitulo'>¿La Tierra Sin Mal?</h2>
                 <p class='autor'>Un librojuego de Facundo Caserez</p>`,
-        opciones: [{ texto: "NUEVA PARTIDA", destino: "presentacion" }]
+        opciones: () => {
+            const botones = [];
+            const partida = obtenerPartidaGuardada();
+
+            if (partida && partida.escena && escenas[partida.escena]) {
+                botones.push({
+                    texto: "CONTINUAR PARTIDA",
+                    destino: partida.escena,
+                    desdeGuardado: true,
+                    accion: () => { stats = partida.stats; }
+                });
+            }
+
+            botones.push({
+                texto: "NUEVA PARTIDA",
+                destino: "presentacion",
+                accion: () => {
+                    borrarPartidaGuardada();
+                    reiniciarStats();
+                }
+            });
+
+            return botones;
+        }
     },
-    presentacion: {
+        presentacion: {
         nuevaPagina: true,
         texto: `<br><br><br>
                 <div style='text-align:center; font-style:italic; font-size:1.5rem;'>
@@ -1948,7 +1999,7 @@ const escenas = {
 // ============================================================================
 // 3. MOTOR DE RENDERIZADO
 // ============================================================================
-function cargarEscena(id) {
+function cargarEscena(id, desdeGuardado = false) {
     let idReal = typeof id === "function" ? id() : id;
     const escenaActual = escenas[idReal];
 
@@ -1957,7 +2008,14 @@ function cargarEscena(id) {
         return;
     }
 
-    if (escenaActual.accion) escenaActual.accion();
+    if (escenaActual.accion && !desdeGuardado) {
+        escenaActual.accion();
+    }
+
+    // Guarda automáticamente en cualquier escena jugable (menos portada y cita inicial)
+    if (idReal !== "tapa" && idReal !== "presentacion") {
+        guardarPartida(idReal);
+    }
 
     const contenedorHistoria = document.getElementById("historia");
     const contenedorOpciones = document.getElementById("opciones");
@@ -1966,7 +2024,7 @@ function cargarEscena(id) {
 
     let textoMostrar = typeof escenaActual.texto === "function" ? escenaActual.texto() : escenaActual.texto;
 
-    if (escenaActual.nuevaPagina) {
+    if (escenaActual.nuevaPagina || desdeGuardado) {
         contenedorHistoria.innerHTML = `<div class="texto-nuevo">${textoMostrar}</div>`;
         setTimeout(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, 10);
     } else {
@@ -1992,7 +2050,7 @@ function cargarEscena(id) {
             boton.onclick = () => {
                 if (opcion.guardarDatos) opcion.guardarDatos();
                 if (opcion.accion) opcion.accion();
-                cargarEscena(opcion.destino);
+                cargarEscena(opcion.destino, !!opcion.desdeGuardado);
             };
 
             contenedorOpciones.appendChild(boton);
