@@ -3048,4 +3048,5 @@ function cargarEscena(id, desdeGuardado = false) {
 }
 
 // Iniciar el juego
-cargarEscena("tapa");
+cargarEscena("tapa"); 
+
