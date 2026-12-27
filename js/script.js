@@ -2982,8 +2982,11 @@ Object.assign(escenas, {
 });
 
 // ============================================================================
-// MOTOR DE RENDERIZADO
+// MOTOR DE RENDERIZADO (CON MODO TESTER ACTIVABLE)
 // ============================================================================
+const MODO_TESTER = true; // Cambiar a false para la versión final
+let historialTester = [];
+
 function cargarEscena(id, desdeGuardado = false) {
     let idReal = typeof id === "function" ? id() : id;
     const escenaActual = escenas[idReal];
@@ -2991,6 +2994,10 @@ function cargarEscena(id, desdeGuardado = false) {
     if (!escenaActual) {
         console.error("Escena no encontrada:", idReal);
         return;
+    }
+
+    if (idReal === "tapa") {
+        historialTester = [];
     }
 
     if (escenaActual.accion && !desdeGuardado) {
@@ -3037,6 +3044,13 @@ function cargarEscena(id, desdeGuardado = false) {
             boton.className = "boton-decision";
 
             boton.onclick = () => {
+                if (MODO_TESTER && idReal !== "tapa" && idReal !== "presentacion") {
+                    historialTester.push({
+                        escena: idReal,
+                        stats: JSON.parse(JSON.stringify(stats))
+                    });
+                    if (historialTester.length > 40) historialTester.shift();
+                }
                 if (opcion.guardarDatos) opcion.guardarDatos();
                 if (opcion.accion) opcion.accion();
                 cargarEscena(opcion.destino, !!opcion.desdeGuardado);
@@ -3045,8 +3059,28 @@ function cargarEscena(id, desdeGuardado = false) {
             contenedorOpciones.appendChild(boton);
         });
     }
+
+    // Botón temporal para testers (restaura escena y stats exactos del paso anterior)
+    if (MODO_TESTER && historialTester.length > 0 && idReal !== "tapa" && idReal !== "presentacion") {
+        const btnVolver = document.createElement("button");
+        btnVolver.innerText = "← Volver atrás (Modo Tester)";
+        btnVolver.className = "boton-decision";
+        btnVolver.style.marginTop = "22px";
+        btnVolver.style.opacity = "0.75";
+        btnVolver.style.fontSize = "0.9rem";
+        btnVolver.style.borderStyle = "dashed";
+
+        btnVolver.onclick = () => {
+            const anterior = historialTester.pop();
+            if (anterior) {
+                stats = anterior.stats;
+                cargarEscena(anterior.escena, true);
+            }
+        };
+
+        contenedorOpciones.appendChild(btnVolver);
+    }
 }
 
 // Iniciar el juego
-cargarEscena("tapa"); 
-
+cargarEscena("tapa");
