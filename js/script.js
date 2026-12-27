@@ -1253,7 +1253,7 @@ Object.assign(escenas, {
                 });
             }
             botones.push({
-                texto: "Entrar en pánico e intentar empujarlo solo con las manos desnudas.",
+                texto: "Confiar en tu fuerza e intentar empujarlo solo con las manos desnudas.",
                 destino: "muerte_arranque"
             });
             return botones;
