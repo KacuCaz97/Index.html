@@ -2899,7 +2899,7 @@ Object.assign(escenas, {
             } else if (hayAliados) {
                 destinoSalida = `donde descansan los chicos que trajiste del Montoya`;
             } else {
-                destinoSalida = `entre las paredes silenciosas de tu casa vacía`;
+                destinoSalida = `con el eco vacío de las paredes de madera alrededor`;
             }
 
             return `Media hora después, cuando el temblor de las manos empieza a ceder, entrás al baño chico de la casa. La canilla escupe apenas un hilo de aire y agua turbia antes de cortarse: la presión de red también empezó a caer. Usás el agua fría que quedó cargada en un balde junto a la ducha para lavarte la cara, el cuello y los antebrazos cubiertos de sudor, polvo colorado y manchas secas que preferís no mirar de cerca.<br><br>
