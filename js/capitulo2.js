@@ -1715,3 +1715,518 @@ Object.assign(escenas, {
         ]
     }
 });
+
+// ============================================================================
+// BLOQUE 3B: RAMA B — CHANGOMÁS Y FARMACIA (AV. 213 Y CABO DE HORNOS)
+// ============================================================================
+Object.assign(escenas, {
+    cap2_mayorista_llegada: {
+        nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
+        texto: () => {
+            let llegada = "";
+            if (stats.vehiculo === "fiorino" || stats.vehiculo === "f100") {
+                const nomVeh = stats.vehiculo === "fiorino" ? "Fiorino" : "F-100";
+                llegada = `${sSal("Bajás", "Bajan")} despacio por la <b>213</b> sorteando un par de autos abandonados con las balizas ya muertas. A diez cuadras de tu casa, en la esquina con <b>Cabo de Hornos</b>, se levanta la mole gris del <b>ChangoMás</b>. ${sSal("Estacionás", "Estacionan")} la <b>${nomVeh}</b> de culata cerca de la playa techada, lista para salir de frente si la cosa se pudre.`;
+            } else if (stats.vehiculo === "rouser" || stats.vehiculo === "zanella") {
+                const nomVeh = stats.vehiculo === "rouser" ? "Rouser P150" : "Zanella 110";
+                llegada = `Salís por la <b>213</b> esquivando bolsas rotas y cables caídos hasta la esquina con <b>Cabo de Hornos</b>. Dejás la <b>${nomVeh}</b> semioculta detrás de una columna de la playa techada del <b>ChangoMás</b>, en posición de salida rápida.`;
+            } else {
+                llegada = `Caminás las diez cuadras desde Aeroclub ${p("pegado", "pegada")} a los tapiales de la <b>213</b> con el corazón en la garganta hasta llegar a <b>Cabo de Hornos</b>. El playón inmenso del <b>ChangoMás</b> está sembrado de changuitos volcados, zapatillas perdidas y paquetes aplastados. Si cargás bien un changuito y mochilas, podés arrastrar agua y comida de vuelta por la calle de tierra.`;
+            }
+
+            let alertaFarmacia = "";
+            if (stats.aliados.sofia) {
+                const gestoSofia = stats.linterna
+                    ? `apunta la mirada hacia el mostrador de la farmacia`
+                    : `prende apenas su linterna hacia el piso`;
+                alertaFarmacia = `<b>Sofía</b> ${gestoSofia} y te frena del brazo: —Profe, mirá debajo de la puerta de la farmacia. Hay un hilo de luz de linterna moviéndose adentro. No estamos solos.`;
+            } else if (stats.aliados.enzo) {
+                alertaFarmacia = `<b>Enzo</b> señala el vidrio roto de la farmacia en voz baja: —Profe, ahí adentro hay alguien alumbrando bajito. Y no parece un bicho, está abriendo cajones.`;
+            } else {
+                alertaFarmacia = `Al pasar frente a la farmacia interna, un reflejo chico de luz blanca rebota contra los estantes de remedios del fondo. Alguien está revisando las cajas detrás del mostrador.`;
+            }
+
+            return `<b>Viernes, 11:00 hs. Esquina de Avenida 213 y Avenida Cabo de Hornos, Posadas.</b><br><br>
+            ${llegada}<br><br>
+            El frente vidriado del mayorista está reventado en dos tramos. Anoche hubo saqueo desesperado, pero el salón es tan gigantesco que la oscuridad adentro intimida más que la calle: sin luz eléctrica, diez metros pasando las cajas registradoras el edificio se convierte en una boca negra y profunda.<br><br>
+            Apenas cruzás el umbral entre vidrios molidos, te golpea el olor. El calor de noviembre sin aire acondicionado ni heladeras ya empezó a descomponer las carnicerías y los lácteos del fondo: un tufo agrio, dulce y pesado que te revuelve el estómago.<br><br>
+            A la izquierda de la línea de cajas, detrás de un blindex astillado pero todavía en pie, está la <b>farmacia interna</b>. Y hacia el fondo oscuro, detrás de las góndolas volcadas de gaseosas, sabés que están los palets de <b>bidones de agua mineral, arroz, fideos, latas y pilas</b>.<br><br>
+            ${alertaFarmacia}`;
+        },
+        opciones: () => [
+            {
+                texto: `Acercarse despacio a la puerta de la farmacia, golpear suave el vidrio roto y hablar en voz baja y clara antes de entrar: «Tranquilos, ${sSal(`soy ${p("vecino", "vecina")} del Aeroclub. No vengo`, "somos vecinos del Aeroclub. No venimos")} a sacarles nada».`,
+                destino: "cap2_mayorista_encuentro",
+                accion: () => {
+                    stats.flags.mayorista_aviso = true;
+                    aplicarUnaVez("cap2_mayorista_ingreso", () => {
+                        stats.estrategia += 5;
+                        stats.moral += 5;
+                        stats.prudente += 1;
+                    });
+                }
+            },
+            {
+                texto: "Rodear en silencio hasta el borde de la puerta entreabierta para ver primero quiénes son y si están armados antes de mostrarte.",
+                destino: "cap2_mayorista_encuentro",
+                accion: () => {
+                    stats.flags.mayorista_aviso = false;
+                    aplicarUnaVez("cap2_mayorista_ingreso", () => {
+                        stats.agilidad += 5;
+                        stats.temerario += 1;
+                    });
+                }
+            }
+        ]
+    },
+
+    cap2_mayorista_encuentro: {
+        nuevaPagina: true,
+        accion: () => {
+            stats.pista_rabia_mortal = true;
+        },
+        texto: () => {
+            const apertura = stats.flags.mayorista_aviso
+                ? `La luz de la linterna se apaga al instante. Durante cinco segundos eternos solo se escucha el crujido de unos blíster de pastillas aplastándose bajo una zapatilla.`
+                : `Apenas apoyás el peso sobre una esquirla de vidrio junto al marco, el chasquido seco te delata. La luz del fondo se apaga de golpe y una sombra se planta detrás del mostrador.`;
+
+            const reaccionPareja = stats.flags.mayorista_aviso
+                ? `La enfermera le toca el brazo a su marido para que baje un poco la hoja al ver que no avanzás con violencia. —${sSal(`Es ${p("un vecino", "una vecina")}`, "Son vecinos")}, bajá eso un segundo... ¿de dónde ${sSal("venís", "vienen")}?`
+                : `El hombre mantiene el cuchillo firme hacia adelante, respirando agitado. —¿Quién carajo sos? ¡Si venís a sacarnos los remedios te vas a llevar un tajo!`;
+
+            const reaccionRabia = stats.aliados.sofia
+                ? `<b>Sofía</b> te mira de reojo con un escalofrío de alivio frío: —Profe... tenía razón. Si aguantamos encerrados, los infectados comunes se mueren solos.`
+                : `La confirmación médica te cae como un balde de agua helada y esperanza a la vez: <b>la hipótesis de la mañana es real</b>. Los infectados comunes no van a durar semanas.`;
+
+            return `${apertura}<br><br>
+            —¡${p("Quieto", "Quieta")} ahí! ¡Un paso más y te clavo esto en el cuello! —escupe una voz masculina tensa desde la penumbra.<br><br>
+            Un segundo después, el haz de una linterna chica se vuelve a prender apuntando al piso para no encandilar de lleno, revelando a dos personas. Un hombre de unos treinta y cinco años empuñando un <b>cuchillo de carnicero</b> con la mano temblando, parado delante de una mujer de su misma edad que todavía lleva puesta la <b>chaquetilla azul manchada de enfermera</b> y dos mochilas llenas de cajas de antibióticos, vendas y gasas.<br><br>
+            ${reaccionPareja}<br><br>
+            Levantás las manos un segundo para que vean que sos un ser humano sano y en sus cabales.<br><br>
+            —Tranquilos. Me llamo <b>${nombreProta()}</b>, soy docente, vivo a diez cuadras de acá en el Aeroclub —decís en voz baja para no levantar eco hacia el salón oscuro—. ${sCasa("Necesito", "Necesitamos")} agua, comida y algo de botiquín. No ${sSal("vengo", "venimos")} a pelear con gente viva.<br><br>
+            La enfermera suelta todo el aire contenido y baja apenas los hombros. —Soy <b>Silvina</b>, trabajo en el hospital —dice rápido, señalando al hombre que recién ahora afloja un poco el brazo—. Él es <b>Martín</b>, mi marido. Anoche cayó el Madariaga en menos de una hora. Los sanatorios, las comisarías... todo. Dicen que ya murió más de la mitad de la ciudad y nadie sabe si del otro lado del río o en Buenos Aires queda alguien en pie.<br><br>
+            Silvina señala con el haz de la linterna un rincón oscuro detrás de la segunda góndola de la farmacia. Tirado boca abajo entre cajas de remedios caídas hay un cuerpo inmóvil con el uniforme de seguridad del supermercado.<br><br>
+            —Ese guardia estaba infectado cuando entramos al salón hace media hora —murmura Silvina, y su tono clínico de enfermera te eriza la piel—. No lo matamos nosotros. Lo vimos correr dos metros, caer vomitando <b>sangre negra y bilis</b>, con las venas del cuello reventadas, los ojos hemorrágicos y las uñas partidas... y <b>se murió solo en el piso</b>. Falla orgánica masiva y deshidratación extrema. Lo que sea que los contagió les está quemando el cuerpo en días.<br><br>
+            ${reaccionRabia}<br><br>
+            Silvina mira las pocas estanterías que quedan sin saquear atrás del mostrador: quedan dos cajas intactas de antibióticos, suero, gasas y cuatro bidones de agua potable que Martín había apartado junto a la puerta trasera de la farmacia.<br><br>
+            —Nosotros vivimos a seis cuadras, para el lado de la 213 —dice Martín mirando de reojo el salón oscuro—. Si ${sSal("querés", "quieren")}, nos repartimos lo que queda acá y vamos juntos a nuestra manzana; tenemos casa de material y somos más ojos para hacer guardia.<br><br>
+            Mirás a los ojos a Martín y a Silvina. Tenés que decidir cómo cerrás este encuentro antes de cruzar hacia los palets de comida del salón.`;
+        },
+        opciones: () => {
+            const botones = [
+                {
+                    texto: `Aceptar repartir en paz los medicamentos y los bidones, agradecer la invitación y devolverla con honestidad: «No puedo dejar mi casa en Aeroclub, pero si necesitan ayuda allá saben dónde ${sCasa("encontrarme", "encontrarnos")}».`,
+                    destino: "cap2_mayorista_carga",
+                    accion: () => {
+                        stats.vecinos_contacto = true;
+                        stats.contacto_barrio = "silvina_martin";
+                        stats.enfermera_hostil = false;
+                        stats.medicamentos_cap2 = true;
+                        aplicarUnaVez("cap2_trato_silvina", () => {
+                            stats.moral += 10;
+                            stats.estrategia += 5;
+                            stats.prudente += 1;
+                        });
+                    }
+                }
+            ];
+
+            if (stats.pistola) {
+                botones.push({
+                    texto: "No regalar nada: correr la campera para que vean la pistola 9mm en tu cintura y exigirles que dejen los bidones de agua y los remedios en el mostrador antes de irse.",
+                    destino: "cap2_mayorista_carga",
+                    accion: () => {
+                        stats.enfermera_hostil = true;
+                        stats.vecinos_contacto = false;
+                        stats.contacto_barrio = "ninguno";
+                        stats.medicamentos_cap2 = true;
+                        aplicarUnaVez("cap2_trato_silvina", () => {
+                            stats.culpa += 15;
+                            stats.moral -= 15;
+                            stats.temerario += 1;
+                        });
+                    }
+                });
+            }
+
+            return botones;
+        }
+    },
+
+    cap2_mayorista_carga: {
+        nuevaPagina: true,
+        texto: () => {
+            const hayGrupoEnPasillo = stats.vecinos_contacto || hayAliadosSalidaCap2();
+            let resolucion = "";
+
+            if (stats.vecinos_contacto) {
+                const modoCarga = stats.vehiculo === "pie"
+                    ? `en un changuito metálico y en las mochilas`
+                    : `en un changuito metálico para acercar todo hasta la salida`;
+                resolucion = `Silvina asiente con una sonrisa breve, cansada, sin rencor. Todavía nadie quiere soltar su propio techo mientras siga en pie. En dos minutos dividen de forma justa los <b>antibióticos, analgésicos, gasas, suero y los bidones de agua</b> del fondo de la farmacia.<br><br>
+                —Vamos a cruzar al pasillo de las latas y los fideos antes de rajar —te avisa Martín, apretando su cuchillo con la mirada fija en la oscuridad del salón—. Si vamos juntos cubriendo los pasillos salimos más rápido.<br><br>
+                Salen en bloque hacia el pasillo central de almacén, cargando bolsas de arroz, fideos, latas de conserva, pilas y bidones de agua de seis litros ${modoCarga}.`;
+            } else {
+                const insulto = stats.prota === "m" ? "hijo de puta" : "hija de puta";
+                const soloEstado = sSal(`completamente ${p("solo", "sola")}`, `sin nadie más cubriendo las espaldas`);
+                resolucion = `El rostro de Martín se pone blanco de rabia impotente al ver el cañón oscuro de la <b>9mm</b>. Silvina le agarra la muñeca para que no haga una locura.<br><br>
+                —Tomá los bidones y las cajas, ${insulto} —escupe Martín dejando caer dos cajas de remedios sobre el mostrador—. Ojalá te sirvan cuando te quedes ${p("solo", "sola")} allá afuera.<br><br>
+                Retroceden rápido por la puerta trasera de servicio de la farmacia y cierran el pestillo metálico desde el otro lado, dejándote el botín entero pero ${soloEstado} frente al salón oscuro. ${sSal("Cargás los remedios y salís", "Cargan los remedios y salen")} hacia las góndolas de almacén para juntar agua, latas y comida seca a las apuradas.`;
+            }
+
+            return `${resolucion}<br><br>
+            El salón del ChangoMás está en una penumbra espesa, cortada apenas por los chorros de luz blanca que entran desde las vidrieras rotas del frente. El olor a carne podrida te cierra la garganta.<br><br>
+            Justo cuando levantás dos packs de botellas de agua y latas de conserva del estante inferior, una góndola torcida de enfrente cede con un chirrido metálico seco y vuelca una docena de frascos de vidrio y latas contra las baldosas.<br><br>
+            <i>¡CRAAASH! ¡CLING-CLING-CLING!</i><br><br>
+            El estruendo rebota contra el techo altísimo del galpón como un disparo.<br><br>
+            Al segundo siguiente, desde la boca negra del fondo de la carnicería y los depósitos llegan tres chillidos húmedos y rabiosos. Pasos frenéticos raspan el piso cerámico deslizándose entre los frascos rotos. <b>Tres infectados</b> salen disparados por el pasillo estrecho de las góndolas directo hacia donde ${hayGrupoEnPasillo ? "están" : "estás"} cargando.`;
+        },
+        opciones: [
+            {
+                texto: "¡REACCIONAR YA!",
+                destino: "cap2_mayorista_qte_1"
+            }
+        ]
+    },
+
+    cap2_mayorista_qte_1: {
+        nuevaPagina: true,
+        musica: "cap2_combate_qte.mp3",
+        temporizadorMs: 5000,
+        alExpirar: () => stats.vecinos_contacto ? "cap2_mayorista_segunda_oportunidad" : "cap2_mayorista_muerte_tiempo",
+        texto: `<div style="text-align:center;">
+            <b style="color:#ff3b3b; font-size:1.5rem;">¡TENÉS 5 SEGUNDOS!</b><br><br>
+            Entre vidrios rotos y penumbra, el primero salta por encima del changuito volcado directo hacia tu cara.
+        </div>`,
+        opciones: () => {
+            const botones = [];
+            const arma = obtenerArmaCuerpoCap2();
+            const destinoGolpe = () => (stats.enfermera_hostil && !stats.aliados.enzo && !stats.aliados.sofia)
+                ? "cap2_mayorista_muerte_solo"
+                : "cap2_mayorista_post_impacto";
+
+            if (arma.tiene) {
+                botones.push({
+                    texto: `LEVANTAR ${arma.boton} Y GOLPEAR`,
+                    efecto: "golpe",
+                    destino: destinoGolpe,
+                    accion: () => {
+                        stats.metodo_mayorista = "melee";
+                        stats.uso_segunda_oportunidad_may = false;
+                    }
+                });
+            } else {
+                botones.push({
+                    texto: "MANOTEAR UNA BARRA DE GÓNDOLA Y FRENARLO",
+                    efecto: "golpe",
+                    destino: destinoGolpe,
+                    accion: () => {
+                        stats.metodo_mayorista = "barra";
+                        stats.uso_segunda_oportunidad_may = false;
+                    }
+                });
+            }
+
+            if (stats.pistola) {
+                botones.push({
+                    texto: "SACAR LA 9MM, APUNTAR Y ¡DISPARAR!",
+                    efecto: "disparo",
+                    destino: destinoGolpe,
+                    accion: () => {
+                        stats.metodo_mayorista = "pistola";
+                        stats.uso_segunda_oportunidad_may = false;
+                    }
+                });
+            }
+
+            return botones;
+        }
+    },
+
+    cap2_mayorista_segunda_oportunidad: {
+        nuevaPagina: true,
+        musica: "cap2_combate_qte.mp3",
+        efectoEntrada: "golpe",
+        retardoQteMs: 3000,
+        temporizadorMs: 5000,
+        alExpirar: "cap2_mayorista_muerte_tiempo",
+        texto: () => `<div style="text-align:center; font-size:1.2rem; line-height:1.45;">
+            <b style="color:#c4995c; font-size:1.6rem;"><i>¡CLAAANG!</i></b><br>
+            <b>Martín</b> embiste de costado con un changuito cargado y aplasta al primero contra la esquina de acero de la góndola, dejándolo inmóvil bajo el carro.<br>
+            —¡Ahora, <b>${nombreProta()}</b>, el de atrás te salta encima! —grita.<br><br>
+            <b style="color:#ff3b3b; font-size:1.35rem;">¡OTROS 5 SEGUNDOS!</b> El segundo ya está sobre vos.
+        </div>`,
+        opciones: () => {
+            const botones = [];
+            const arma = obtenerArmaCuerpoCap2();
+
+            if (arma.tiene) {
+                botones.push({
+                    texto: `LEVANTAR ${arma.boton} Y GOLPEAR`,
+                    efecto: "golpe",
+                    destino: "cap2_mayorista_post_impacto",
+                    accion: () => {
+                        stats.metodo_mayorista = "melee";
+                        stats.uso_segunda_oportunidad_may = true;
+                    }
+                });
+            } else {
+                botones.push({
+                    texto: "MANOTEAR LA BARRA DE GÓNDOLA Y FRENARLO",
+                    efecto: "golpe",
+                    destino: "cap2_mayorista_post_impacto",
+                    accion: () => {
+                        stats.metodo_mayorista = "barra";
+                        stats.uso_segunda_oportunidad_may = true;
+                    }
+                });
+            }
+
+            if (stats.pistola) {
+                botones.push({
+                    texto: "SACAR LA 9MM, APUNTAR Y ¡DISPARAR!",
+                    efecto: "disparo",
+                    destino: "cap2_mayorista_post_impacto",
+                    accion: () => {
+                        stats.metodo_mayorista = "pistola";
+                        stats.uso_segunda_oportunidad_may = true;
+                    }
+                });
+            }
+
+            return botones;
+        }
+    },
+
+    cap2_mayorista_muerte_tiempo: {
+        nuevaPagina: true,
+        esMuerte: true,
+        texto: () => `Dudas medio segundo de más en el pasillo oscuro.<br><br>
+        La bestia cae de lleno sobre tus hombros, tirándote de espaldas sobre los frascos partidos. El vidrio te corta la espalda mientras unas uñas negras y astilladas se hunden limpias en tu cuello. El aire podrido del supermercado desaparece detrás de un zumbido rojo que te revienta los tímpanos.
+        <div class="cuenta-infeccion-vertical">
+            <span class="paso-cuenta p1">Uno...</span>
+            <span class="paso-cuenta p2">Dos...</span>
+            <span class="paso-cuenta p3">Tres...</span>
+            <span class="paso-cuenta p4">Cuatro...</span>
+            <span class="paso-cuenta p5">Cinco.</span>
+        </div>
+        Cuando tu cuerpo vuelve a levantarse entre las góndolas, ya no queda nada de <b>${nombreProta()}</b>.`,
+        opciones: [
+            {
+                texto: "«Cinco segundos en la oscuridad son la diferencia entre vivir y morir... Si tan solo pudieras volver el tiempo atrás...»",
+                destino: "cap2_mayorista_carga",
+                accion: () => {
+                    stats.uso_segunda_oportunidad_may = false;
+                    stats.metodo_mayorista = "";
+                }
+            }
+        ]
+    },
+
+    cap2_mayorista_muerte_solo: {
+        nuevaPagina: true,
+        esMuerte: true,
+        texto: () => {
+            const arma = obtenerArmaCuerpoCap2();
+            const nomArma = stats.metodo_mayorista === "barra" ? "la barra metálica" : (arma.texto || "tu arma");
+            let golpe1 = "";
+
+            if (stats.metodo_mayorista === "pistola") {
+                golpe1 = `El fogonazo de la <b>9mm</b> ilumina el pasillo medio segundo y el tiro seca al primero en el aire, tirándolo entre latas aplastadas.`;
+            } else if (stats.prota === "m") {
+                golpe1 = `Descargás <b>${nomArma}</b> de lleno sobre el cráneo del primero haciéndolo caer contra el estante.`;
+            } else {
+                golpe1 = `Tu reflejo de karate te hace esquivar el zarpazo en diagonal y clavar <b>${nomArma}</b> limpio en la sien del primero.`;
+            }
+
+            return `${golpe1}<br><br>
+            Pero en un pasillo angosto de góndolas no tenés espacio para retroceder ni nadie que te cubra el flanco. La puerta trasera de la farmacia sigue trabada desde el otro lado por la pareja a la que apuntaste hace cinco minutos.<br><br>
+            Los otros <b>dos infectados</b> te cierran la salida a la vez: uno salta por arriba del estante volcado y el otro te traba las piernas desde abajo. Intentás zafar usando el entrenamiento del tatami, pero el piso resbaloso de aceite y vidrio partido te traiciona. Te tiran contra las baldosas y sus mandíbulas se cierran sobre tu garganta en la oscuridad.`;
+        },
+        opciones: [
+            {
+                texto: () => `«Dejar enemigos atrás estando ${p("solo", "sola")} te cierra todas las salidas... Si tan solo pudieras volver el tiempo atrás...»`,
+                destino: "cap2_mayorista_encuentro",
+                accion: () => {
+                    stats.enfermera_hostil = false;
+                    stats.vecinos_contacto = false;
+                    stats.contacto_barrio = "ninguno";
+                    stats.medicamentos_cap2 = false;
+                    stats.uso_segunda_oportunidad_may = false;
+                    stats.metodo_mayorista = "";
+                    delete stats.flags.cap2_trato_silvina;
+                }
+            }
+        ]
+    },
+
+    cap2_mayorista_post_impacto: {
+        nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
+        accion: () => {
+            if (stats.metodo_mayorista === "barra" && stats.uso_segunda_oportunidad_may) {
+                aplicarUnaVez("cap2_dano_mayorista_barra", () => {
+                    stats.salud = Math.max(10, stats.salud - 10);
+                });
+            }
+            if (stats.enfermera_hostil && !stats.aliados.enzo && stats.aliados.sofia) {
+                aplicarUnaVez("cap2_dano_mayorista_hostil", () => {
+                    stats.salud = Math.max(10, stats.salud - 10);
+                });
+            }
+        },
+        texto: () => {
+            const arma = obtenerArmaCuerpoCap2();
+            let miGolpe = "";
+
+            if (stats.metodo_mayorista === "pistola") {
+                miGolpe = `El estampido de la <b>9mm</b> retumba como un cañonazo bajo el techo metálico del ChangoMás. El fogonazo blanco ilumina por una fracción de segundo los ojos inyectados en sangre del atacante justo cuando el plomo lo frena seco sobre las baldosas.`;
+            } else if (stats.metodo_mayorista === "melee" && stats.prota === "m") {
+                miGolpe = `Plantás los pies evitando los vidrios rotos, girás la cadera como en el tatami y descargás <b>${arma.texto}</b> con un golpe seco y brutal que parte la mandíbula del primero y lo manda de espalda contra la góndola metálica.`;
+            } else if (stats.metodo_mayorista === "melee" && stats.prota === "f") {
+                miGolpe = `Tu entrenamiento de <b>cinturón azul de karate</b> entra en automático: el pasillo es angosto, así que no chocás de frente. Girás el torso en diagonal para dejar pasar el zarpazo por centímetros, aprovechás su propio envión para descargar <b>${arma.texto}</b> con precisión letal en su sien y lo mandás de cabeza contra el estante inferior.`;
+            } else {
+                const corte = stats.uso_segunda_oportunidad_may
+                    ? ` Al apoyarte en el apuro, un vidrio del piso te abre un corte molesto en el brazo, pero seguís firme.`
+                    : "";
+                miGolpe = `Levantás una <b>barra de acero de góndola</b> del piso y aplicás la distancia exacta de guardia de karate para frenarlo de lleno en el rostro, haciéndolo rebotar contra un palet de gaseosas.${corte}`;
+            }
+
+            let resto = "";
+            if (stats.vecinos_contacto && stats.uso_segunda_oportunidad_may) {
+                const quienTraba = hayAliadosSalidaCap2()
+                    ? `${listarAliadosSalidaCap2()} le traban los brazos`
+                    : `vos le trabás los brazos`;
+                resto = `<b>Martín</b> se recupera del golpe y hunde su cuchillo de carnicero en la base del cráneo del último mientras ${quienTraba} contra el changuito volcado.`;
+            } else if (stats.vecinos_contacto && !stats.uso_segunda_oportunidad_may) {
+                if (stats.aliados.enzo) {
+                    resto = `<b>Enzo</b> baja al segundo con un golpe brutal contra la góndola mientras <b>Martín</b> frena al tercero con el cuchillo de carnicero y Silvina les grita que la salida está libre.`;
+                } else if (stats.aliados.sofia) {
+                    resto = `<b>Martín</b> embiste al segundo con el changuito metálico y lo remata en el piso mientras <b>Sofía</b> le revolea una caja pesada de latas al tercero para que lo liquides.`;
+                } else {
+                    resto = `<b>Martín</b> embiste al segundo con el changuito metálico y lo remata en el piso, dejándote el ángulo limpio para bajar al tercero de un solo golpe.`;
+                }
+            } else {
+                const apoyo = stats.aliados.enzo
+                    ? `<b>Enzo</b> se planta a tu espalda volcando media góndola encima del segundo y abriéndote espacio para bajar al tercero.`
+                    : `<b>Sofía</b> desliza un carro metálico contra las piernas del segundo, dándote el segundo exacto para bajar a los dos con un tirón duro en el hombro.`;
+                resto = `La puerta de la farmacia sigue trabada. ${apoyo}`;
+            }
+
+            return `${miGolpe}<br><br>
+            ${resto}<br><br>
+            El silencio vuelve de golpe, cortado solo por el goteo de aceite roto en las baldosas. Pero el ruido adentro del galpón ya despertó movimiento en el fondo oscuro del depósito: golpes secos y gruñidos empiezan a acercarse desde la carnicería.<br><br>
+            Ya ${sSal("tenés", "tienen")} asegurados los <b>bidones de agua y los remedios</b> en las mochilas y el primer carro. A tres metros, en la góndola de al lado, quedaron intactos los packs grandes de <b>latas de conserva, fideos, arroz, velas y pilas</b> para aguantar semanas.`;
+        },
+        opciones: () => [
+            {
+                texto: "Aguantar diez segundos más para barrer la góndola de latas, velas y pilas y salir con las provisiones completas.",
+                destino: "cap2_mayorista_malavision",
+                accion: () => {
+                    stats.provisiones_mayorista = "completo";
+                    stats.agua_asegurada = true;
+                    aplicarUnaVez("cap2_carga_mayorista_dec", () => {
+                        stats.suministros += 15;
+                        stats.asedio += 5;
+                        stats.temerario += 1;
+                    });
+                }
+            },
+            {
+                texto: `No tentar a la oscuridad del fondo: agarrar el agua, los remedios y lo que ya ${sSal("tenés", "tienen")} cargado y rajar hacia las cajas ya mismo.`,
+                destino: "cap2_mayorista_malavision",
+                accion: () => {
+                    stats.provisiones_mayorista = "parcial";
+                    stats.agua_asegurada = true;
+                    aplicarUnaVez("cap2_carga_mayorista_dec", () => {
+                        stats.suministros += 8;
+                        stats.estrategia += 5;
+                        stats.prudente += 1;
+                    });
+                }
+            }
+        ]
+    },
+
+    cap2_mayorista_malavision: {
+        nuevaPagina: true,
+        musica: "cap2_malavision_frio.mp3",
+        accion: () => {
+            stats.pista_bestias_hablan = true;
+            stats.cuaderno_entradas.malavision = true;
+        },
+        texto: () => {
+            const hayGrupoEnSalon = stats.vecinos_contacto || hayAliadosSalidaCap2();
+            let salida = "";
+
+            if (stats.provisiones_mayorista === "completo") {
+                salida = hayGrupoEnSalon
+                    ? `Meten a las brazadas latas de atún, arvejas, paquetes de arroz, cajas de velas y pilas dentro del carro y las mochilas. Apenas doblan por la línea de cajas hacia la playa techada, las primeras sombras rabiosas asoman entre las góndolas que acaban de dejar atrás.`
+                    : `Metés a las brazadas latas de atún, arvejas, paquetes de arroz, cajas de velas y pilas dentro del carro y la mochila. Apenas doblás por la línea de cajas hacia la playa techada, las primeras sombras rabiosas asoman entre las góndolas que acabás de dejar atrás.`;
+            } else {
+                salida = hayGrupoEnSalon
+                    ? `—¡Listo, rajamos con el agua y los remedios! —cortás en seco. Salen disparados por entre las cajas registradoras hacia la claridad de la playa techada.`
+                    : `No regalás un segundo más: agarrás el agua y los remedios y salís ${p("disparado", "disparada")} por entre las cajas registradoras hacia la claridad de la playa techada.`;
+            }
+
+            let despedidaSilvina = "";
+            if (stats.vecinos_contacto) {
+                const cuidarQuien = estaSoloCasa() ? `Cuidate mucho.` : `Cuidá a tu gente.`;
+                despedidaSilvina = `<br><br>Justo antes de cruzar las puertas rotas de salida, <b>Silvina</b> y <b>Martín</b> se desvían hacia su auto estacionado sobre Cabo de Hornos. Silvina te mira un segundo con los ojos húmedos: —Si nos pasa algo allá, caminamos para el Aeroclub, <b>${nombreProta()}</b>. ${cuidarQuien}`;
+            }
+
+            const reaccionCompa = hayAliadosSalidaCap2()
+                ? ` ${listarAliadosSalidaCap2()} se frena en seco con la piel de gallina y los ojos desorbitados.`
+                : "";
+
+            const manosSobre = stats.vehiculo === "pie"
+                ? `sobre las manijas del carro cargado`
+                : `sobre las llaves`;
+
+            return `${salida}${despedidaSilvina}<br><br>
+            ${sSal("Salís", "Salen")} a la <b>playa de estacionamiento techada</b> del ChangoMás, donde el techo bajo de chapa corta el sol del mediodía y deja todo envuelto en una penumbra gris.<br><br>
+            Y entonces, en pleno mediodía húmedo de noviembre, <b>el calor desaparece de golpe</b>.<br><br>
+            No es una brisa fresca. Es un <b>frío seco, antinatural</b>, que te corta el sudor en la espalda y te hace ver un hilito blanco de tu propia respiración saliendo de la boca.${reaccionCompa}<br><br>
+            Desde el fondo oscuro de la playa techada —junto a las columnas de hormigón que dan hacia la calle lateral— nace un <b>lamento largo, agudo y desgarrador</b>. Empieza como el llanto de una mujer perdida y termina quebrándose en un alarido que te perfora los oídos.<br><br>
+            Tu cabeza grita la regla que anotaste esta mañana en el cuaderno: <b>Mala Visión. No respondas. No grites.</b><br><br>
+            Pero cuando cargás el último bidón y levantás apenas la vista hacia la penumbra entre las columnas, la ves quieta a treinta metros. <b>Demasiado alta.</b> Casi un metro más alta que cualquier ser humano, extremidades largas y flacas envueltas en harapos empapados, el rostro borrado por completo bajo una mata espesa de pelo negro mojado que no se mueve.<br><br>
+            Parpadeás una sola vez... y está diez metros más cerca, con la cabeza inclinada hacia un costado, estudiándote.<br><br>
+            Y entonces pasa algo que te hiela hasta los huesos y te confirma el peor de tus miedos de esta mañana. Debajo de ese velo de pelo negro, el lamento se corta de golpe y sale una <b>voz humana</b>, rota, chillona y burlona —la misma voz de <b>Mía</b> del vivo de San Ignacio— arrastrando las sílabas como si te conociera:<br><br>
+            <i>—«...¿Qué pasa, profe? ¿Ya te vas a tu casita de madera? No cierres tan fuerte la puerta...»</i><br><br>
+            No es un animal rabioso. <b>Piensa. Habla. Y acaba de verte la cara.</b><br><br>
+            El frío te entumece los dedos ${manosSobre}. Sentís el impulso helado de mirar una vez más debajo de ese pelo negro para ver qué tiene en la cara... y el instinto gritándote que salgas de abajo de ese techo hacia la luz del sol ya mismo.`;
+        },
+        opciones: () => {
+            const modoEscape = stats.vehiculo === "pie"
+                ? `empujás el carro a toda velocidad hacia la calle`
+                : `arrancás`;
+
+            return [
+                {
+                    texto: `Bajar la vista de golpe, no contestar ni una sola palabra y salir ${p("disparado", "disparada")} hacia el sol abierto de la avenida 213 rumbo a Aeroclub.`,
+                    destino: "cap2_regreso_trabajo",
+                    accion: () => {
+                        aplicarUnaVez("cap2_reaccion_malavision", () => {
+                            stats.estrategia += 10;
+                            stats.moral += 5;
+                            stats.prudente += 1;
+                        });
+                    }
+                },
+                {
+                    texto: `Aguantar la mirada un segundo mientras ${modoEscape} para grabar cada detalle de cómo se mueve y confirmarle que no le tenés miedo.`,
+                    destino: "cap2_regreso_trabajo",
+                    accion: () => {
+                        stats.flags.malavision_desafiada = true;
+                        aplicarUnaVez("cap2_reaccion_malavision", () => {
+                            stats.moral -= 15;
+                            stats.estrategia += 5;
+                            stats.temerario += 1;
+                        });
+                    }
+                }
+            ];
+        }
+    }
+});
