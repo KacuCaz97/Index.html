@@ -20,9 +20,10 @@
     <!-- Capa para destellos de disparo, fuego o muerte -->
     <div id="efecto-pantalla"></div>
 
-    <!-- Barra discreta superior (Cuaderno de Campo + Sonido) -->
+    <!-- Barra discreta superior (Cuaderno de Campo + Configuración) -->
     <div id="barra-herramientas">
         <button id="btn-cuaderno" class="btn-hud oculto" type="button">📓 Cuaderno</button>
+        <button id="btn-config" class="btn-hud" type="button" title="Configuración">⚙️</button>
     </div>
 
     <!-- Modal del Cuaderno de Campo -->
@@ -31,6 +32,50 @@
             <h3 class="cuaderno-titulo">REGISTRO — POSADAS</h3>
             <div id="cuaderno-contenido"></div>
             <button id="btn-cerrar-cuaderno" class="boton-decision" type="button">Cerrar cuaderno</button>
+        </div>
+    </div>
+
+    <!-- Modal de Configuración -->
+    <div id="modal-config" class="modal-oculto">
+        <div class="cuaderno-hoja">
+            <h3 class="cuaderno-titulo">CONFIGURACIÓN</h3>
+
+            <div class="config-bloque">
+                <div class="config-fila">
+                    <label for="cfg-musica">Música de fondo</label>
+                    <input type="checkbox" id="cfg-musica" class="cfg-check">
+                </div>
+                <input type="range" id="cfg-vol-musica" min="0" max="100" step="5" class="cfg-slider">
+            </div>
+
+            <div class="config-bloque">
+                <div class="config-fila">
+                    <label for="cfg-sfx">Efectos de sonido</label>
+                    <input type="checkbox" id="cfg-sfx" class="cfg-check">
+                </div>
+                <input type="range" id="cfg-vol-sfx" min="0" max="100" step="5" class="cfg-slider">
+            </div>
+
+            <div class="config-bloque">
+                <div class="config-fila">
+                    <label for="cfg-vibracion">Vibración en celular</label>
+                    <input type="checkbox" id="cfg-vibracion" class="cfg-check">
+                </div>
+            </div>
+
+            <div class="config-bloque">
+                <div class="config-etiqueta">Tamaño de lectura</div>
+                <div class="cfg-grupo-botones">
+                    <button type="button" class="cfg-btn-tamano" data-tamano="chico">Chico</button>
+                    <button type="button" class="cfg-btn-tamano" data-tamano="normal">Normal</button>
+                    <button type="button" class="cfg-btn-tamano" data-tamano="grande">Grande</button>
+                </div>
+            </div>
+
+            <div class="config-acciones">
+                <button id="btn-borrar-save" class="boton-decision btn-peligro" type="button">Borrar partida guardada</button>
+                <button id="btn-cerrar-config" class="boton-decision" type="button">Cerrar</button>
+            </div>
         </div>
     </div>
 

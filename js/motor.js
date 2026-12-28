@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 // ============================================================================
-// MOTOR DE RENDERIZADO, EFECTOS HÁPTICOS/VISUALES, QTE, AUDIO Y CUADERNO
+// MOTOR DE RENDERIZADO, CONFIGURACIÓN, AUDIO, EFECTOS, QTE Y CUADERNO
 // ============================================================================
 
 const MODO_TESTER = true; // Cambiar a false para la versión final
@@ -28,53 +28,300 @@ function limpiarQTE() {
 }
 
 // ============================================================================
-// SISTEMA DE AUDIO (BLINDADO: NO TIRA ERROR SI TODAVÍA NO HAY ARCHIVOS MP3)
+// CONFIGURACIÓN PERSISTENTE DEL USUARIO
+// ============================================================================
+const CLAVE_CONFIG = "yvy_maraey_config_v1";
+
+const ConfigJuego = {
+    musicaActiva: true,
+    volumenMusica: 0.35,
+    sfxActivo: true,
+    volumenSfx: 0.75,
+    vibracionActiva: true,
+    tamanoTexto: "normal", // "chico" | "normal" | "grande"
+
+    cargar() {
+        try {
+            const raw = localStorage.getItem(CLAVE_CONFIG);
+            if (!raw) return;
+            const datos = JSON.parse(raw);
+            if (typeof datos.musicaActiva === "boolean") this.musicaActiva = datos.musicaActiva;
+            if (typeof datos.volumenMusica === "number") this.volumenMusica = datos.volumenMusica;
+            if (typeof datos.sfxActivo === "boolean") this.sfxActivo = datos.sfxActivo;
+            if (typeof datos.volumenSfx === "number") this.volumenSfx = datos.volumenSfx;
+            if (typeof datos.vibracionActiva === "boolean") this.vibracionActiva = datos.vibracionActiva;
+            if (["chico", "normal", "grande"].includes(datos.tamanoTexto)) this.tamanoTexto = datos.tamanoTexto;
+        } catch (e) {}
+    },
+
+    guardar() {
+        try {
+            localStorage.setItem(CLAVE_CONFIG, JSON.stringify({
+                musicaActiva: this.musicaActiva,
+                volumenMusica: this.volumenMusica,
+                sfxActivo: this.sfxActivo,
+                volumenSfx: this.volumenSfx,
+                vibracionActiva: this.vibracionActiva,
+                tamanoTexto: this.tamanoTexto
+            }));
+        } catch (e) {}
+    },
+
+    aplicarTamanoTexto() {
+        document.body.classList.remove("texto-chico", "texto-normal", "texto-grande");
+        document.body.classList.add(`texto-${this.tamanoTexto}`);
+    }
+};
+
+// ============================================================================
+// MAPAS CENTRALES DE AUDIO (CAPÍTULO I Y CAPÍTULO II SIN TOCAR script.js)
+// ============================================================================
+const MAPA_MUSICA_CAP1 = {
+    // Portada y creación
+    tapa: "tema_portada.mp3",
+    presentacion: "tema_portada.mp3",
+    creacion_1_genero: "tema_portada.mp3",
+    creacion_2_vinculo: "tema_portada.mp3",
+    creacion_3_pareja: "tema_portada.mp3",
+    creacion_4_hijo: "tema_portada.mp3",
+    nombres_input: "tema_portada.mp3",
+
+    // Prólogo Martes y Miércoles (tensión y tormenta)
+    inicio: "cap1_lluvia_tension.mp3",
+    capitan: "cap1_lluvia_tension.mp3",
+    padre: "cap1_lluvia_tension.mp3",
+    arai: "cap1_lluvia_tension.mp3",
+    comerciante: "cap1_lluvia_tension.mp3",
+    esceptico: "cap1_lluvia_tension.mp3",
+    la_transformacion: "cap1_lluvia_tension.mp3",
+    puente_martes_tarde: "cap1_lluvia_tension.mp3",
+    noche_martes_soltero: "cap1_lluvia_tension.mp3",
+    noche_martes_pareja: "cap1_lluvia_tension.mp3",
+    miercoles_viaje: "cap1_lluvia_tension.mp3",
+    miercoles_reaccion_gendarme: "cap1_lluvia_tension.mp3",
+    miercoles_reaccion_monte: "cap1_lluvia_tension.mp3",
+    miercoles_reaccion_mensaje: "cap1_lluvia_tension.mp3",
+    jueves_antesala: "cap1_lluvia_tension.mp3",
+
+    // Estallido en el Montoya
+    prologo2_clase: "cap1_caos_montoya.mp3",
+    huir_solo: "cap1_caos_montoya.mp3",
+    salto_exitoso: "cap1_caos_montoya.mp3",
+    esperar_fernando: "cap1_caos_montoya.mp3",
+    barricada_aula: "cap1_caos_montoya.mp3",
+    buscar_armas_aula: "cap1_caos_montoya.mp3",
+    ventana_post_armas: "cap1_caos_montoya.mp3",
+    mirar_ventana: "cap1_caos_montoya.mp3",
+    armarse_post_ventana: "cap1_caos_montoya.mp3",
+    silencio_y_error: "cap1_caos_montoya.mp3",
+    defensa_ventiluz: "cap1_caos_montoya.mp3",
+    brecha_fuego: "cap1_caos_montoya.mp3",
+    escape_ventiluz_fondo: "cap1_caos_montoya.mp3",
+    rescate_enzo: "cap1_caos_montoya.mp3",
+    huida_grupo: "cap1_caos_montoya.mp3",
+    combate_escalera: "cap1_caos_montoya.mp3",
+    rodeo_tercer_piso: "cap1_caos_montoya.mp3",
+    encuentro_fernando_grupo: "cap1_caos_montoya.mp3",
+    salon_auditorium: "cap1_caos_montoya.mp3",
+    auditorium_victoria: "cap1_caos_montoya.mp3",
+    auditorium_escape_sigilo: "cap1_caos_montoya.mp3",
+    patio_central_montoya: "cap1_caos_montoya.mp3",
+    salida_porton_autos: "cap1_caos_montoya.mp3",
+    salida_reja_buffet: "cap1_caos_montoya.mp3",
+    salida_ventanales_rioja: "cap1_caos_montoya.mp3",
+
+    // Escape por Posadas hacia Aeroclub
+    calle_ayacucho: "cap1_escape_posadas.mp3",
+    galeria_via_del_sol: "cap1_escape_posadas.mp3",
+    galeria_esconderse: "cap1_escape_posadas.mp3",
+    buscar_arma_galeria: "cap1_escape_posadas.mp3",
+    refugio_axion: "cap1_escape_posadas.mp3",
+    axion_explorar_deposito: "cap1_escape_posadas.mp3",
+    matar_empleado_destornillador: "cap1_escape_posadas.mp3",
+    matar_empleado_llave: "cap1_escape_posadas.mp3",
+    escape_moto_zanella: "cap1_escape_posadas.mp3",
+    axion_salir_noche: "cap1_escape_posadas.mp3",
+    axion_esperar_dia: "cap1_escape_posadas.mp3",
+    patrulla_las_heras_axion: "cap1_escape_posadas.mp3",
+    saquear_policia_axion: "cap1_escape_posadas.mp3",
+    sigilo_motos: "cap1_escape_posadas.mp3",
+    arranque_patada: "cap1_escape_posadas.mp3",
+    arranque_electrico: "cap1_escape_posadas.mp3",
+    combate_moto: "cap1_escape_posadas.mp3",
+    matar_bicho_moto: "cap1_escape_posadas.mp3",
+    escape_moto: "cap1_escape_posadas.mp3",
+    saquear_policia: "cap1_escape_posadas.mp3",
+    embestir_bestia: "cap1_escape_posadas.mp3",
+    ruta_aeroclub: "cap1_escape_posadas.mp3",
+    llegada_aeroclub_rapida: "cap1_escape_posadas.mp3",
+    llegada_aeroclub_lento: "cap1_escape_posadas.mp3",
+    calle_con_grupo: "cap1_escape_posadas.mp3",
+    grupo_fiorino_cordoba: "cap1_escape_posadas.mp3",
+    fiorino_patrulla: "cap1_escape_posadas.mp3",
+    fiorino_saqueo_policia: "cap1_escape_posadas.mp3",
+    grupo_axion: "cap1_escape_posadas.mp3",
+    axion_grupo_noche: "cap1_escape_posadas.mp3",
+    axion_grupo_amanecer: "cap1_escape_posadas.mp3",
+    axion_grupo_patrulla: "cap1_escape_posadas.mp3",
+    axion_grupo_saqueo_policia: "cap1_escape_posadas.mp3",
+    dilema_milagros_quaranta: "cap1_escape_posadas.mp3",
+    desvio_milagros: "cap1_escape_posadas.mp3",
+    despedida_fernando_aeroclub: "cap1_escape_posadas.mp3",
+    llegada_aeroclub_grupo: "cap1_escape_posadas.mp3",
+
+    // Momentos de calma / solemnidad
+    refugio_oratorio: "cap1_calma_refugio.mp3",
+    reflexion_cierre_cap1: "cap1_calma_refugio.mp3",
+    fase_2_muro: "cap1_calma_refugio.mp3"
+};
+
+// Efectos puntuales que se disparan automáticamente al entrar a escenas clave
+const MAPA_EFECTOS_ENTRADA = {
+    la_transformacion: "aullido",
+    barricada_aula: "puerta_golpe",
+    silencio_y_error: "termo_metal",
+    cap2_corralon_encuentro: "escopeta_montar",
+    cap2_corralon_trato: "chapa_metal",
+    cap2_mayorista_carga: "vidrio",
+    cap2_siesta_yasi: "silbido_yasi"
+};
+
+// ============================================================================
+// SISTEMA DE AUDIO (CON FADE SUAVE, DESBLOQUEO MÓVIL Y PAUSA EN SEGUNDO PLANO)
 // ============================================================================
 const AudioMotor = {
-    silenciado: false,
     pistaActual: "",
+    pistaPendiente: "",
     musicaObj: null,
+    fadeInterval: null,
 
-    alternarSilencio() {
-        this.silenciado = !this.silenciado;
-        const btn = document.getElementById("btn-sonido");
-        if (btn) btn.innerText = this.silenciado ? "🔇" : "🔊";
-        if (this.musicaObj) {
-            this.musicaObj.muted = this.silenciado;
+    detenerFade() {
+        if (this.fadeInterval) {
+            clearInterval(this.fadeInterval);
+            this.fadeInterval = null;
+        }
+    },
+
+    aplicarConfigMusica() {
+        if (!this.musicaObj) return;
+        this.musicaObj.muted = !ConfigJuego.musicaActiva;
+        if (ConfigJuego.musicaActiva) {
+            this.musicaObj.volume = ConfigJuego.volumenMusica;
+            if (this.musicaObj.paused && this.pistaActual) {
+                this.musicaObj.play().catch(() => {});
+            }
+        } else {
+            this.musicaObj.pause();
         }
     },
 
     reproducirMusica(nombreArchivo) {
-        if (!nombreArchivo || nombreArchivo === this.pistaActual) return;
-        this.pistaActual = nombreArchivo;
-        try {
-            if (this.musicaObj) {
-                this.musicaObj.pause();
-                this.musicaObj = null;
+        if (!nombreArchivo) return;
+        this.pistaPendiente = nombreArchivo;
+
+        if (!ConfigJuego.musicaActiva) {
+            this.pistaActual = nombreArchivo;
+            if (this.musicaObj) this.musicaObj.pause();
+            return;
+        }
+
+        if (nombreArchivo === this.pistaActual && this.musicaObj) {
+            if (this.musicaObj.paused) {
+                this.musicaObj.play().catch(() => {});
             }
-            const audio = new Audio(`audio/${nombreArchivo}`);
-            audio.loop = true;
-            audio.volume = 0.35;
-            audio.muted = this.silenciado;
-            audio.play().catch(() => {});
-            this.musicaObj = audio;
-        } catch (e) {}
+            return;
+        }
+
+        const iniciarNueva = () => {
+            this.detenerFade();
+            this.pistaActual = nombreArchivo;
+            try {
+                const audio = new Audio(`audio/${nombreArchivo}`);
+                audio.loop = true;
+                audio.volume = 0;
+                audio.muted = !ConfigJuego.musicaActiva;
+                this.musicaObj = audio;
+
+                audio.play().then(() => {
+                    const objetivo = ConfigJuego.volumenMusica;
+                    const paso = Math.max(0.02, objetivo / 12);
+                    this.fadeInterval = setInterval(() => {
+                        if (!this.musicaObj || this.musicaObj !== audio) {
+                            this.detenerFade();
+                            return;
+                        }
+                        if (audio.volume + paso >= objetivo) {
+                            audio.volume = objetivo;
+                            this.detenerFade();
+                        } else {
+                            audio.volume = Math.min(1, audio.volume + paso);
+                        }
+                    }, 35);
+                }).catch(() => {
+                    // Si el navegador bloqueó el autoplay, queda lista para el primer toque
+                });
+            } catch (e) {}
+        };
+
+        if (this.musicaObj && !this.musicaObj.paused) {
+            const vieja = this.musicaObj;
+            this.detenerFade();
+            const paso = Math.max(0.03, vieja.volume / 8);
+            this.fadeInterval = setInterval(() => {
+                if (vieja.volume - paso <= 0.01) {
+                    vieja.pause();
+                    vieja.volume = 0;
+                    this.detenerFade();
+                    iniciarNueva();
+                } else {
+                    vieja.volume = Math.max(0, vieja.volume - paso);
+                }
+            }, 30);
+        } else {
+            iniciarNueva();
+        }
+    },
+
+    desbloquearEnPrimerToque() {
+        if (!ConfigJuego.musicaActiva) return;
+        if (this.musicaObj && this.musicaObj.paused && this.pistaActual) {
+            this.musicaObj.volume = ConfigJuego.volumenMusica;
+            this.musicaObj.play().catch(() => {});
+        } else if (!this.musicaObj && this.pistaPendiente) {
+            this.reproducirMusica(this.pistaPendiente);
+        }
     },
 
     reproducirEfecto(nombreArchivo) {
-        if (!nombreArchivo || this.silenciado) return;
+        if (!nombreArchivo || !ConfigJuego.sfxActivo || ConfigJuego.volumenSfx <= 0) return;
         try {
             const sfx = new Audio(`audio/${nombreArchivo}`);
-            sfx.volume = 0.7;
+            sfx.volume = ConfigJuego.volumenSfx;
             sfx.play().catch(() => {});
         } catch (e) {}
     }
 };
 
+// Pausa la música automáticamente si el jugador minimiza la app en el celular
+document.addEventListener("visibilitychange", () => {
+    if (!AudioMotor.musicaObj) return;
+    if (document.hidden) {
+        AudioMotor.musicaObj.pause();
+    } else if (ConfigJuego.musicaActiva && AudioMotor.pistaActual) {
+        AudioMotor.musicaObj.play().catch(() => {});
+    }
+});
+
+// Desbloqueo de audio al primer toque en cualquier parte de la pantalla
+document.addEventListener("pointerdown", () => {
+    AudioMotor.desbloquearEnPrimerToque();
+}, { passive: true });
+
 // ============================================================================
 // EFECTOS HÁPTICOS (VIBRACIÓN) Y VISUALES (FLASH + SACUDIDA)
 // ============================================================================
 function vibrar(patron) {
+    if (!ConfigJuego.vibracionActiva) return;
     try {
         if (navigator.vibrate) navigator.vibrate(patron);
     } catch (e) {}
@@ -84,7 +331,7 @@ function dispararFlash(claseCss) {
     const capa = document.getElementById("efecto-pantalla");
     if (!capa) return;
     capa.className = "";
-    void capa.offsetWidth; // Reinicia la animación
+    void capa.offsetWidth;
     capa.classList.add(claseCss);
 }
 
@@ -111,6 +358,10 @@ function dispararEfecto(tipo) {
             vibrar([180, 50, 220]);
             AudioMotor.reproducirEfecto("escopeta.mp3");
             break;
+        case "escopeta_montar":
+            vibrar([45, 30, 45]);
+            AudioMotor.reproducirEfecto("escopeta_montar.mp3");
+            break;
         case "golpe":
             sacudirPantalla();
             vibrar([120, 40, 180]);
@@ -132,9 +383,26 @@ function dispararEfecto(tipo) {
             vibrar([70, 30, 130, 30, 80]);
             AudioMotor.reproducirEfecto("vidrio_roto.mp3");
             break;
+        case "puerta_golpe":
+            sacudirPantalla();
+            vibrar([140, 60, 160]);
+            AudioMotor.reproducirEfecto("puerta_golpe.mp3");
+            break;
+        case "termo_metal":
+            vibrar([50, 40, 90]);
+            AudioMotor.reproducirEfecto("termo_metal.mp3");
+            break;
+        case "chapa_metal":
+            vibrar([70, 30, 110]);
+            AudioMotor.reproducirEfecto("chapa_metal.mp3");
+            break;
         case "aullido":
             vibrar([180, 70, 260]);
             AudioMotor.reproducirEfecto("aullido.mp3");
+            break;
+        case "silbido_yasi":
+            vibrar([60, 80, 60]);
+            AudioMotor.reproducirEfecto("silbido_yasi.mp3");
             break;
         case "muerte":
             dispararFlash("flash-rojo");
@@ -248,6 +516,120 @@ function abrirCuaderno() {
 }
 
 // ============================================================================
+// PANEL DE CONFIGURACIÓN
+// ============================================================================
+function sincronizarUIModalConfig() {
+    const chkMus = document.getElementById("cfg-musica");
+    const sldMus = document.getElementById("cfg-vol-musica");
+    const chkSfx = document.getElementById("cfg-sfx");
+    const sldSfx = document.getElementById("cfg-vol-sfx");
+    const chkVib = document.getElementById("cfg-vibracion");
+
+    if (chkMus) chkMus.checked = ConfigJuego.musicaActiva;
+    if (sldMus) {
+        sldMus.value = Math.round(ConfigJuego.volumenMusica * 100);
+        sldMus.disabled = !ConfigJuego.musicaActiva;
+    }
+    if (chkSfx) chkSfx.checked = ConfigJuego.sfxActivo;
+    if (sldSfx) {
+        sldSfx.value = Math.round(ConfigJuego.volumenSfx * 100);
+        sldSfx.disabled = !ConfigJuego.sfxActivo;
+    }
+    if (chkVib) chkVib.checked = ConfigJuego.vibracionActiva;
+
+    document.querySelectorAll(".cfg-btn-tamano").forEach(btn => {
+        btn.classList.toggle("activo", btn.dataset.tamano === ConfigJuego.tamanoTexto);
+    });
+}
+
+function inicializarEventosConfig() {
+    const modal = document.getElementById("modal-config");
+    const btnAbrir = document.getElementById("btn-config");
+    const btnCerrar = document.getElementById("btn-cerrar-config");
+    const chkMus = document.getElementById("cfg-musica");
+    const sldMus = document.getElementById("cfg-vol-musica");
+    const chkSfx = document.getElementById("cfg-sfx");
+    const sldSfx = document.getElementById("cfg-vol-sfx");
+    const chkVib = document.getElementById("cfg-vibracion");
+    const btnBorrar = document.getElementById("btn-borrar-save");
+
+    if (btnAbrir && modal) {
+        btnAbrir.onclick = () => {
+            sincronizarUIModalConfig();
+            modal.classList.remove("modal-oculto");
+        };
+    }
+
+    if (btnCerrar && modal) {
+        btnCerrar.onclick = () => modal.classList.add("modal-oculto");
+    }
+
+    if (chkMus) {
+        chkMus.onchange = () => {
+            ConfigJuego.musicaActiva = chkMus.checked;
+            ConfigJuego.guardar();
+            sincronizarUIModalConfig();
+            if (ConfigJuego.musicaActiva && AudioMotor.pistaPendiente && !AudioMotor.musicaObj) {
+                AudioMotor.reproducirMusica(AudioMotor.pistaPendiente);
+            } else {
+                AudioMotor.aplicarConfigMusica();
+            }
+        };
+    }
+
+    if (sldMus) {
+        sldMus.oninput = () => {
+            ConfigJuego.volumenMusica = Number(sldMus.value) / 100;
+            ConfigJuego.guardar();
+            AudioMotor.aplicarConfigMusica();
+        };
+    }
+
+    if (chkSfx) {
+        chkSfx.onchange = () => {
+            ConfigJuego.sfxActivo = chkSfx.checked;
+            ConfigJuego.guardar();
+            sincronizarUIModalConfig();
+        };
+    }
+
+    if (sldSfx) {
+        sldSfx.oninput = () => {
+            ConfigJuego.volumenSfx = Number(sldSfx.value) / 100;
+            ConfigJuego.guardar();
+        };
+    }
+
+    if (chkVib) {
+        chkVib.onchange = () => {
+            ConfigJuego.vibracionActiva = chkVib.checked;
+            ConfigJuego.guardar();
+            if (ConfigJuego.vibracionActiva) vibrar(50);
+        };
+    }
+
+    document.querySelectorAll(".cfg-btn-tamano").forEach(btn => {
+        btn.onclick = () => {
+            ConfigJuego.tamanoTexto = btn.dataset.tamano;
+            ConfigJuego.guardar();
+            ConfigJuego.aplicarTamanoTexto();
+            sincronizarUIModalConfig();
+        };
+    });
+
+    if (btnBorrar && modal) {
+        btnBorrar.onclick = () => {
+            const ok = confirm("¿Seguro que querés borrar la partida guardada y volver a la portada?");
+            if (!ok) return;
+            borrarPartidaGuardada();
+            try { localStorage.removeItem("yvy_maraey_save_cap2_v1"); } catch (e) {}
+            modal.classList.add("modal-oculto");
+            cargarEscena("tapa");
+        };
+    }
+}
+
+// ============================================================================
 // MOTOR PRINCIPAL DE ESCENAS
 // ============================================================================
 function cargarEscena(id, desdeGuardado = false) {
@@ -261,6 +643,8 @@ function cargarEscena(id, desdeGuardado = false) {
         return;
     }
 
+    document.body.classList.toggle("en-portada", idReal === "tapa" || idReal === "presentacion");
+
     if (idReal === "tapa") {
         historialTester = [];
     }
@@ -273,16 +657,18 @@ function cargarEscena(id, desdeGuardado = false) {
         ? escenaActual.esMuerte()
         : !!escenaActual.esMuerte;
 
-    // Efectos al entrar a escena
-    if (escenaActual.musica) {
-        AudioMotor.reproducirMusica(escenaActual.musica);
+    // Música de fondo (prioriza la declarada en la escena, o busca en el mapa del Cap. I)
+    const pista = escenaActual.musica || MAPA_MUSICA_CAP1[idReal];
+    if (pista) {
+        AudioMotor.reproducirMusica(pista);
     }
-    if (escenaActual.efectoEntrada) {
-        dispararEfecto(escenaActual.efectoEntrada);
-    } else if (esPantallaMuerte) {
+
+    // Efectos al entrar a escena
+    const efectoAutoEntrada = escenaActual.efectoEntrada || MAPA_EFECTOS_ENTRADA[idReal];
+    if (esPantallaMuerte) {
         dispararEfecto("muerte");
-    } else if (idReal === "la_transformacion") {
-        dispararEfecto("aullido");
+    } else if (efectoAutoEntrada) {
+        dispararEfecto(efectoAutoEntrada);
     }
 
     // Guarda automáticamente en escenas vivas (no guarda durante QTE para evitar quedar atrapado en un timer)
@@ -485,7 +871,7 @@ function cargarEscena(id, desdeGuardado = false) {
         contenedorOpciones.appendChild(btnSalto);
         contenedorOpciones.appendChild(panelPerfiles);
     }
-    
+
     // Botón temporal para testers (restaura escena y stats exactos del paso anterior)
     if (MODO_TESTER && historialTester.length > 0 && idReal !== "tapa" && idReal !== "presentacion" && !escenaActual.temporizadorMs) {
         const btnVolver = document.createElement("button");
@@ -509,17 +895,18 @@ function cargarEscena(id, desdeGuardado = false) {
     }
 }
 
-// Eventos fijos del HUD
+// Arranque y eventos fijos del HUD
 document.addEventListener("DOMContentLoaded", () => {
-    const btnSonido = document.getElementById("btn-sonido");
-    if (btnSonido) btnSonido.onclick = () => AudioMotor.alternarSilencio();
+    ConfigJuego.cargar();
+    ConfigJuego.aplicarTamanoTexto();
+    inicializarEventosConfig();
 
     const btnCuaderno = document.getElementById("btn-cuaderno");
     if (btnCuaderno) btnCuaderno.onclick = () => abrirCuaderno();
 
-    const btnCerrar = document.getElementById("btn-cerrar-cuaderno");
-    if (btnCerrar) {
-        btnCerrar.onclick = () => {
+    const btnCerrarCuaderno = document.getElementById("btn-cerrar-cuaderno");
+    if (btnCerrarCuaderno) {
+        btnCerrarCuaderno.onclick = () => {
             const modal = document.getElementById("modal-cuaderno");
             if (modal) modal.classList.add("modal-oculto");
         };
@@ -527,4 +914,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Iniciar el juego
     cargarEscena("tapa");
-}); 
+});

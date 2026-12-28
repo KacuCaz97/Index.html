@@ -18,10 +18,30 @@ body {
     padding-top: 44px;
 }
 
+body.en-portada #juego-contenedor {
+    padding-top: 0;
+}
+
 .narrativa {
     font-size: 1.4rem;
     line-height: 1.7;
     text-align: justify;
+}
+
+/* Tamaños de lectura configurables */
+body.texto-chico .narrativa {
+    font-size: 1.18rem;
+    line-height: 1.6;
+}
+
+body.texto-normal .narrativa {
+    font-size: 1.4rem;
+    line-height: 1.7;
+}
+
+body.texto-grande .narrativa {
+    font-size: 1.62rem;
+    line-height: 1.75;
 }
 
 /* Estilos de la Portada */
@@ -112,7 +132,7 @@ body {
 }
 
 /* ============================================================================
-   EFECTOS VISUALES, VIBRACIÓN, QTE Y CUADERNO DE CAMPO
+   EFECTOS VISUALES, VIBRACIÓN, QTE, CUADERNO Y CONFIGURACIÓN
    ============================================================================ */
 
 /* Capa de destellos a pantalla completa */
@@ -263,7 +283,7 @@ body {
     box-shadow: 0 0 14px rgba(201, 48, 44, 0.45);
 }
 
-/* Barra superior fija con degradado suave al scrollear */
+/* Barra superior fija con degradado suave durante lectura */
 #barra-herramientas {
     position: fixed;
     top: 0;
@@ -277,7 +297,7 @@ body {
     pointer-events: none;
 }
 
-#barra-herramientas:has(.btn-hud:not(.oculto)) {
+body:not(.en-portada) #barra-herramientas {
     background: linear-gradient(to bottom, #2b1111 65%, rgba(43, 17, 17, 0));
 }
 
@@ -298,8 +318,9 @@ body {
     display: none !important;
 }
 
-/* Modal del Cuaderno de Campo */
-#modal-cuaderno {
+/* Modales (Cuaderno de Campo y Configuración) */
+#modal-cuaderno,
+#modal-config {
     position: fixed;
     inset: 0;
     background: rgba(10, 4, 4, 0.88);
@@ -342,4 +363,72 @@ body {
     border-bottom: 1px dashed rgba(115, 60, 60, 0.55);
     font-size: 1.05rem;
     line-height: 1.5;
+}
+
+/* Controles internos del menú de Configuración */
+.config-bloque {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed rgba(115, 60, 60, 0.5);
+}
+
+.config-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.15rem;
+    margin-bottom: 6px;
+}
+
+.config-etiqueta {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+}
+
+.cfg-check {
+    width: 20px;
+    height: 20px;
+    accent-color: #c4995c;
+    cursor: pointer;
+}
+
+.cfg-slider {
+    width: 100%;
+    accent-color: #c4995c;
+    cursor: pointer;
+}
+
+.cfg-grupo-botones {
+    display: flex;
+    gap: 8px;
+}
+
+.cfg-btn-tamano {
+    flex: 1;
+    background: #140707;
+    border: 1px solid #733c3c;
+    color: #e8dcc8;
+    font-family: 'IM Fell English', serif;
+    font-size: 1rem;
+    padding: 8px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.cfg-btn-tamano.activo {
+    background: #4a1919;
+    border-color: #c4995c;
+    color: #c4995c;
+    font-weight: bold;
+}
+
+.config-acciones {
+    margin-top: 14px;
+}
+
+.btn-peligro {
+    border-color: #8a2020;
+    color: #e09888;
+    font-size: 1rem;
+    padding: 11px 20px;
 }
