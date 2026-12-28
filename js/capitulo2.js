@@ -1288,10 +1288,10 @@ Object.assign(escenas, {
     cap2_corralon_qte_1: {
         nuevaPagina: true,
         musica: "cap2_combate_qte.mp3",
-        temporizadorMs: 3000,
+        temporizadorMs: 5000,
         alExpirar: () => stats.vecinos_contacto ? "cap2_corralon_segunda_oportunidad" : "cap2_corralon_muerte_tiempo",
         texto: `<div style="text-align:center;">
-            <b style="color:#ff3b3b; font-size:1.6rem;">¡TENÉS 3 SEGUNDOS!</b><br><br>
+            <b style="color:#ff3b3b; font-size:1.5rem;">¡TENÉS 5 SEGUNDOS!</b><br><br>
             La bestia salta directo sobre tu cara con las garras abiertas y la boca llena de espuma negra.
         </div>`,
         opciones: () => {
@@ -1343,14 +1343,14 @@ Object.assign(escenas, {
         nuevaPagina: true,
         musica: "cap2_combate_qte.mp3",
         efectoEntrada: "escopeta",
-        temporizadorMs: 3000,
+        retardoQteMs: 3000,
+        temporizadorMs: 5000,
         alExpirar: "cap2_corralon_muerte_tiempo",
-        texto: `<div style="text-align:center;">
-            Te congelaste un segundo de más. Sus uñas ya te rozan la campera...<br><br>
-            <b style="color:#ff8c2a; font-size:1.8rem;"><i>¡BOOOOM!</i></b><br><br>
-            Un escopetazo brutal desde la ventana de arriba revienta en el aire al infectado que tenías encima, bañando el hormigón a tus pies.<br><br>
-            —¡Despertate, profe, ahí te salta el otro! —ruge <b>Don Raúl</b> desde la oficina con el segundo caño listo.<br><br>
-            <b style="color:#ff3b3b; font-size:1.5rem;">¡OTROS 3 SEGUNDOS!</b> El siguiente ya está a dos metros de tu cara.
+        texto: `<div style="text-align:center; font-size:1.2rem; line-height:1.45;">
+            <b style="color:#ff8c2a; font-size:1.6rem;"><i>¡BOOOOM!</i></b><br>
+            Un escopetazo desde arriba revienta en el aire al infectado que tenías encima.<br>
+            —¡Despertate, profe, ahí te salta el otro! —ruge <b>Don Raúl</b>.<br><br>
+            <b style="color:#ff3b3b; font-size:1.35rem;">¡OTROS 5 SEGUNDOS!</b> El siguiente ya está a dos metros.
         </div>`,
         opciones: () => {
             const botones = [];
@@ -1410,7 +1410,7 @@ Object.assign(escenas, {
         El último pensamiento humano se te borra de golpe, reemplazado por una rabia roja y ciega.`,
         opciones: [
             {
-                texto: "«Tres segundos son la diferencia entre vivir y morir... Si tan solo pudieras volver el tiempo atrás...»",
+                texto: "«Cinco segundos son la diferencia entre vivir y morir... Si tan solo pudieras volver el tiempo atrás...»",
                 destino: "cap2_corralon_ataque",
                 accion: () => {
                     stats.uso_segunda_oportunidad = false;

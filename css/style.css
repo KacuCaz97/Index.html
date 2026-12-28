@@ -315,3 +315,17 @@ body {
     font-size: 1.05rem;
     line-height: 1.5;
 }
+
+.qte-estado {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    color: #c4995c;
+    margin-bottom: 6px;
+}
+
+.qte-numero.qte-pausa {
+    color: #c4995c;
+    text-shadow: none;
+    animation: none;
+}

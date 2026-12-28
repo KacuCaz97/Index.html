@@ -10,8 +10,13 @@ let historialTester = [];
 // Control de temporizadores QTE activos
 let qteTimeout = null;
 let qteInterval = null;
+let qteDelayTimeout = null;
 
 function limpiarQTE() {
+    if (qteDelayTimeout) {
+        clearTimeout(qteDelayTimeout);
+        qteDelayTimeout = null;
+    }
     if (qteTimeout) {
         clearTimeout(qteTimeout);
         qteTimeout = null;
@@ -310,32 +315,49 @@ function cargarEscena(id, desdeGuardado = false) {
         }, 50);
     }
 
-    // Si es una escena de Combate Rápido (QTE), renderiza el contador vibrante
+    // Si es una escena de Combate Rápido (QTE), renderiza el contador (con retardo opcional)
     if (escenaActual.temporizadorMs) {
         const duracion = escenaActual.temporizadorMs;
+        const retardo = escenaActual.retardoQteMs || 0;
+        const segundosIniciales = Math.ceil(duracion / 1000);
+
         const cajaQte = document.createElement("div");
         cajaQte.className = "qte-caja";
         cajaQte.innerHTML = `
-            <div id="qte-numero" class="qte-numero">${Math.ceil(duracion / 1000)}</div>
+            <div id="qte-estado" class="qte-estado">${retardo > 0 ? "PREPARATE..." : "¡REACCIONÁ!"}</div>
+            <div id="qte-numero" class="qte-numero ${retardo > 0 ? "qte-pausa" : ""}">${segundosIniciales}</div>
             <div class="qte-barra-fondo"><div id="qte-barra" class="qte-barra-progreso"></div></div>
         `;
         contenedorOpciones.appendChild(cajaQte);
 
-        const inicio = Date.now();
-        qteInterval = setInterval(() => {
-            const restante = Math.max(0, duracion - (Date.now() - inicio));
+        const iniciarCuenta = () => {
             const numEl = document.getElementById("qte-numero");
-            const barraEl = document.getElementById("qte-barra");
-            if (numEl) numEl.innerText = Math.max(1, Math.ceil(restante / 1000));
-            if (barraEl) barraEl.style.width = `${(restante / duracion) * 100}%`;
-        }, 50);
+            const estadoEl = document.getElementById("qte-estado");
+            if (numEl) numEl.classList.remove("qte-pausa");
+            if (estadoEl) estadoEl.innerText = "¡REACCIONÁ!";
 
-        qteTimeout = setTimeout(() => {
-            limpiarQTE();
-            if (escenaActual.alExpirar) {
-                cargarEscena(escenaActual.alExpirar);
-            }
-        }, duracion);
+            const inicio = Date.now();
+            qteInterval = setInterval(() => {
+                const restante = Math.max(0, duracion - (Date.now() - inicio));
+                const n = document.getElementById("qte-numero");
+                const b = document.getElementById("qte-barra");
+                if (n) n.innerText = Math.max(1, Math.ceil(restante / 1000));
+                if (b) b.style.width = `${(restante / duracion) * 100}%`;
+            }, 50);
+
+            qteTimeout = setTimeout(() => {
+                limpiarQTE();
+                if (escenaActual.alExpirar) {
+                    cargarEscena(escenaActual.alExpirar);
+                }
+            }, duracion);
+        };
+
+        if (retardo > 0) {
+            qteDelayTimeout = setTimeout(iniciarCuenta, retardo);
+        } else {
+            iniciarCuenta();
+        }
     }
 
     if (escenaActual.opciones) {
@@ -371,37 +393,99 @@ function cargarEscena(id, desdeGuardado = false) {
         });
     }
 
-    // Atajo de Modo Tester en la portada para saltar directo al Cap. II (aparece apenas carguemos el Bloque 1A)
+    // Selector de Modo Tester en la portada (3 perfiles genéricos para probar ramas del Cap. II)
     if (MODO_TESTER && idReal === "tapa" && escenas.cap2_amanecer) {
         const btnSalto = document.createElement("button");
         btnSalto.innerText = "⚡ TESTER: SALTAR AL CAPÍTULO II";
         btnSalto.className = "boton-decision";
         btnSalto.style.borderStyle = "dashed";
-        btnSalto.style.opacity = "0.8";
+        btnSalto.style.opacity = "0.85";
         btnSalto.style.fontSize = "0.95rem";
-        btnSalto.onclick = () => {
-            reiniciarStats();
-            stats.prota = "m";
-            stats.nom_prota = "Facundo";
-            stats.nom_apellido = "Caserez";
-            stats.vinculo = "familia";
-            stats.pareja_gen = "f";
-            stats.hijo_gen = "f";
-            stats.nom_pareja = "Vanina";
-            stats.nom_hijo = "Emma";
-            stats.linaje = "Fe";
-            stats.vehiculo = "fiorino";
-            stats.pistola = true;
-            stats.radio = true;
-            stats.martillo_en_mano = true;
-            stats.aliados = { enzo: true, milagros: true, damian: false, sofia: true, fernando: false };
-            stats.milagros_llevada_jueves = false;
-            stats.fernando_estado = "aeroclub_desarmado";
-            cargarEscena("cap2_amanecer");
-        };
-        contenedorOpciones.appendChild(btnSalto);
-    }
 
+        const panelPerfiles = document.createElement("div");
+        panelPerfiles.className = "oculto";
+
+        const perfiles = [
+            {
+                titulo: "Perfil 1: Familia + Aliados (Fiorino, 9mm, Milagros en casa)",
+                cargar: () => {
+                    stats.prota = "m";
+                    stats.nom_prota = "Marcos";
+                    stats.nom_apellido = "Caserez";
+                    stats.vinculo = "familia";
+                    stats.pareja_gen = "f";
+                    stats.hijo_gen = "m";
+                    stats.nom_pareja = "Laura";
+                    stats.nom_hijo = "Tomás";
+                    stats.linaje = "Fe";
+                    stats.vehiculo = "fiorino";
+                    stats.pistola = true;
+                    stats.radio = true;
+                    stats.martillo_en_mano = true;
+                    stats.aliados = { enzo: true, milagros: true, damian: false, sofia: true, fernando: false };
+                    stats.milagros_llevada_jueves = false;
+                    stats.fernando_estado = "aeroclub_desarmado";
+                }
+            },
+            {
+                titulo: "Perfil 2: Pareja sin Milagros (F-100 de día, Fernando armado)",
+                cargar: () => {
+                    stats.prota = "f";
+                    stats.nom_prota = "Lucía";
+                    stats.nom_apellido = "Caserez";
+                    stats.vinculo = "pareja";
+                    stats.pareja_gen = "m";
+                    stats.nom_pareja = "Diego";
+                    stats.linaje = "Renegado";
+                    stats.vehiculo = "f100";
+                    stats.llego_de_dia = true;
+                    stats.pistola = false;
+                    stats.radio = false;
+                    stats.arma_aula = "cano";
+                    stats.aliados = { enzo: false, milagros: false, damian: false, sofia: true, fernando: false };
+                    stats.milagros_llevada_jueves = true;
+                    stats.fernando_estado = "aeroclub_armado";
+                }
+            },
+            {
+                titulo: "Perfil 3: Solitario sin aliados (Rouser P150, 9mm, sin Fernando)",
+                cargar: () => {
+                    stats.prota = "m";
+                    stats.nom_prota = "Julián";
+                    stats.nom_apellido = "Caserez";
+                    stats.vinculo = "soltero";
+                    stats.linaje = "Escéptico";
+                    stats.vehiculo = "rouser";
+                    stats.pistola = true;
+                    stats.radio = true;
+                    stats.arma = "llave_inglesa";
+                    stats.aliados = { enzo: false, milagros: false, damian: false, sofia: false, fernando: false };
+                    stats.milagros_llevada_jueves = null;
+                    stats.fernando_estado = "desconocido";
+                }
+            }
+        ];
+
+        perfiles.forEach(pf => {
+            const b = document.createElement("button");
+            b.innerText = pf.titulo;
+            b.className = "boton-decision";
+            b.style.fontSize = "0.9rem";
+            b.style.padding = "10px 14px";
+            b.style.borderStyle = "dashed";
+            b.onclick = () => {
+                reiniciarStats();
+                pf.cargar();
+                cargarEscena("cap2_amanecer");
+            };
+            panelPerfiles.appendChild(b);
+        });
+
+        btnSalto.onclick = () => panelPerfiles.classList.toggle("oculto");
+        contenedorOpciones.appendChild(btnSalto);
+        contenedorOpciones.appendChild(panelPerfiles);
+    }
+    
     // Botón temporal para testers (restaura escena y stats exactos del paso anterior)
     if (MODO_TESTER && historialTester.length > 0 && idReal !== "tapa" && idReal !== "presentacion" && !escenaActual.temporizadorMs) {
         const btnVolver = document.createElement("button");
