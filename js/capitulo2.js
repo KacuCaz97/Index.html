@@ -1046,3 +1046,551 @@ Object.assign(escenas, {
     }
 });
 
+// ============================================================================
+// BLOQUE 3A: RAMA A — CORRALÓN «EL AMIGO» (AV. 213 Y QUARANTA)
+// ============================================================================
+Object.assign(escenas, {
+    cap2_corralon_llegada: {
+        nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
+        texto: () => {
+            let llegada = "";
+            if (stats.vehiculo === "fiorino" || stats.vehiculo === "f100") {
+                llegada = `Salen de las calles de tierra hacia la zona de <b>Avenida Quaranta</b> manejando despacio, esquivando un colectivo urbano atravesado sobre el cantero y dos autos chocados con las puertas abiertas de par en par. El olor dulzón y pesado de la ciudad sin luz empieza a subir con el sol. Justo en la esquina de <b>213 y Quaranta</b>, sobre la avenida, aparece el corralón <b>«El Amigo»</b>: un playón amplio rodeado por muros altos, estibas de ladrillos huecos, arena a granel y el galpón metálico al fondo.`;
+            } else if (stats.vehiculo === "rouser" || stats.vehiculo === "zanella") {
+                llegada = `Salís hacia <b>Avenida Quaranta</b> zigzagueando en silencio entre autos abandonados y cables caídos. El sol de media mañana ya quema la nuca. En la esquina exacta de <b>213 y Quaranta</b> aparece el corralón <b>«El Amigo»</b>: playón amplio, pilas de bloques y tirantes, y el galpón de chapa al fondo. A un costado, casi pegada al depósito, distinguís estacionada una vieja <b>Peugeot 504 pick-up</b> blanca de reparto.`;
+            } else {
+                llegada = `Avanzás ${p("pegado", "pegada")} a los tapiales y los frentes de los locales hasta desembocar en la esquina de <b>213 y Quaranta</b>. El calor húmedo te pega la remera a la espalda. Frente a vos se abre el corralón <b>«El Amigo»</b>: estibas de bloques y chapas de zinc, y al costado del galpón trasero una vieja <b>Peugeot 504 pick-up</b> blanca con polvo colorado en los guardabarros.`;
+            }
+
+            let alertaOficina = "";
+            if (stats.aliados.enzo) {
+                alertaOficina = `<b>Enzo</b> clava la vista en la oficina de arriba y baja la voz: —Ojo, profe. Ese galpón no quedó así por casualidad. Acá adentro hay gente viva.`;
+            } else if (stats.aliados.sofia) {
+                alertaOficina = `<b>Sofía</b> señala la rendija de la oficina de arriba: —Profe, mirá la persiana. Alguien nos está mirando desde adentro.`;
+            } else {
+                alertaOficina = `Te frenás junto al pilar del portón mirando esa rendija oscura de la oficina. Si entrás haciendo ruido sin avisar, el primer tiro que escuches puede ser el último.`;
+            }
+
+            return `<b>Viernes, 11:10 hs. Esquina de Avenida 213 y Avenida Quaranta, Posadas.</b><br><br>
+            ${llegada}<br><br>
+            El portón corredizo sobre Quaranta está abierto apenas un metro y medio. Hay huellas frescas de barro en el hormigón y dos bolsas de cal reventadas en la entrada: anoche alguien intentó saquearlo a las apuradas, pero las pilas de <b>ladrillos huecos, bloques, bolsas de cemento, rollos de alambre de púa y chapas de zinc</b> siguen casi intactas en el fondo.<br><br>
+            Algo te frena en seco antes de entrar: las puertas metálicas del galpón trasero están cerradas por dentro, y arriba, en la oficina vidriada que domina todo el playón, una cortina metálica está levantada apenas diez centímetros.<br><br>
+            ${alertaOficina}`;
+        },
+        opciones: [
+            {
+                texto: "Entrar despacio al playón a plena vista, con las manos separadas del arma, y hablar fuerte hacia la oficina antes de tocar nada: «¡Buen día! Somos vecinos del Aeroclub, no venimos a lastimar a nadie».",
+                destino: "cap2_corralon_encuentro",
+                accion: () => {
+                    stats.flags.corralon_aviso = true;
+                    aplicarUnaVez("cap2_corralon_ingreso", () => {
+                        stats.estrategia += 5;
+                        stats.moral += 5;
+                        stats.prudente += 1;
+                    });
+                }
+            },
+            {
+                texto: "Meterse en silencio por el costado de las estibas para cargar rápido lo más liviano cerca de la entrada sin delatarte ante quien esté arriba.",
+                destino: "cap2_corralon_encuentro",
+                accion: () => {
+                    stats.flags.corralon_aviso = false;
+                    aplicarUnaVez("cap2_corralon_ingreso", () => {
+                        stats.agilidad += 5;
+                        stats.temerario += 1;
+                    });
+                }
+            }
+        ]
+    },
+
+    cap2_corralon_encuentro: {
+        nuevaPagina: true,
+        texto: () => {
+            const notaCompa = hayAliadosSalidaCap2()
+                ? `, mientras detrás tuyo se frenan en silencio siguiendo tu señal`
+                : "";
+
+            const apertura = stats.flags.corralon_aviso
+                ? `Das tres pasos adentro del playón con las manos abiertas a la vista${notaCompa}. Durante cinco segundos eternos solo se escucha el zumbido de una mosca contra una chapa caliente.`
+                : `Apenas apoyás las manos sobre el primer rollo de alambre de púa y dos chapas de zinc, el chirrido seco del metal corta el silencio del playón.`;
+
+            const reaccionEncargado = stats.flags.corralon_aviso
+                ? `Baja apenas un centímetro el cañón al ver tus manos abiertas y tu pinta de vecino común, pero no suelta el arma. —¿Quiénes son ustedes? ¿De dónde salen?`
+                : `El encargado tensa el dedo sobre el gatillo, furioso y aterrado a la vez. —¡Soltá esa chapa ya mismo, carajo! ¡Un movimiento raro y te parto al medio!`;
+
+            return `${apertura}<br><br>
+            <i>¡CLACK-CLACK!</i><br><br>
+            El sonido inconfundible de una <b>escopeta de dos caños</b> montándose resuena justo arriba de sus cabezas. La ventana corrediza de la oficina superior se abre de golpe y el cañón oxidado de un arma larga asoma apuntando directo hacia el playón. Detrás de la culata aparece un hombre de unos sesenta años, de bigote canoso, remera transpirada y ojos enrojecidos de no haber pegado un ojo en toda la noche. A su lado asoma un muchacho flaco de unos dieciocho años empuñando una barreta de hierro.<br><br>
+            —¡Quietos ahí! ¡No den un paso más hacia el galpón! —grita el hombre con la voz ronca, temblándole apenas los dedos sobre el guardamonte—. ¡Yo soy el encargado de esto y anoche ya tuve que correr a tres locos que quisieron meterse!<br><br>
+            ${reaccionEncargado}<br><br>
+            Lo mirás bien: no es un bandido ni un saqueador. Es un laburante grande muerto de miedo defendiendo el único techo de ladrillo y chapa donde se siente a salvo con su sobrino.<br><br>
+            —Tranquilo, señor —levantás la voz lo justo para que te escuche sin sonar amenazante—. Me llamo <b>${nombreProta()}</b>, soy docente. Vivo acá nomás, en el barrio Aeroclub, en una casa de madera. Anoche se cortó todo y la ciudad cayó; solo necesitamos materiales para cerrar el frente antes de que vuelva a oscurecer.<br><br>
+            El hombre intercambia una mirada nerviosa con su sobrino. No baja la escopeta, pero el miedo crudo en su voz deja ver que está tan perdido como vos.<br><br>
+            —¿Cayó todo en serio? —pregunta tragando saliva—. Mi radio se quedó sin pilas a las cuatro de la mañana. ¿Qué mierda tiene esa gente que corría ayer por Quaranta? ¿Es una peste o qué?<br><br>
+            Tenés el pulso de la situación en tus manos.`;
+        },
+        opciones: () => {
+            const botones = [
+                {
+                    texto: "Hablarle de vecino a vecino con total franqueza: contarle lo poco que se escuchó en la radio, advertirle del contagio de cinco segundos y explicarle tu situación en Aeroclub sin presionarlo.",
+                    destino: "cap2_corralon_trato",
+                    accion: () => {
+                        stats.vecinos_contacto = true;
+                        stats.contacto_barrio = "don_raul";
+                        stats.raul_hostil = false;
+                        aplicarUnaVez("cap2_trato_raul", () => {
+                            stats.moral += 10;
+                            stats.estrategia += 5;
+                        });
+                    }
+                }
+            ];
+
+            if (stats.suministros_axion || stats.radio || stats.suministros >= 10) {
+                botones.push({
+                    texto: "Ofrecerle un trueque directo y limpio: darle parte de tus provisiones (agua, pilas o conservas) a cambio de materiales y permiso para cargar en paz.",
+                    destino: "cap2_corralon_trato",
+                    accion: () => {
+                        stats.vecinos_contacto = true;
+                        stats.contacto_barrio = "don_raul";
+                        stats.raul_hostil = false;
+                        aplicarUnaVez("cap2_trato_raul", () => {
+                            stats.suministros = Math.max(0, stats.suministros - 5);
+                            stats.estrategia += 10;
+                            stats.moral += 5;
+                        });
+                    }
+                });
+            }
+
+            if (stats.pistola) {
+                botones.push({
+                    texto: "No regalar nada: apartar la campera para que vea la pistola 9mm en tu cintura y avisarle en seco que solo van a llevarse lo que necesitan, pero que si dispara nadie sale entero de acá.",
+                    destino: "cap2_corralon_trato",
+                    accion: () => {
+                        stats.raul_hostil = true;
+                        stats.vecinos_contacto = false;
+                        stats.contacto_barrio = "ninguno";
+                        aplicarUnaVez("cap2_trato_raul", () => {
+                            stats.culpa += 15;
+                            stats.moral -= 10;
+                            stats.temerario += 1;
+                        });
+                    }
+                });
+            }
+
+            return botones;
+        }
+    },
+
+    cap2_corralon_trato: {
+        nuevaPagina: true,
+        accion: () => {
+            if (stats.vecinos_contacto && (stats.vehiculo === "rouser" || stats.vehiculo === "zanella" || stats.vehiculo === "pie")) {
+                stats.flags.vehiculo_previo_corralon = stats.vehiculo;
+                stats.vehiculo_prestado_raul = true;
+                stats.vehiculo = "peugeot504";
+            }
+        },
+        texto: () => {
+            let bloqueTrato = "";
+
+            if (stats.vecinos_contacto) {
+                let respuestaTecho = "";
+                if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
+                    const notaHijo = stats.vinculo === "familia"
+                        ? ` y en <b>${stats.nom_hijo}</b> desbordándose adentro de un galpón industrial lleno de desconocidos y ecos metálicos`
+                        : "";
+                    respuestaTecho = `Pensás al instante en <b>${stats.nom_pareja}</b>${notaHijo}. Negás despacio con respeto: —Gracias de corazón, Don Raúl, pero no puedo sacar a los míos de nuestra casa así, a cielo abierto. Si acá se les complica, las puertas de mi casa en Aeroclub también están abiertas.`;
+                } else {
+                    respuestaTecho = `Negás despacio con respeto: —Gracias, Don Raúl, pero mi base está armada allá en el Aeroclub. Si acá se complica, ya sabés para dónde tirar.`;
+                }
+
+                let prestamo504 = "";
+                if (stats.vehiculo_prestado_raul) {
+                    const previo = stats.flags.vehiculo_previo_corralon;
+                    const comoVino = previo === "pie" ? "a pie" : "en moto";
+                    const guardaMoto = previo !== "pie"
+                        ? ` Empujás tu moto a un rincón tapado detrás de las estibas junto al galpón y le sacás el capuchón de la bujía para que nadie se la lleve antes de subirte a la 504.`
+                        : "";
+                    prestamo504 = `<br><br>Te frenás mirando el playón y señalás la vieja <b>Peugeot 504 pick-up</b> blanca estacionada junto al galpón. —Don Raúl... vine <b>${comoVino}</b>, así no puedo mover ni diez bloques. ¿Me presta la 504 para llevar esto al barrio? Se la devuelvo apenas calme todo.<br><br>El viejo suspira, mira a su sobrino y te tira un manojo de llaves desde la ventana de arriba. —Tiene medio tanque de gasoil. Cuidámela, profe, que con eso me gané el pan toda la vida.${guardaMoto}`;
+                }
+
+                bloqueTrato = `La explicación sobre las radios muertas, el puente cerrado y la rabia de cinco segundos termina de bajarle los hombros al hombre. Desmonta despacio los martillos de la escopeta sin soltarla del todo y se seca el sudor de la frente con el antebrazo.<br><br>
+                —La puta madre... —murmura negando con la cabeza—. Y yo esperando desde anoche que pase un patrullero por Quaranta. Me llamo <b>Raúl</b>, laburo acá hace veinte años.<br><br>
+                Mira hacia su galpón de ladrillo macizo, con portones de chapa gruesa, y te mira después a vos.<br>
+                —Escuchame, <b>${nombreProta()}</b>. Acá adentro tenemos muros de tres metros y techo firme. Si tu casa allá en el Aeroclub es de madera, traete a tu gente para acá y aguantamos juntos entre todos.<br><br>
+                ${respuestaTecho}<br><br>
+                Don Raúl asiente; se entiende sin rencor. Todavía nadie quiere soltar su propio techo.<br>
+                —Bueno, llevate lo que puedas cargar rápido —te dice bajando la voz—. Bloques, cuatro bolsas de cemento, alambre de púa y esas chapas usadas del costado.${prestamo504}`;
+            } else {
+                const sinChata = (stats.vehiculo === "rouser" || stats.vehiculo === "zanella" || stats.vehiculo === "pie")
+                    ? ` La 504 del fondo queda bajo su línea de tiro; no podés tocarla. Solo vas a poder llevarte lo poco que alcances a atar o cargar a mano desde las estibas del frente.`
+                    : "";
+
+                bloqueTrato = `Al ver la culata negra de la <b>pistola 9mm</b> en tu cintura, el rostro del encargado se endurece de golpe. Su sobrino da un paso atrás, pálido.<br><br>
+                —Está bien... está bien —escupe el viejo con una mezcla de rabia y asco, retrocediendo un metro detrás del marco de hierro—. Agarrá lo que quieras del playón de adelante y rajá de acá. Pero al galpón no se acerquen, porque acá adentro morimos tirando.<br><br>
+                Cierra la ventana de chapa con un golpe seco, dejándolos completamente solos abajo bajo el sol.${sinChata}`;
+            }
+
+            let ayudaCarga = "";
+            if (stats.aliados.enzo) {
+                ayudaCarga += ` <b>Enzo</b> carga bloques de a dos y acomoda bolsas de cemento con una velocidad de obra impresionante.`;
+            }
+            if (stats.aliados.sofia) {
+                ayudaCarga += ` <b>Sofía</b> desenrolla el alambre de púa, junta clavos largos y vigila la esquina de 213 y Quaranta.`;
+            }
+
+            const dondeGolpea = (stats.vehiculo === "fiorino" || stats.vehiculo === "f100" || stats.vehiculo === "peugeot504")
+                ? `contra la caja metálica`
+                : `contra el hormigón del playón`;
+
+            return `${bloqueTrato}<br><br>
+            Empiezan a cargar a contrarreloj bajo el sol quemante.${ayudaCarga} El problema es inevitable: las chapas de zinc golpean ${dondeGolpea} con un estruendo hueco que reverbera tres cuadras hacia la avenida.<br><br>
+            <i>¡CLAAANG!</i><br><br>
+            Apenas termina de rebotar el eco de la tercera chapa, desde el costado de Quaranta suben cuatro chillidos agudos, rasgados y feroces. Por el hueco del portón entreabierto aparecen corriendo <b>cuatro figuras humanas</b> con las ropas desgarradas, los ojos completamente inyectados en sangre, espuma oscura en la boca y las venas negras hinchadas como cables en el cuello.`;
+        },
+        opciones: [
+            {
+                texto: "¡Prepararse para el choque en el playón!",
+                destino: "cap2_corralon_ataque"
+            }
+        ]
+    },
+
+    cap2_corralon_ataque: {
+        nuevaPagina: true,
+        accion: () => {
+            stats.pista_rabia_mortal = true;
+        },
+        texto: () => {
+            const reaccionMuerte = stats.aliados.sofia
+                ? `—¡Profe, se murió solo! ¡Reventó solo! —grita <b>Sofía</b> sin poder creerlo.`
+                : `Tu sospecha de la mañana acaba de confirmarse frente a tus ojos: <b>la rabia los termina matando por dentro</b>.`;
+
+            return `Los cuatro infectados cruzan el portón a una velocidad enfermiza, derrapando sobre el hormigón del playón directo hacia donde están cargando.<br><br>
+            Justo cuando el primero —un hombre flaco con las uñas partidas sangrando y los dientes sobresaliendo entre encías desgarradas— llega a diez metros de vos, pasa algo que te corta la respiración en seco.<br><br>
+            En plena corrida, sin que nadie lo toque, las piernas se le traban de golpe. Se desploma de boca sobre el cemento caliente con una convulsión violenta que le arquea toda la espalda. Empieza a <b>vomitar chorros espesos de sangre negra y bilis</b>, arañándose la propia garganta con un estertor húmedo... y a los cuatro segundos <b>se queda completamente inmóvil</b>. Muerto. Reventado por dentro por la propia rabia.<br><br>
+            ${reaccionMuerte}<br><br>
+            Pero no tenés ni medio segundo para festejarlo: los otros <b>tres</b> saltan por encima del cuerpo caído y el más cercano ya se despega del hormigón directo hacia tu garganta.`;
+        },
+        opciones: [
+            {
+                texto: "¡REACCIONAR YA!",
+                destino: "cap2_corralon_qte_1"
+            }
+        ]
+    },
+
+    cap2_corralon_qte_1: {
+        nuevaPagina: true,
+        musica: "cap2_combate_qte.mp3",
+        temporizadorMs: 3000,
+        alExpirar: () => stats.vecinos_contacto ? "cap2_corralon_segunda_oportunidad" : "cap2_corralon_muerte_tiempo",
+        texto: `<div style="text-align:center;">
+            <b style="color:#ff3b3b; font-size:1.6rem;">¡TENÉS 3 SEGUNDOS!</b><br><br>
+            La bestia salta directo sobre tu cara con las garras abiertas y la boca llena de espuma negra.
+        </div>`,
+        opciones: () => {
+            const botones = [];
+            const arma = obtenerArmaCuerpoCap2();
+            const destinoGolpe = () => (stats.raul_hostil && !stats.aliados.enzo && !stats.aliados.sofia)
+                ? "cap2_corralon_muerte_solo"
+                : "cap2_corralon_post_impacto";
+
+            if (arma.tiene) {
+                botones.push({
+                    texto: `LEVANTAR ${arma.boton} Y GOLPEAR`,
+                    efecto: "golpe",
+                    destino: destinoGolpe,
+                    accion: () => {
+                        stats.metodo_corralon = "melee";
+                        stats.uso_segunda_oportunidad = false;
+                    }
+                });
+            } else {
+                botones.push({
+                    texto: "MANOTEAR LA PALA DE PUNTA Y FRENAR EL IMPACTO",
+                    efecto: "golpe",
+                    destino: destinoGolpe,
+                    accion: () => {
+                        stats.metodo_corralon = "pala";
+                        stats.uso_segunda_oportunidad = false;
+                    }
+                });
+            }
+
+            if (stats.pistola) {
+                botones.push({
+                    texto: "SACAR LA 9MM, APUNTAR Y ¡DISPARAR!",
+                    efecto: "disparo",
+                    destino: destinoGolpe,
+                    accion: () => {
+                        stats.metodo_corralon = "pistola";
+                        stats.uso_segunda_oportunidad = false;
+                    }
+                });
+            }
+
+            return botones;
+        }
+    },
+
+    cap2_corralon_segunda_oportunidad: {
+        nuevaPagina: true,
+        musica: "cap2_combate_qte.mp3",
+        efectoEntrada: "escopeta",
+        temporizadorMs: 3000,
+        alExpirar: "cap2_corralon_muerte_tiempo",
+        texto: `<div style="text-align:center;">
+            Te congelaste un segundo de más. Sus uñas ya te rozan la campera...<br><br>
+            <b style="color:#ff8c2a; font-size:1.8rem;"><i>¡BOOOOM!</i></b><br><br>
+            Un escopetazo brutal desde la ventana de arriba revienta en el aire al infectado que tenías encima, bañando el hormigón a tus pies.<br><br>
+            —¡Despertate, profe, ahí te salta el otro! —ruge <b>Don Raúl</b> desde la oficina con el segundo caño listo.<br><br>
+            <b style="color:#ff3b3b; font-size:1.5rem;">¡OTROS 3 SEGUNDOS!</b> El siguiente ya está a dos metros de tu cara.
+        </div>`,
+        opciones: () => {
+            const botones = [];
+            const arma = obtenerArmaCuerpoCap2();
+
+            if (arma.tiene) {
+                botones.push({
+                    texto: `LEVANTAR ${arma.boton} Y GOLPEAR`,
+                    efecto: "golpe",
+                    destino: "cap2_corralon_post_impacto",
+                    accion: () => {
+                        stats.metodo_corralon = "melee";
+                        stats.uso_segunda_oportunidad = true;
+                    }
+                });
+            } else {
+                botones.push({
+                    texto: "MANOTEAR LA PALA Y FRENAR EL IMPACTO",
+                    efecto: "golpe",
+                    destino: "cap2_corralon_post_impacto",
+                    accion: () => {
+                        stats.metodo_corralon = "pala";
+                        stats.uso_segunda_oportunidad = true;
+                    }
+                });
+            }
+
+            if (stats.pistola) {
+                botones.push({
+                    texto: "SACAR LA 9MM, APUNTAR Y ¡DISPARAR!",
+                    efecto: "disparo",
+                    destino: "cap2_corralon_post_impacto",
+                    accion: () => {
+                        stats.metodo_corralon = "pistola";
+                        stats.uso_segunda_oportunidad = true;
+                    }
+                });
+            }
+
+            return botones;
+        }
+    },
+
+    cap2_corralon_muerte_tiempo: {
+        nuevaPagina: true,
+        esMuerte: true,
+        texto: `Dudas medio segundo de más. En este mundo nuevo, dudar es morir.<br><br>
+        El infectado te choca de lleno en el pecho y te aplasta contra el hormigón del playón. Antes de que logres levantar los brazos, sus uñas negras y astilladas te abren un surco profundo en el cuello mientras sus dientes se hunden en tu hombro.<br><br>
+        Sentís el fuego helado correrte por las venas al instante. El ruido de la avenida se apaga detrás de un zumbido insoportable.
+        <div class="cuenta-infeccion-vertical">
+            <span class="paso-cuenta p1">Uno...</span>
+            <span class="paso-cuenta p2">Dos...</span>
+            <span class="paso-cuenta p3">Tres...</span>
+            <span class="paso-cuenta p4">Cuatro...</span>
+            <span class="paso-cuenta p5">Cinco.</span>
+        </div>
+        El último pensamiento humano se te borra de golpe, reemplazado por una rabia roja y ciega.`,
+        opciones: [
+            {
+                texto: "«Tres segundos son la diferencia entre vivir y morir... Si tan solo pudieras volver el tiempo atrás...»",
+                destino: "cap2_corralon_ataque",
+                accion: () => {
+                    stats.uso_segunda_oportunidad = false;
+                    stats.metodo_corralon = "";
+                }
+            }
+        ]
+    },
+
+    cap2_corralon_muerte_solo: {
+        nuevaPagina: true,
+        esMuerte: true,
+        texto: () => {
+            const arma = obtenerArmaCuerpoCap2();
+            const nomArma = stats.metodo_corralon === "pala" ? "la pala" : (arma.texto || "tu arma");
+            let golpe1 = "";
+
+            if (stats.metodo_corralon === "pistola") {
+                golpe1 = `El destello de la <b>9mm</b> corta el aire y el tiro entra limpio en la frente del primer infectado, tirándolo seco contra el cemento.`;
+            } else if (stats.prota === "m") {
+                golpe1 = `Descargás <b>${nomArma}</b> con un golpe seco de cintura que parte la mandíbula del primero, haciéndolo rodar contra las estibas.`;
+            } else {
+                golpe1 = `Tu reflejo de karate te hace esquivar el zarpazo en diagonal y clavar <b>${nomArma}</b> limpio en la sien del primero, haciéndolo rodar contra las estibas.`;
+            }
+
+            return `${golpe1}<br><br>
+            Pero apenas termina el impacto entendés el error fatal que cometiste hace cinco minutos.<br><br>
+            La cortina metálica de la oficina de arriba sigue cerrada a cal y canto. El encargado no va a disparar un solo cartucho por vos, y no tenés a nadie cubriéndote la espalda. Los otros <b>dos infectados</b> entran a la vez por izquierda y derecha antes de que puedas volver a levantar la guardia. El de la izquierda te derriba contra una pila de bloques; el segundo cae directo sobre tu garganta.<br><br>
+            Enemistarte con el único ser humano armado del playón estando ${p("solo", "sola")} fue tu sentencia.`;
+        },
+        opciones: [
+            {
+                texto: () => `«Nadie aguanta ${p("solo", "sola")} haciéndose enemigos a los tiros... Si tan solo pudieras volver el tiempo atrás...»`,
+                destino: "cap2_corralon_encuentro",
+                accion: () => {
+                    stats.raul_hostil = false;
+                    stats.vecinos_contacto = false;
+                    stats.contacto_barrio = "ninguno";
+                    stats.uso_segunda_oportunidad = false;
+                    stats.metodo_corralon = "";
+                    delete stats.flags.cap2_trato_raul;
+                }
+            }
+        ]
+    },
+
+    cap2_corralon_post_impacto: {
+        nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
+        accion: () => {
+            if (stats.metodo_corralon === "pala" && stats.uso_segunda_oportunidad) {
+                aplicarUnaVez("cap2_dano_corralon_pala", () => {
+                    stats.salud = Math.max(10, stats.salud - 10);
+                });
+            }
+            if (stats.raul_hostil && !stats.aliados.enzo && stats.aliados.sofia) {
+                aplicarUnaVez("cap2_dano_corralon_hostil", () => {
+                    stats.salud = Math.max(10, stats.salud - 10);
+                });
+            }
+        },
+        texto: () => {
+            const arma = obtenerArmaCuerpoCap2();
+            let miGolpe = "";
+
+            if (stats.metodo_corralon === "pistola") {
+                miGolpe = `El estampido de la <b>9mm</b> retumba entre las paredes del corralón. El retroceso te sacude las muñecas, pero el tiro entra seco y frena al infectado en el aire, desplomándolo a un metro de tus zapatillas.`;
+            } else if (stats.metodo_corralon === "melee" && stats.prota === "m") {
+                miGolpe = `La postura de karate te afirma los pies sobre el hormigón. Girás la cadera y descargás <b>${arma.texto}</b> con un golpe seco y brutal que le revienta el cráneo en el aire, tirándolo contra la pila de ladrillos.`;
+            } else if (stats.metodo_corralon === "melee" && stats.prota === "f") {
+                miGolpe = `Tu entrenamiento de <b>cinturón azul de karate</b> entra en automático: no vas al choque de fuerza bruta, apostás al juego de piernas y la precisión. Te deslizás medio paso en diagonal para dejar pasar sus garras, aprovechás su propio envión para descargar <b>${arma.texto}</b> directo en su sien y lo mandás de boca contra las estibas.`;
+            } else {
+                const raspadura = stats.uso_segunda_oportunidad
+                    ? ` En el apuro, un raspón fuerte contra el borde de una chapa te deja ${p("golpeado", "golpeada")} en el antebrazo, pero aguantás de pie.`
+                    : "";
+                miGolpe = `Manoteás la <b>pala de punta</b> apoyada contra la arena y usás la distancia de guardia de karate para frenarlo de lleno con el filo metálico en la cara, mandándolo hacia atrás sobre el cemento.${raspadura}`;
+            }
+
+            let resto = "";
+            if (stats.vecinos_contacto && stats.uso_segunda_oportunidad) {
+                resto = stats.aliados.enzo
+                    ? `A dos metros, <b>Enzo</b> termina de bajar al último de un palazo seco al pecho contra la pila de bloques.`
+                    : `Desde la oficina superior, <b>Don Raúl</b> descarga el segundo caño —<i>¡BOOOOM!</i>— y limpia el playón antes de que el último alcance la camioneta.`;
+            } else if (stats.vecinos_contacto && !stats.uso_segunda_oportunidad) {
+                if (stats.aliados.enzo) {
+                    resto = `<b>Enzo</b> frena al segundo de un palazo brutal contra las estibas mientras, desde arriba, <b>Don Raúl</b> abre la ventana y barre al tercero de un escopetazo seco —<i>¡BOOOOM!</i>—.`;
+                } else if (stats.aliados.sofia) {
+                    resto = `<b>Sofía</b> traba al segundo tirándole encima una escalera metálica mientras <b>Don Raúl</b> vacía los dos caños desde la ventana —<i>¡BOOOOM! ¡BOOOOM!</i>— despejando el playón.`;
+                } else {
+                    resto = `Antes de que los otros dos te cierren el paso, <b>Don Raúl</b> asoma desde la oficina y descarga los dos caños seguidos —<i>¡BOOOOM! ¡BOOOOM!</i>—, limpiando el playón por completo.`;
+                }
+            } else {
+                const apoyo = stats.aliados.enzo
+                    ? `<b>Enzo</b> se planta a tu espalda con una pala ancha y frena al segundo contra el guardabarros mientras vos terminás de neutralizar al tercero.`
+                    : `<b>Sofía</b> hace rodar un tambor vacío contra las piernas del segundo, dándote el segundo exacto para bajar a los dos con un tirón duro en las costillas.`;
+                resto = `La ventana de la oficina de arriba sigue cerrada a cal y canto; el encargado no dispara un solo tiro. ${apoyo}`;
+            }
+
+            return `${miGolpe}<br><br>
+            ${resto}<br><br>
+            El silencio vuelve de golpe, cortado solo por el pitido en tus oídos y la respiración agitada. Pero el estruendo del combate acaba de encender un faro sobre Quaranta: a tres cuadras ya se escuchan nuevos chillidos subiendo hacia la 213.<br><br>
+            Tenés <b>diez segundos reales</b> antes de que lleguen más. La mitad de los bloques, el alambre y las chapas ya están arriba de la camioneta; al costado quedaron las bolsas de cemento y las herramientas pesadas.`;
+        },
+        opciones: [
+            {
+                texto: "Aguantar esos diez segundos al límite, subir las bolsas de cemento y las herramientas completas y recién ahí salir arando cemento por el portón.",
+                destino: "cap2_corralon_regreso_kurupi",
+                accion: () => {
+                    stats.materiales_corralon = "completo";
+                    aplicarUnaVez("cap2_carga_corralon_dec", () => {
+                        stats.combate += 10;
+                        stats.asedio += 5;
+                        stats.temerario += 1;
+                    });
+                }
+            },
+            {
+                texto: "No tentar la suerte: cerrar la caja ahora mismo y salir disparado del corralón con los bloques, el alambre y las chapas que ya juntaron.",
+                destino: "cap2_corralon_regreso_kurupi",
+                accion: () => {
+                    stats.materiales_corralon = "parcial";
+                    aplicarUnaVez("cap2_carga_corralon_dec", () => {
+                        stats.estrategia += 5;
+                        stats.prudente += 1;
+                    });
+                }
+            }
+        ]
+    },
+
+    cap2_corralon_regreso_kurupi: {
+        nuevaPagina: true,
+        musica: "cap2_siesta_chicharras.mp3",
+        accion: () => {
+            stats.cuaderno_entradas.kurupi = true;
+        },
+        texto: () => {
+            const salida = stats.materiales_corralon === "completo"
+                ? `A pura adrenalina levantan las cuatro bolsas de cemento, los postes y la pala extra, los tiran en la caja trasera y cierran la compuerta de un golpe justo cuando las primeras sombras doblan por la esquina de la 213. Suben de un salto y salen arando cemento por el portón.`
+                : `—¡Arriba, nos vamos con lo que hay! —gritás. Cierran las puertas sin mirar atrás y salen disparados hacia Quaranta antes de que la nueva jauría alcance el portón.`;
+
+            const espejo = stats.vecinos_contacto
+                ? `Por el espejo retrovisor alcanzás a ver a <b>Don Raúl</b> levantando la mano desde la ventana de arriba en señal de despedida antes de volver a bajar la cortina metálica.`
+                : `Por el espejo retrovisor solo ves la cortina cerrada del corralón en un silencio rencoroso.`;
+
+            const vistaBarro = stats.aliados.enzo
+                ? `<b>Enzo</b> saca la cabeza por la ventanilla para chequear si la rueda pasa limpia por el borde del barro... y se queda helado de golpe. —Pará, profe... frená un segundo. Mirá el barro al costado de la zanja.`
+                : `Al inclinar la cabeza para calcular el borde de la zanja y esquivar la rama caída, tu vista se clava en la tierra colorada blanda junto al pastizal.`;
+
+            return `${salida} ${espejo}<br><br>
+            <b>Viernes, 13:50 hs. Caminos internos de tierra rumbo a Aeroclub.</b><br><br>
+            El regreso los agarra arrancando la <b>siesta misionera</b>. El cielo está blanco de tanto calor, el aire vibra sobre la tierra colorada y las chicharras zumban sin parar desde los mangos y los bananales que bordean la zanja del arroyo, a cuatro cuadras de tu casa.<br><br>
+            Tenés que bajar la velocidad casi a paso de hombre en una curva donde un gajo grueso de paraíso cayó cruzando media calle de tierra, justo al lado de un barrial húmedo que todavía no terminó de secar de la lluvia del miércoles.<br><br>
+            ${vistaBarro}<br><br>
+            Hay una hilera de <b>huellas descalzas profundas y frescas</b>, saliendo de entre los yuyales del borde del arroyo. A simple vista parece que alguien caminó hacia adentro del bananal, alejándose del barrio. Pero cuando mirás el dibujo hundido en el barro húmedo dos segundos más, se te enfría la espalda entera: el talón está marcado hacia adelante y los cinco dedos clavados con fuerza hacia atrás, empujando en dirección a la calle. <b>Los pies están girados al revés.</b><br><br>
+            Te acordás de golpe de una de las leyendas que todavía tenías en blanco en el cuaderno: <b>el Kurupí</b>, el cazador brutal de los bordes del monte y las zanjas. No se estaba alejando hacia el arroyo. Acababa de cruzar hacia el lado de las casas... y el barro alrededor del borde de las huellas todavía está brillante, recién aplastado.<br><br>
+            A menos de diez metros, adentro del yuyal alto que bordea el tejido de una casa abandonada, una rama gruesa cruje despacio con un peso que no corresponde a ningún perro. No hay gritos ni aullidos. Solo el silencio tenso de algo agazapado esperando a que alguien se baje a mirar.`;
+        },
+        opciones: [
+            {
+                texto: "No regalarle un solo segundo: pisar el acelerador pasando por arriba de la rama caída rumbo a tu casa y dejar anotado el rastro en el cuaderno apenas cierres la puerta.",
+                destino: "cap2_regreso_trabajo",
+                accion: () => {
+                    aplicarUnaVez("cap2_reaccion_kurupi", () => {
+                        stats.estrategia += 10;
+                        stats.prudente += 1;
+                    });
+                }
+            },
+            {
+                texto: "Avanzar dos metros despacio mirando hacia dónde apunta la dirección real del rastro en el barro para saber si tomó rumbo directo hacia tu cuadra en Aeroclub antes de acelerar.",
+                destino: "cap2_regreso_trabajo",
+                accion: () => {
+                    stats.flags.kurupi_avistado = true;
+                    aplicarUnaVez("cap2_reaccion_kurupi", () => {
+                        stats.estrategia += 5;
+                        stats.temerario += 1;
+                    });
+                }
+            }
+        ]
+    }
+});
