@@ -597,3 +597,452 @@ Object.assign(escenas, {
     }
 });
 
+// ============================================================================
+// BLOQUE 2: LA DEUDA DE MILAGROS, EL DILEMA DEL MURO Y LA ESQUINA DE FERNANDO
+// ============================================================================
+Object.assign(escenas, {
+    cap2_deuda_milagros: {
+        nuevaPagina: true,
+        texto: () => {
+            const bloques = [];
+
+            if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
+                const extraHijo = stats.vinculo === "familia"
+                    ? ` y dejar a <b>${stats.nom_hijo}</b> más tiempo ${hijoTexto("expuesto", "expuesta")} acá adentro`
+                    : "";
+                bloques.push(`<b>${stats.nom_pareja}</b> te mira en silencio desde el costado de la cocina. No te dice qué hacer, pero sus ojos miden el reloj y las paredes finitas de machimbre: cada hora que gastes yendo hacia Itaembé Miní es una hora menos de luz para asegurar tu propia casa${extraHijo}.`);
+            }
+            if (stats.aliados.enzo) {
+                const nombreChata = stats.vehiculo === "fiorino" ? "la Fiorino" : "la F-100";
+                bloques.push(`<b>Enzo</b> se rasca la nuca mirando las llaves de ${nombreChata} sobre la mesa. —Si vamos ahora quemamos nafta y media mañana, profe... pero también es verdad que le prometimos. Vos decidís.`);
+            }
+            if (stats.aliados.sofia) {
+                bloques.push(`<b>Sofía</b> baja la vista hacia su lista de agua y provisiones. —Si vamos, vamos rápido y volvemos. No podemos perder todo el día.`);
+            }
+
+            const bloqueVoces = bloques.length ? `<br><br>${bloques.join("<br><br>")}` : "";
+
+            return `<b>Viernes, 08:30 hs. Comedor de tu casa, Barrio Aeroclub.</b><br><br>
+            El silencio del comedor se vuelve filoso. <b>Milagros</b> sigue parada frente a la mesa con la mochila colgada y las llaves de su casa apretadas entre los nudillos blancos.<br><br>
+            —Anoche me dijo que Quaranta estaba cortada, profe —te dice con la voz temblando de bronca y miedo contenido—. Le hice caso. Me vine hasta acá y me pasé toda la noche sin pegar un ojo mirando la ventana. Ahora es de día y la radio acaba de decir que cayó todo el sur. Usted me dio su palabra de que hoy temprano cortábamos por las calles de tierra hasta Itaembé Miní.${bloqueVoces}<br><br>
+            Tenés a Milagros a un metro, mirándote como si de tu boca dependiera la vida de su madre y sus hermanos.`;
+        },
+        opciones: [
+            {
+                texto: "Cumplir tu palabra ahora mismo: agarrar las llaves de la camioneta y cortar por los caminos internos de tierra hasta Itaembé Miní antes de hacer cualquier otra cosa.",
+                destino: "cap2_viaje_itaembe",
+                accion: () => {
+                    aplicarUnaVez("cap2_deuda_milagros_dec", () => {
+                        stats.moral += 10;
+                        stats.temerario += 1;
+                    });
+                }
+            },
+            {
+                texto: "Negárselo otra vez con frialdad pragmática: «Milagros, mirá dónde estamos. No puedo quemar nafta ni arriesgar a todos yendo a ciegas hacia Itaembé Miní antes de asegurar agua y defensa acá. Te vas a tener que quedar».",
+                destino: "cap2_milagros_postergada",
+                accion: () => {
+                    stats.milagros_destino = "espera_siesta";
+                    aplicarUnaVez("cap2_deuda_milagros_dec", () => {
+                        stats.culpa += 20;
+                        stats.moral -= 15;
+                        stats.prudente += 1;
+                    });
+                }
+            }
+        ]
+    },
+
+    cap2_milagros_postergada: {
+        nuevaPagina: true,
+        accion: () => {
+            stats.milagros_destino = "espera_siesta";
+        },
+        texto: () => {
+            let cierre = `Se sienta en la punta del sofá, dándote la espalda, con la vista clavada de nuevo en el camino de tierra del oeste.`;
+            if (stats.aliados.sofia) {
+                cierre += ` <b>Sofía</b> te sostiene la mirada apenas un segundo, incómoda, y después baja los ojos sin discutir.`;
+            }
+            if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
+                cierre += ` <b>${stats.nom_pareja}</b> suelta un suspiro pesado y te apoya una mano en el hombro: —No había otra opción, <b>${nombreProta()}</b>. Primero aseguramos este lugar.`;
+            }
+
+            return `Milagros no grita ni arma un escándalo. Eso es lo que te hiela la sangre.<br><br>
+            Se queda quieta dos segundos mirándote fijo, como si acabara de borrarte de su cabeza para siempre. Afloja los dedos alrededor de las llaves, se saca la mochila despacio y la apoya contra la pared de la sala sin decir una sola palabra más.<br><br>
+            —Está bien, profe —murmura con una voz muerta, sin tono—. Ocúpese de su casa.<br><br>
+            ${cierre}<br><br>
+            Sabés que acabás de quebrar algo adentro de ella, pero el sol ya está subiendo y el terreno sigue abierto.`;
+        },
+        opciones: [
+            {
+                texto: "Salir al patio delantero a medir el terreno y definir la salida urgente del día.",
+                destino: "cap2_evaluacion_muro"
+            }
+        ]
+    },
+
+    cap2_viaje_itaembe: {
+        nuevaPagina: true,
+        texto: () => {
+            const tieneArma = stats.pistola || obtenerArmaCuerpoCap2().tiene;
+            const agarraEquipo = tieneArma ? `tu arma y las llaves` : `las llaves`;
+
+            let despedida = "";
+            if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
+                const extraHijo = stats.vinculo === "familia"
+                    ? ` —<b>${stats.nom_hijo}</b> queda acá conmigo, no tarden.`
+                    : "";
+                despedida = `<br><br>Antes de salir, <b>${stats.nom_pareja}</b> traba la puerta desde adentro y te mira por el hueco apenas abierto: —Volvé ${p("entero", "entera")}, <b>${nombreProta()}</b>. No te hagas el héroe allá.${extraHijo}`;
+            }
+
+            const vehiculoTexto = stats.vehiculo === "fiorino" ? "la Fiorino blanca" : "la Ford F-100";
+            let acompanante = "";
+            if (stats.aliados.enzo && stats.vehiculo === "fiorino") {
+                acompanante = ` y <b>Enzo</b> al volante`;
+            } else if (stats.aliados.enzo) {
+                acompanante = ` y <b>Enzo</b> cubriéndote desde el asiento acompañante`;
+            } else if (stats.aliados.sofia) {
+                acompanante = ` y <b>Sofía</b> cubriéndote desde el asiento acompañante`;
+            }
+
+            return `—Vamos ya mismo —decís agarrando ${agarraEquipo}—. Ida y vuelta, sin frenar en ningún lado.${despedida}<br><br>
+            Subís a <b>${vehiculoTexto}</b> con <b>Milagros</b> apretada contra la ventanilla${acompanante}.<br><br>
+            En vez de agarrar la avenida Quaranta, cortan por las <b>calles internas de tierra colorada y barro</b> que unen el fondo del Aeroclub con Itaembé Miní. El contraste con el centro es fantasmal: casas con persianas bajas, ropa todavía colgada en las sogas desde el jueves, autos estacionados con las puertas abiertas y ningún vecino a la vista. A la altura de un descampado lleno de yuyos altos, un par de perros flacos salen corriendo al escuchar el motor, pero no los persiguen: huyen despavoridos hacia el otro lado.<br><br>
+            Quince minutos después doblan por la cuadra de <b>Milagros</b>. El silencio es absoluto.<br><br>
+            Ella se inclina sobre el tablero antes de que frenen. El corazón se te cae a los pies antes de apagar el motor: <b>el portón de rejas bajas está doblado hacia adentro</b>, fuera de las bisagras, y la puerta de entrada de la casa cuelga abierta de par en par. Sobre los escalones de cemento hay marcas oscuras secas y una zapatilla chica tirada al lado de una maceta rota.<br><br>
+            —¡Mamá! —grita Milagros abriendo la puerta de la camioneta antes de que termine de frenar.`;
+        },
+        opciones: () => {
+            const vigia = stats.aliados.enzo ? "Enzo" : "Sofía";
+            return [
+                {
+                    texto: "Agarrarla rápido del brazo para que no entre a ciegas, empuñar lo que tengas y entrar vos primero a revisar la casa.",
+                    destino: "cap2_tragedia_milagros",
+                    accion: () => {
+                        stats.flags.milagros_entro_primero = true;
+                        aplicarUnaVez("cap2_entrada_casa_mili", () => {
+                            stats.moral += 5;
+                            stats.estrategia += 5;
+                        });
+                    }
+                },
+                {
+                    texto: `Correr ${p("pegado", "pegada")} detrás de ella cubriéndole la espalda mientras ${vigia} vigila la calle con el motor en marcha.`,
+                    destino: "cap2_tragedia_milagros",
+                    accion: () => {
+                        stats.flags.milagros_entro_primero = false;
+                        aplicarUnaVez("cap2_entrada_casa_mili", () => {
+                            stats.combate += 5;
+                            stats.temerario += 1;
+                        });
+                    }
+                }
+            ];
+        }
+    },
+
+    cap2_tragedia_milagros: {
+        nuevaPagina: true,
+        musica: "cap2_requiem_milagros.mp3",
+        texto: () => {
+            const ingreso = stats.flags.milagros_entro_primero
+                ? `Entrás en tensión absoluta escaneando cada rincón oscuro hasta comprobar que ya no queda ninguna criatura viva adentro; recién ahí dejás pasar a Milagros, deseando con toda el alma poder taparle los ojos.`
+                : `Milagros frena en seco en el marco de la cocina, y cuando llegás a su espalda entendés por qué no pudo dar un paso más.`;
+
+            const fraseQuiebre = stats.cap2_visto_historia
+                ? `Tenía razón lo que anotó en el cuaderno... el mal somos nosotros.`
+                : `Tiene razón lo que sea que salió de San Ignacio... acá no se salva nadie.`;
+
+            return `El aire adentro de la casa te golpea la cara como una pared caliente: olor a hierro, bilis seca y madera astillada. Las sillas del comedor están volcadas. El televisor cayó al suelo con la pantalla partida.<br><br>
+            ${ingreso}<br><br>
+            Tirado junto a la mesada hay un <b>machete de monte</b> manchado hasta el cabo. A dos metros, contra la puerta del dormitorio que intentaron trabar con un ropero, yacen la madre y los dos hermanos de Milagros. No llegaron a mutar: los acorralaron adentro durante la madrugada.<br><br>
+            La culpa te parte el pecho en dos con una claridad salvaje: <i>anoche, cuando te rogó en Quaranta, todavía estaban vivos</i>.<br><br>
+            Milagros no llora a los gritos. Se arrodilla despacio al lado de su madre, le toca la mano fría y durante diez segundos eternos no respira. Cuando por fin levanta la cabeza y se gira hacia vos, sus ojos están completamente secos, vacíos, partidos por dentro.<br><br>
+            —Estábamos a diez minutos —susurra con un hilo de voz roto—. Diez minutos, profe. Usted me dijo que hoy era más seguro. Usted me hizo mirar para otro lado mientras se morían solos.<br><br>
+            Se levanta de golpe, retrocediendo hacia la puerta trasera del patio que da directo contra el borde del <b>monte espeso y el arroyo</b> del fondo del barrio.<br><br>
+            —¿Qué mierda importa defender una casa de madera si ya no quedó nadie? —su voz se quiebra en una risa seca, espantosa, al borde de la locura—. ${fraseQuiebre} Yo no vuelvo a encerrarme con usted.<br><br>
+            Empuja la puerta trasera y sale corriendo descalza hacia la muralla oscura de yuyales y tacuaras que rodea el fondo del terreno, gritando hacia la espesura como si estuviera llamando a lo que vive ahí adentro.`;
+        },
+        opciones: [
+            {
+                texto: "Correr atrás de ella hasta el límite del yuyal e intentar agarrarla antes de que se la trague el monte.",
+                destino: "cap2_milagros_perdida",
+                accion: () => {
+                    stats.flags.milagros_corrio_atras = true;
+                    stats.aliados.milagros = false;
+                    stats.milagros_destino = "entregada_monte";
+                    stats.machete_milagros = true;
+                    aplicarUnaVez("cap2_reaccion_monte_mili", () => {
+                        stats.moral += 10;
+                        stats.culpa += 15;
+                    });
+                }
+            },
+            {
+                texto: () => `Quedarte ${p("clavado", "clavada")} en el piso, ${p("aplastado", "aplastada")} por la culpa y sabiendo que meterse en ese monte cerrado es morir los dos; agarrar el machete del hermano y volver a la camioneta.`,
+                destino: "cap2_milagros_perdida",
+                accion: () => {
+                    stats.flags.milagros_corrio_atras = false;
+                    stats.aliados.milagros = false;
+                    stats.milagros_destino = "entregada_monte";
+                    stats.machete_milagros = true;
+                    aplicarUnaVez("cap2_reaccion_monte_mili", () => {
+                        stats.culpa += 25;
+                        stats.moral -= 10;
+                    });
+                }
+            }
+        ]
+    },
+
+    cap2_milagros_perdida: {
+        nuevaPagina: true,
+        texto: () => {
+            const compa = stats.aliados.enzo ? "<b>Enzo</b>" : "<b>Sofía</b>";
+            const desenlace = stats.flags.milagros_corrio_atras
+                ? `Salís ${p("disparado", "disparada")} por el patio trasero pisando barro y botellas rotas. —¡Milagros, frená, volvé acá! —le gritás con la garganta rasgada. Alcanzás a rozarle la manga de la remera justo en el borde del tacuaral, pero ella se revuelve con una furia ciega, te tira un manotazo desesperado para zafarse y se mete de lleno adentro de la espesura cerrada. Desde la calle, ${compa} toca dos bocinazos cortos de alerta: sombras rabiosas empiezan a asomar por la esquina atraídas por los gritos. Tenés que soltar el borde del monte. Al pasar de vuelta por la cocina, manoteás el <b>machete del hermano</b> del piso para no salir con las manos vacías.`
+                : `Las piernas no te responden. La ves cruzar el alambrado caído del fondo y desaparecer tragada por la pared verde y negra del monte sin mirar una sola vez atrás. En la cocina solo queda el zumbido de las moscas. Te agachás con el estómago revuelto, levantás el <b>machete del hermano</b> del piso y salís despacio hacia la camioneta donde ${compa} te espera con la cara blanca.`;
+
+            return `${desenlace}<br><br>
+            El viaje de vuelta al Aeroclub se hace en un silencio de tumba. Nadie pregunta nada. Cuando bajás frente a tu casa y entrás un segundo a lavarte el barro de las manos, sentís una certeza helada en la nuca: Milagros no se fue a morir en paz en ese monte. Se entregó a la oscuridad que le robó a los suyos... y el monte siempre acepta lo que le regalan.`;
+        },
+        opciones: [
+            {
+                texto: "Salir al patio delantero, sacudirte el golpe y enfrentar lo único que todavía podés salvar: tu casa.",
+                destino: "cap2_evaluacion_muro"
+            }
+        ]
+    },
+
+    cap2_evaluacion_muro: {
+        nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
+        texto: () => {
+            const evalPerimetro = stats.aliados.enzo
+                ? `<b>Enzo</b> sale detrás tuyo, se pone las manos en la cintura y recorre el perímetro entero con la vista acostumbrada de albañil. Al final niega despacio y larga un silbido bajo.<br>—Profe, le voy a hablar sin verso —te dice señalando las cuatro esquinas—. Acá tenés ciento treinta metros lineales de perímetro. Un paredón de ladrillo de dos metros en todo el terreno no se levanta en un día ni trayendo diez albañiles y dos camiones volcadores. Si queremos hacer algo real hoy antes de que oscurezca, tenemos que ser vivos: <b>cerrar el frente crítico con bloques, postes, chapas y alambre de púa, y blindar las ventanas y puertas de la madera</b> como primera etapa del muro.`
+                : `Hacés la cuenta rápido en la cabeza: ciento treinta metros de perímetro. Levantar un paredón completo en una tarde es una fantasía imposible. Lo único viable hoy, antes de que vuelva a caer la noche, es <b>levantar un primer cierre defensivo con bloques, chapas, postes y alambre de púa</b> cubriendo el frente y blindando las aberturas débiles de la casa de madera.`;
+
+            let evalVehiculo = "";
+            if (stats.vehiculo === "fiorino" || stats.vehiculo === "f100") {
+                const nomVeh = stats.vehiculo === "fiorino" ? "la Fiorino blanca" : "la Ford F-100";
+                evalVehiculo = `Mirás <b>${nomVeh}</b> estacionada sobre el pasto. Con una camioneta de carga, ir a buscar materiales a un corralón es un plan real.`;
+            } else {
+                const nomVeh = stats.vehiculo === "rouser"
+                    ? "Rouser P150"
+                    : (stats.vehiculo === "zanella" ? "Zanella 110" : "patio vacío");
+                evalVehiculo = `Mirás tu <b>${nomVeh}</b>. Sin una camioneta no podés acarrear palets de ladrillos ni bolsas de cemento; si elegís ir al corralón, vas a tener que improvisar allá mismo (conseguir alguna chata del depósito o llevarte chapas, tirantes, clavos y alambre como puedas).`;
+            }
+
+            let contrapeso = "";
+            if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
+                const asomaHijo = stats.vinculo === "familia"
+                    ? `, con <b>${stats.nom_hijo}</b> asomando apenas detrás de su pierna`
+                    : "";
+                const notaAgua = stats.agua_racionada
+                    ? `aunque cortaste el tanque a tiempo`
+                    : `con el agua sin racionar de entrada`;
+                contrapeso = `<b>${stats.nom_pareja}</b> asoma por la puerta entornada, sin despegar un ojo de la calle${asomaHijo}, y te baja de golpe la otra mitad del problema:<br>—<b>${nombreProta()}</b>, pensalo bien antes de arrancar —te dice con la voz seca—. Está bárbaro querer cerrar este terreno, pero fijate la cocina: con la heladera muerta la comida fresca se pudre hoy mismo, y ${notaAgua} en dos días de calor misionero nos quedamos secos. Si hoy perdemos la mañana en un corralón, capaz para mañana no queda un solo bidón de agua ni un remedio en el ChangoMás ni en toda la 213.`;
+            } else if (stats.aliados.sofia) {
+                contrapeso = `<b>Sofía</b> asoma con su hoja de inventario en la mano. —Profe, el muro nos frena a los bichos, pero sin agua potable ni comida seca en cuarenta y ocho horas caemos solos. Hoy nos da el cuerpo y la luz para <b>una sola salida grande</b>.`;
+            } else {
+                contrapeso = `Volvés la vista hacia la cocina. Sin heladera, sin luz y con el tanque contado, en cuarenta y ocho horas de calor de noviembre no te matan los infectados: te mata la sed. Hoy la luz del día te alcanza para <b>una sola incursión grande</b> antes de la siesta.`;
+            }
+
+            return `<b>Viernes, 09:45 hs. Patio delantero de tu casa, Barrio Aeroclub.</b><br><br>
+            Salís al patio delantero bajo el sol cada vez más bravo de media mañana. La calle de tierra está quieta, apenas cortada por el canto nervioso de los pájaros y algún humo fino levantándose lejos, hacia el lado de la avenida Quaranta.<br><br>
+            Caminás despacio hasta el borde del alambrado bajo y mirás el terreno entero con ojos fríos: <b>treinta metros de frente por treinta y cinco de fondo</b>. Adentro, en el medio del pasto, tu casa prefabricada de madera se ve dolorosamente chica y frágil.<br><br>
+            ${evalPerimetro}<br><br>
+            ${evalVehiculo}<br><br>
+            ${contrapeso}<br><br>
+            El dilema está servido sobre la tierra colorada:<br><br>
+            • <b>RUTA A — CORRALÓN «EL AMIGO» (Empezar el Muro / Blindaje Fase 1):</b> Ir al corralón <b>«El Amigo»</b> en <b>Av. 213 y Av. Quaranta</b> a conseguir materiales (bloques, cemento, chapas, tirantes, alambre de púa) para fortificar la casa de madera antes de la noche. <i>(Costo: quedás justo de agua, comida y remedios).</i><br><br>
+            • <b>RUTA B — CHANGOMÁS Y FARMACIA (Sacrificar el Muro por Provisiones):</b> Dejar la fortificación para otro día e ir al <b>ChangoMás (Av. 213 y Cabo de Hornos, a diez cuadras)</b> y a su farmacia interna a buscar bidones de agua potable, comida no perecedera, pilas, velas y medicamentos antes de que se vacíe el barrio. <i>(Costo: vas a pasar la noche del viernes con la casa de madera totalmente regalada).</i>`;
+        },
+        opciones: [
+            {
+                texto: "Priorizar el Muro (Fase 1): «Sin paredes que frenen una manada no vamos a vivir para tomar agua. Vamos al corralón \"El Amigo\" en 213 y Quaranta ahora mismo».",
+                destino: "cap2_salida_aeroclub",
+                accion: () => {
+                    stats.ruta_cap2 = "corralon";
+                    aplicarUnaVez("cap2_eleccion_ruta", () => { stats.estrategia += 5; });
+                }
+            },
+            {
+                texto: "Sacrificar el Muro por Provisiones: «De nada sirve un paredón si en dos días nos morimos de sed y sin remedios. Vamos al ChangoMás y a su farmacia sobre la 213 antes de que no quede nada».",
+                destino: "cap2_salida_aeroclub",
+                accion: () => {
+                    stats.ruta_cap2 = "mayorista";
+                    aplicarUnaVez("cap2_eleccion_ruta", () => { stats.estrategia += 5; });
+                }
+            }
+        ]
+    },
+
+    cap2_salida_aeroclub: {
+        nuevaPagina: true,
+        texto: () => {
+            const miliEspera = stats.milagros_destino === "espera_siesta";
+            let prepCasa = "";
+
+            if (stats.vinculo === "familia") {
+                const ojoMili = miliEspera
+                    ? `, mirando también de reojo a <b>Milagros</b>, que sigue muda en el sofá sin despegar los ojos de la ventana`
+                    : "";
+                prepCasa = `Acordás rápido las reglas con <b>${stats.nom_pareja}</b>: nadie deja sola la casa ni expone a <b>${stats.nom_hijo}</b> en una salida así. <b>${stats.nom_pareja}</b> se queda adentro con las puertas trabadas, el cuchillo de cocina a mano y vigilando por la persiana${ojoMili}.<br>—Cuidate, <b>${nombreProta()}</b> —te dice apretándote un segundo la mano antes de pasar el pasador—. Y volvé antes de que caiga la tarde.<br><br>`;
+            } else if (stats.vinculo === "pareja") {
+                const ojoMili = miliEspera
+                    ? `, con <b>Milagros</b> encerrada en su silencio helado sobre el sofá`
+                    : "";
+                prepCasa = `Deciden en frío que dejar la casa vacía hoy es regalarla a saqueadores o bichos: <b>${stats.nom_pareja}</b> se queda adentro trabando las aberturas, juntando velas y preparando la cocina mientras vos hacés la incursión rápida${ojoMili}.<br>—Andá con los ojos abiertos, <b>${nombreProta()}</b> —te pide antes de cerrar con llave detrás tuyo.<br><br>`;
+            } else if (miliEspera) {
+                prepCasa = `<b>Milagros</b> ni siquiera se levanta del sofá cuando agarrás las llaves. Te vas dejándola sola adentro con el pasador puesto, con una incomodidad fría clavada en la espalda.<br><br>`;
+            }
+
+            let salidaQuien = "";
+            if (hayAliadosSalidaCap2()) {
+                const notaMachete = stats.machete_milagros
+                    ? `, llevando también el machete que trajiste de Itaembé Miní`
+                    : "";
+                salidaQuien = `Salís con ${listarAliadosSalidaCap2()}${notaMachete}.`;
+            } else {
+                salidaQuien = `Te colgás tu mochila, chequeás tu equipo y salís ${p("solo", "sola")} a la calle de tierra del Aeroclub.`;
+            }
+
+            const tieneCruceFernando = stats.fernando_estado === "aeroclub_armado" || stats.fernando_estado === "aeroclub_desarmado";
+            if (!tieneCruceFernando) {
+                return `${prepCasa}${salidaQuien}`;
+            }
+
+            const destinoNombre = stats.ruta_cap2 === "corralon" ? "el corralón" : "el ChangoMás";
+            let vozCompa = "";
+            if (stats.aliados.enzo) {
+                vozCompa = `<br><br><b>Enzo</b> mira el reloj y después mira las dos cuadras silenciosas hacia la derecha. —Es ahí nomás donde bajó el viejo anoche, profe. ¿Frenamos dos minutos a ver si llegó bien o seguimos derecho hacia ${destinoNombre}?`;
+            } else if (stats.aliados.sofia) {
+                vozCompa = `<br><br><b>Sofía</b> señala la esquina en silencio. —Ahí dobló Fernando anoche, profe. ¿Querés pasar a ver si está vivo o seguimos sin perder tiempo?`;
+            }
+
+            return `${prepCasa}${salidaQuien}<br><br>
+            A diez cuadras de tu casa, justo cuando están saliendo del barrio Aeroclub rumbo a la <b>avenida 213</b>, te frenás en seco al reconocer la esquina.<br><br>
+            Es exactamente el cruce donde anoche se bajó <b>Fernando</b>, el recepcionista del Montoya, con su Biblia apretada contra el pecho. A dos cuadras para la derecha está su casa. La calle se ve desierta bajo el sol fuerte, con un par de bolsas de basura rotas volando despacio sobre el ripio.${vozCompa}`;
+        },
+        opciones: () => {
+            const destinoRuta = stats.ruta_cap2 === "corralon" ? "cap2_corralon_llegada" : "cap2_mayorista_llegada";
+            const tieneCruceFernando = stats.fernando_estado === "aeroclub_armado" || stats.fernando_estado === "aeroclub_desarmado";
+
+            if (tieneCruceFernando) {
+                const textoDestino = stats.ruta_cap2 === "corralon"
+                    ? "213 y Quaranta"
+                    : "el ChangoMás sobre la 213";
+                return [
+                    {
+                        texto: "Desviarse esas dos cuadras y frenar frente a la casa de Fernando para saber qué fue de él.",
+                        destino: () => stats.fernando_estado === "aeroclub_armado" ? "cap2_fernando_vivo" : "cap2_fernando_biblia",
+                        accion: () => {
+                            aplicarUnaVez("cap2_decision_fernando", () => { stats.moral += 5; });
+                        }
+                    },
+                    {
+                        texto: `Apretar los dientes y seguir derecho hacia ${textoDestino} sin desviarse: hoy cada minuto de luz vale oro.`,
+                        destino: destinoRuta,
+                        accion: () => {
+                            aplicarUnaVez("cap2_decision_fernando", () => {
+                                stats.culpa += 10;
+                                stats.estrategia += 5;
+                                stats.prudente += 1;
+                            });
+                        }
+                    }
+                ];
+            }
+
+            const textoRumbo = stats.ruta_cap2 === "corralon"
+                ? "la esquina de 213 y Quaranta"
+                : "el ChangoMás en 213 y Cabo de Hornos";
+            return [{
+                texto: `Encarar por las calles del barrio rumbo a ${textoRumbo}.`,
+                destino: destinoRuta
+            }];
+        }
+    },
+
+    cap2_fernando_vivo: {
+        nuevaPagina: true,
+        accion: () => {
+            stats.fernando_vivo_aeroclub = true;
+            aplicarUnaVez("cap2_fernando_vivo_bonus", () => {
+                stats.moral += 10;
+                stats.suministros += 5;
+            });
+        },
+        texto: `Doblan despacio esas dos cuadras por el ripio suelto. Casi todas las casas tienen las persianas bajas hasta el piso. Al llegar a una casa baja de material con reja negra al frente, golpeás dos veces suave el hierro llamándolo por su nombre en voz baja.<br><br>
+        Durante cinco segundos no se mueve nada. Después, una cortina pesada se corre apenas dos dedos y aparece la cara cansada, viva y entera de <b>Fernando</b>. Apenas te reconoce, abre la puerta de golpe y sale hasta la reja empuñando todavía <b>el arma que le estiraste por la ventanilla anoche</b>, con manchas secas y oscuras en la punta.<br><br>
+        —¡Profe! ¡Gracias a Dios están vivos! —susurra emocionado, aferrándose a los barrotes—. No sabe lo que me salvó esto anoche. A media cuadra de acá me salió un vecino de atrás de un poste... si hubiera venido solo con mi Biblia, no llegaba a meter la llave en el candado.<br><br>
+        Intercambian rápido las pocas noticias que tienen: el silencio de las radios, la caída del centro y los rumores del barrio. Fernando mira la camioneta y después mira hacia atrás, hacia su casa sólida de ladrillo.<br><br>
+        —Escuche, profe —te dice con sinceridad serena—. Mi casa es de material y tiene rejas en todas las ventanas. Si allá en su casa de madera se les complica la cosa, vénganse para acá con su gente; lugar sobra.<br><br>
+        Le agradecés de corazón y le devolvés la invitación: si necesita refuerzos o compañía, en tu terreno están organizándose juntos. Pero los dos saben la verdad que todavía domina todo Posadas hoy: <b>nadie se anima a abandonar su propia casa mientras todavía queda esperanza de aguantar en lo suyo</b>.<br><br>
+        Antes de que arranquen, Fernando entra corriendo un segundo y vuelve con <b>dos botellas grandes de agua mineral sin abrir y un paquete de pilas alcalinas nuevas</b> que te pasa por entre las rejas.<br><br>
+        —Llévense esto, profe. Y cuide la espalda: acá cerca del arroyo, antes de que amaneciera, se escucharon perros llorando feo. Que Dios los cubra.<br><br>
+        Se despiden con un apretón de manos firme entre los barrotes. Saber que hay un aliado vivo y armado a diez cuadras de tu casa te afloja apenas el nudo en el pecho.`,
+        opciones: () => {
+            const destinoRuta = stats.ruta_cap2 === "corralon" ? "cap2_corralon_llegada" : "cap2_mayorista_llegada";
+            const textoDestino = stats.ruta_cap2 === "corralon"
+                ? "el corralón «El Amigo» en 213 y Quaranta"
+                : "el ChangoMás en 213 y Cabo de Hornos";
+            return [{
+                texto: `Retomar la marcha hacia ${textoDestino}.`,
+                destino: destinoRuta
+            }];
+        }
+    },
+
+    cap2_fernando_biblia: {
+        nuevaPagina: true,
+        accion: () => {
+            stats.fernando_vivo_aeroclub = false;
+            stats.pista_odio_cristiano = true;
+            aplicarUnaVez("cap2_fernando_biblia_bonus", () => {
+                stats.culpa += 15;
+                stats.estrategia += 5;
+            });
+        },
+        texto: () => {
+            const cobertura = hayAliadosSalidaCap2()
+                ? ` cubierto por ${listarAliadosSalidaCap2()}`
+                : "";
+
+            const reacciones = [];
+            if (stats.aliados.sofia) {
+                reacciones.push(`<b>Sofía</b> mira las hojas desgarradas con el rostro blanco. —Profe... un bicho con rabia común corre atrás de carne, no se frena en medio de la calle a hacer pedazos un libro hoja por hoja.`);
+            }
+            if (stats.aliados.enzo) {
+                reacciones.push(`<b>Enzo</b> se persigna despacio, mirando los yuyos del baldío con verdadero terror en los ojos. —No era un animal cualquiera, profe. Odiaban lo que llevaba en la mano.`);
+            }
+
+            const bloqueReacciones = reacciones.length ? `<br><br>${reacciones.join("<br><br>")}` : "";
+
+            const notaFe = stats.linaje === "Fe"
+                ? `Te agachás, recogés un pedazo limpio de hoja arrugada con el salmo que Fernando repetía en el Montoya y lo guardás en el bolsillo del pecho. Entendés de golpe contra qué guerra están parados de verdad.`
+                : `Mirás las páginas hechas trizas flotando sobre la tierra colorada y sentís un escalofrío que ningún argumento biológico puede tapar: lo que anda suelto en Aeroclub <b>reconoce lo bautizado y lo odia con conciencia propia</b>.`;
+
+            return `Doblan despacio esas dos cuadras por el ripio suelto. No hace falta llegar hasta la puerta para entender lo que pasó anoche.<br><br>
+            El portón de rejas negras está entreabierto, golpeando suavemente con la brisa caliente. A treinta metros de la entrada, junto a la zanja de tierra colorada, hay un rastro oscuro y arrastrado que se pierde entre los yuyos altos del baldío de enfrente. Fernando no llegó a cruzar su propia reja.<br><br>
+            Bajás un segundo${cobertura}, con el estómago hecho un nudo de plomo. Tirado en medio de la calle, a tres metros del cordón, ves un bulto de cuero negro empapado en barro seco.<br><br>
+            Es <b>la Biblia gastada de Fernando</b>.<br><br>
+            Cuando te agachás a mirarla, se te congela la sangre en las venas. No cayó simplemente al piso en un forcejeo: <b>la destrozaron con saña</b>. El lomo de cuero está partido al medio como si lo hubieran desgarrado con garras, las tapas arrancadas de cuajo y decenas de páginas de papel finísimo hechas jirones y pisoteadas contra el barro colorado y la sangre seca, volando despacio con el viento caliente de la mañana.${bloqueReacciones}<br><br>
+            ${notaFe}<br><br>
+            Sacás rápido el cuaderno un segundo en el asiento y anotás una sola línea subrayada al margen: <i>«Destrozaron la Biblia de Fernando a propósito. Rechazo consciente a lo cristiano»</i>.<br><br>
+            El peso de no haberle entregado un arma anoche te arde en la garganta, pero no pueden quedarse un segundo más parados junto a ese baldío.`;
+        },
+        opciones: () => {
+            const destinoRuta = stats.ruta_cap2 === "corralon" ? "cap2_corralon_llegada" : "cap2_mayorista_llegada";
+            const textoDestino = stats.ruta_cap2 === "corralon"
+                ? "el corralón «El Amigo» en 213 y Quaranta"
+                : "el ChangoMás en 213 y Cabo de Hornos";
+            return [{
+                texto: `Subir en silencio y encarar hacia ${textoDestino}.`,
+                destino: destinoRuta
+            }];
+        }
+    }
+});
+
