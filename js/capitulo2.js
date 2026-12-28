@@ -376,3 +376,224 @@ Object.assign(escenas, {
     }
 });
 
+// ============================================================================
+// BLOQUE 1B: YVY MARÃEY, EL CUADERNO DE CAMPO Y LA ANATOMÍA DE LA RABIA
+// ============================================================================
+Object.assign(escenas, {
+    cap2_historia_yvy_maraey: {
+        nuevaPagina: true,
+        accion: () => {
+            stats.cap2_visto_historia = true;
+            aplicarUnaVez("cap2_raiz_bonus", () => {
+                stats.estrategia += 5;
+            });
+        },
+        texto: () => {
+            const estaSolo = stats.vinculo === "soltero" && !hayAliadosCap2();
+            const modoRelato = estaSolo
+                ? `vas ordenando las palabras en tu cuaderno para ver el cuadro entero`
+                : `decís en voz baja`;
+
+            const ap = apellidoProta();
+            let bloqueLinaje = "";
+
+            if (stats.linaje !== "Escéptico") {
+                let cierreLinaje = "";
+                if (stats.linaje === "Miliciano") {
+                    cierreLinaje = `—Pero el hechizo se pudrió y abrió una puerta que no pudo cerrar. En esa página manchada aparecía alguien con mi mismo apellido: el <b>Capitán ${ap}</b>, que se rebanó su propia mano izquierda para regar las piedras con sangre bautizada y encadenar a esas bestias a su linaje.`;
+                } else if (stats.linaje === "Fe") {
+                    cierreLinaje = `—Pero el hechizo corrompió la selva y abrió una brecha en la oscuridad. En esa página manchada aparecía alguien con mi mismo apellido: el <b>Padre ${ap}</b>, que apretó las espinas de su rosario hasta sangrar sobre el altar rezando en latín para sellar la grieta.`;
+                } else if (stats.linaje === "Renegado") {
+                    cierreLinaje = `—Pero el hechizo se descontroló. En esa página manchada aparecía alguien con mi mismo apellido: <b>Araí ${ap}</b>, la propia hija conversa del chamán, que se cortó las venas con el cuchillo de obsidiana de su padre para pudrir el rito desde adentro.`;
+                } else {
+                    cierreLinaje = `—Pero el hechizo se fue al carajo, y lo más absurdo es quién lo cerró: un contrabandista con mi mismo apellido, el <b>Mercader ${ap}</b>, que ligó un balazo perdido de mosquete y manchó la piedra con su sangre por puro accidente.`;
+                }
+
+                bloqueLinaje = `—El jesuita que escribió el pergamino hablaba de un chamán al que llamó <b>«el hereje Ñamandú»</b>. Al principio no me cerraba que un guaraní usara el nombre sagrado del Creador, hasta que me acordé de <b>1616</b>: cuando arrancaban las primeras reducciones, hubo un líder chamánico que resistió el bautismo hasta el último día, el viejo <b>Karaí Paytara</b>. Veinticinco años después, en plena matanza de Mbororé, su hijo —<b>Karaí Paytara Mirĩ</b>, <i>Paytara chico</i>— vio a su propia gente desangrarse peleando con cristianos contra otros cristianos. Se convenció de que el agua del bautismo los había atado a un dios ajeno. Creyó que con un rito de sangre sobre tres altares podía <b>desbautizar a los guaraníes y darles una nueva vida</b>; por eso usurpó el nombre de Ñamandú.<br><br>
+                ${cierreLinaje}`;
+            } else {
+                bloqueLinaje = `—Cerré el video antes de leer el final de esa hoja —admitís—. Nombraba 1641, el año de Mbororé, y a un tal «hereje Ñamandú», seguramente <b>Karaí Paytara Mirĩ</b> —el hijo del viejo chamán Paytara de 1616—, queriendo desbautizar a su gente en medio de la guerra colonial. Pero los curas del siglo XVII le decían «demonio» a cualquier peste que no sabían explicar. Yo sigo sin comprar cuentos de brujería: para mí abrieron una cripta sellada y soltaron una peste real... aunque el odio que había detrás de ese manuscrito te deja helado igual.`;
+            }
+
+            const preguntaPareja = (stats.vinculo === "familia" || stats.vinculo === "pareja")
+                ? `<br><br><b>${stats.nom_pareja}</b> apoya el codo sobre la mesa, mirándote fijo. —Esperá, <b>${nombreProta()}</b>. Si ese chamán quería limpiar la <i>Tierra Sin Mal</i>... ¿por qué están matando a todo el mundo por igual? Acá hay gente común, gurises, familias que no le hicieron nada a nadie.`
+                : "";
+
+            let cierreCocina = `Un silencio espeso cae sobre la cocina.`;
+            if (stats.vinculo === "familia") {
+                cierreCocina += ` En su silla, <b>${stats.nom_hijo}</b> deja de golpear el lápiz un segundo y mira los trazos negros del cuaderno antes de volver a taparse una oreja.`;
+            }
+            if (stats.aliados.milagros) {
+                cierreCocina += ` <b>Milagros</b> aprieta las manos temblorosas sobre su mochila, con los ojos húmedos: —Pero mi mamá no tuvo la culpa de nada, profe...`;
+            }
+
+            return `Apoyás la lapicera en el margen izquierdo del cuaderno y escribís dos fechas una debajo de la otra: <b>1616</b> y <b>1641</b>. Cuando hablás de historia, la voz te sale más firme; por unos minutos dejás de ser un sobreviviente ${p("acorralado", "acorralada")} y volvés a ser el docente que busca entender por qué el mundo se parte.<br><br>
+            —Antes de pensar qué son esos bichos, hay que entender qué significa <b>Yvy Marãey</b> —${modoRelato}—. Para los guaraníes antiguos, la <i>Tierra Sin Mal</i> no era un cuento lindo ni el cielo después de la muerte. Era un lugar real al que se caminaba en vida, hacia el este, huyendo de la corrupción, del hambre y de la violencia. Una tierra limpia, guiada por <b>Ñamandú</b>, el Padre Primero, el Creador.<br><br>
+            Señalás las dos fechas en el margen.<br>
+            —Ahora fijate en el año del códice: <b>1641</b>. En la historia de Misiones ese año no es uno más: fue el año de la <b>Batalla de Mbororé</b>, cuando miles de guaraníes de las reducciones jesuíticas se mataron a tiros y flechazos contra los bandeirantes paulistas.<br><br>
+            ${bloqueLinaje}${preguntaPareja}<br><br>
+            Mirás por la ventana hacia el barrio Aeroclub: cuadras de asfalto roto, cables cortados y el monte verde apretando desde el fondo, esperando para taparlo todo de nuevo.<br><br>
+            —Porque para lo que despertaron ahí abajo, <b>el mal somos nosotros</b> —respondés con una calma amarga—. No importa si te creés buena persona o si vas a misa los domingos. Pensalo un segundo: llegamos acá, volteamos el monte, secamos los arroyos, corrimos a los animales y llenamos la tierra colorada de cemento y basura. Y encima, cuando no estamos destruyendo la selva, nos matamos entre nosotros... exactamente igual que en 1641, cuando arrastramos a los guaraníes —los que cuidaban este monte— a nuestras propias guerras y matanzas. Si Paytara chico invocó la <i>Tierra Sin Mal</i> para borrar al que trajo el mal a esta tierra, la maldición no hace diferencias: <b>para que la selva vuelva a quedar limpia, tiene que desaparecer la especie humana entera</b>.<br><br>
+            ${cierreCocina}<br><br>
+            La idea pesa como plomo en el aire.`;
+        },
+        opciones: () => {
+            const textoSospecha = stats.linaje !== "Escéptico"
+                ? ` y la sospecha helada de que tu apellido en ese códice no es coincidencia`
+                : ``;
+            const destinoSig = () => !stats.cap2_visto_bestiario ? "cap2_bestiario_y_rabia" : "cap2_cierre_mesa";
+
+            return [
+                {
+                    texto: `Asentir despacio, asumiendo el peso de lo que acaban de entender${textoSospecha}. «No importa si el hombre destruyó el monte: esta es nuestra vida y la vamos a defender igual».`,
+                    destino: destinoSig,
+                    accion: () => {
+                        aplicarUnaVez("cap2_postura_historia", () => {
+                            stats.moral += 5;
+                            stats.estrategia += 5;
+                        });
+                    }
+                },
+                {
+                    texto: "Cortar el clima filosófico de cuajo con frialdad práctica: «Basta de discursos de culpa. No somos responsables de 1641 y ninguna bestia va a decidir quién vive. Vamos a lo que sirve para sobrevivir hoy».",
+                    destino: destinoSig,
+                    accion: () => {
+                        aplicarUnaVez("cap2_postura_historia", () => {
+                            stats.combate += 5;
+                            stats.temerario += 1;
+                        });
+                    }
+                }
+            ];
+        }
+    },
+
+    cap2_bestiario_y_rabia: {
+        nuevaPagina: true,
+        accion: () => {
+            stats.cap2_visto_bestiario = true;
+            stats.cuaderno_entradas.lobizon = true;
+            stats.cuaderno_entradas.pombero = true;
+            stats.cuaderno_entradas.malavision = true;
+            stats.cuaderno_entradas.tejujagua = true;
+        },
+        texto: () => {
+            const enzoIntro = stats.aliados.enzo
+                ? `<br><br><b>Enzo</b> se inclina apenas sobre el cuaderno, con la cara tensa. —Entonces vamos a anotar solo lo que sabemos seguro, profe, y dejar hojas en blanco atrás para ir completando si nos cruzamos con algo más.`
+                : "";
+
+            const enzoLobizon = stats.aliados.enzo
+                ? ` —Antes de verlo te golpea un olor podrido a tumba abierta —agrega Enzo en voz baja—. Y ojo con los perros del barrio: cuando anda cerca no le ladran, bajan la cola, lloran finito y se meten abajo de la cama.`
+                : "";
+
+            const enzoPombero = stats.aliados.enzo
+                ? ` —Y jamás contesten si escuchan un silbido de noche —advierte Enzo—. Si suena lejos es porque ya lo tenés atrás. También sabe imitar voces conocidas para hacerte abrir.`
+                : "";
+
+            const preguntaPareja = (stats.vinculo === "familia" || stats.vinculo === "pareja")
+                ? `<br><br><b>${stats.nom_pareja}</b> traga saliva, mirando la punta de tu lapicera. —<b>${nombreProta()}</b>... eso explica a cuatro monstruos. ¿Pero y los miles de vecinos que se volvieron locos anoche en el centro y acá en la esquina?`
+                : "";
+
+            return `Volvés a la hoja de los tres bocetos y trazás una línea limpia debajo para ir armando un registro serio.<br><br>
+            —Al principio, apenas vi la palabra <i>Lobizón</i> en el códice, pensé en la leyenda clásica de los siete hijos malditos de Tau y Keraná —explicás despacio—. Pero mirando bien lo que apareció en el vivo, <b>no encajan todos ahí</b>: el Pombero y la Mala Visión no son hijos de Tau, vienen de otro tronco del folclore de acá. Lo que se soltó no es una sola familia de monstruos: es una mezcla oscura de leyendas antiguas del monte tirando juntas contra nosotros.${enzoIntro}<br><br>
+            Asentís. Pasás la lapicera por las <b>únicas cuatro entradas</b> que tienen sentido escribir hoy en el cuaderno:<br><br>
+            • <b>1. El Lobizón — Mateo (Confirmado):</b> El más fuerte de todos, el que parece comandar al resto. En las leyendas de acá no es un hombre lobo de película: es el señor de los cementerios y la carroña, con su fuerza al máximo los <b>martes y los viernes</b> —<i>justo como el martes del vivo y hoy que es viernes</i>—.${enzoLobizon} Dicen que las balas comunes apenas lo frenan; solo lo quema el fuego o el hierro marcado.<br><br>
+            • <b>2. El Pombero — Gael (Confirmado):</b> El dueño de la noche. Petiso, retacón, con pelo duro hasta en las palmas de las manos y las plantas de los pies: <b>camina sin hacer un solo ruido</b>. Te puede probar el picaporte sin que lo escuches pisar el ripio.${enzoPombero}<br><br>
+            • <b>3. La Mala Visión — Mía (Confirmado):</b> Espectro de caminos oscuros, neblina y pasillos cerrados. Altísima, sin rostro debajo del pelo negro. Antes de aparecer cae un frío seco que te corta el sudor y larga un lamento largo de mujer perdida; si le gritás o le respondés, se te viene encima de golpe.<br><br>
+            • <b>4. ¿Tejú Jaguá? — Yara (Sospecha):</b> Anotás el nombre con un signo de pregunta bien grande al lado. —No la vi cambiar, pero el teléfono se le cayó al barro justo al lado de la cripta abierta, como si ella misma se hubiera desplomado contra la tierra. En las leyendas, el <b>Tejú Jaguá</b> es un lagarto colosal de siete cabezas de perro y ojos que arrojan fuego; demasiado pesado para correr por Posadas, hecho para vivir bajo tierra cuidando cuevas y tesoros. Si Yara quedó allá abajo custodiando el Códice en San Ignacio... todavía no es nuestro problema de hoy.<br><br>
+            Mirás las decenas de hojas rayadas en blanco que quedan atrás en el cuaderno.<br><br>
+            —Y una cosa más —cerrás esa página—. A diferencia de los infectados que corren ciegos, los cuatro de San Ignacio entraron conscientes ahí. Si conservan memoria, <b>piensan, hablan y dirigen al resto</b>. Y por lo rápido que cayó toda la provincia, seguro se repartieron en distintas direcciones.${preguntaPareja}`;
+        },
+        opciones: [
+            {
+                texto: "Dar vuelta la hoja del cuaderno y analizar en frío a los infectados comunes: las manadas y los síntomas físicos brutales que vieron anoche.",
+                destino: "cap2_anatomia_rabia"
+            }
+        ]
+    },
+
+    cap2_anatomia_rabia: {
+        nuevaPagina: true,
+        accion: () => {
+            stats.cuaderno_entradas.aoao = true;
+            aplicarUnaVez("cap2_anatomia_bonus", () => {
+                stats.estrategia += 5;
+            });
+        },
+        texto: () => {
+            const introSofia = stats.aliados.sofia
+                ? `<b>Sofía</b> acerca su silla un poco más, bajando la voz para no alterar el clima del comedor. —Yo me fijé bien en el tipo que se transformó en el pasillo y en los de la plaza, profe. No parecían fantasmas ni demonios mágicos. Eran personas hechas mierda por dentro.`
+                : `Repasás mentalmente las caras que te quedaron grabadas desde el Montoya hasta la entrada de tu terreno.`;
+
+            const gestoSofia = stats.aliados.sofia
+                ? ` —decís despacio mientras a Sofía se le abren los ojos al instante al agarrar la misma idea—.`
+                : ` —decís despacio—.`;
+
+            const motivoExterminio = stats.cap2_visto_historia
+                ? `la lógica de la <i>Tierra Sin Mal</i>`
+                : `lo que sea que despertaron en San Ignacio`;
+
+            const respuestaPareja = (stats.vinculo === "familia" || stats.vinculo === "pareja")
+                ? `<br><br><b>${stats.nom_pareja}</b> te mira conteniendo el aire. —¿Decís que si aguantamos encerrados varios días... la mayoría de los contagiados se van a morir solos?<br>`
+                : `<br><br>`;
+
+            return `Dás vuelta la hoja y escribís un título nuevo: <b>LOS INFECTADOS (OBSERVACIONES DIRECTAS)</b>.<br><br>
+            ${introSofia}<br><br>
+            —Exacto —asentís, anotando cada rasgo concreto que vieron con sus propios ojos—. Hay que separar dos fenómenos que están pasando a la vez:<br><br>
+            • <b>Los rasgos físicos del contagio:</b> Cuando alguien recibe un rasguño, a los cinco segundos el cuerpo le revienta. Lo que vimos de cerca es brutal: <b>escupen sangre oscura y bilis</b>, tienen los <b>ojos completamente inyectados en sangre</b>, las <b>venas negras e hinchadas</b> a punto de estallar en el cuello y los brazos, y hasta los <b>dientes y las uñas les sobresalen de forma antinatural</b>, desgarrando las encías y las puntas de los dedos por la presión y los espasmos. No es una posesión limpia: es una <b>rabia real hiperacelerada</b> que les está destruyendo el organismo a toda velocidad.<br><br>
+            • <b>La caza en manada (¿Ao Ao?):</b> —Y fíjense en cómo actúan cuando te rodean —anotás un apunte al pie con otro signo de pregunta—. Si te cruza uno solo, te rasguña y sigue de largo para contagiarte. Pero cuando se juntan tres o cuatro, no te dejan mutar: se te tiran encima a devorarte vivo. En el folclore de acá eso recuerda demasiado al <b>Ao Ao</b>, bestias en jauría que se llaman con un ladrido seco y que, si te encerrás arriba, <b>cavan alrededor de las raíces o los pilotes hasta tumbar todo</b> —solo la palmera <i>pindó</i> los frena—. No sé si el Ao Ao real anda suelto por ahí todavía... lo dejo anotado con signo de pregunta hasta que veamos algo concreto.<br><br>
+            Te frenás un segundo con la lapicera en el aire, mirando la lista de síntomas físicos que acabás de escribir: <i>sangre y bilis, venas reventadas, ojos sangrando, esfuerzo extremo sin parar ni tomar una gota de agua</i>.<br><br>
+            —¿Se dan cuenta de lo que implica esto?${gestoSofia} Ningún cuerpo humano aguanta vomitando sangre y corriendo así durante semanas sin colapsar. Si ${motivoExterminio} busca vaciar la tierra de seres humanos, <b>los infectados no necesitan vivir para siempre: solo necesitan matarnos rápido antes de reventar ellos mismos</b>.${respuestaPareja}—Es una hipótesis —aclarás con cautela, subrayando la frase en el cuaderno—. Todavía no vimos morir a ninguno solo, así que no podemos apostar la vida a eso hoy. Pero si llegara a ser verdad, el problema a largo plazo no van a ser los vecinos rabiosos... <b>van a ser las bestias conscientes de San Ignacio, que esas sí siguen vivas y pensando</b>.<br><br>
+            Dejás la lapicera apoyada en el medio del cuaderno abierto. Quedan montones de hojas en blanco esperando lo que todavía no conocen.`;
+        },
+        opciones: () => {
+            const botones = [];
+            if (!stats.cap2_visto_historia) {
+                botones.push({
+                    texto: "«Antes de pararnos de la mesa, tengo que contarles lo que decía el Códice de 1641 y qué significa La Tierra Sin Mal».",
+                    destino: "cap2_historia_yvy_maraey"
+                });
+            }
+            botones.push({
+                texto: "Cerrar la charla por ahora, dejar el cuaderno a mano sobre la mesa y pasar a lo urgente del viernes.",
+                destino: "cap2_cierre_mesa"
+            });
+            return botones;
+        }
+    },
+
+    cap2_cierre_mesa: {
+        nuevaPagina: true,
+        texto: () => {
+            let cierreGrupo = "";
+            if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
+                cierreGrupo = `<b>${stats.nom_pareja}</b> apoya una mano tibia sobre tu antebrazo. —Bueno, <b>${nombreProta()}</b>. Ya sabemos que no estamos peleando contra una gripe y que nadie va a venir de afuera a rescatarnos hoy —dice con una firmeza que te ancla los pies al piso—. Tenemos una casa de madera, agua contada y el día ya arrancó. ¿Qué hacemos ahora?`;
+            } else if (hayAliadosCap2()) {
+                const vocero = stats.aliados.enzo ? "<b>Enzo</b>" : "<b>Sofía</b>";
+                cierreGrupo = `${vocero} se para despacio de la silla y mira por la ventana hacia el patio abierto. —Listo, profe. Ya tenemos la cabeza un poco más clara. ¿Cuál es el plan antes de que se nos pase la mañana?`;
+            } else {
+                cierreGrupo = `Te levantás de la silla mirando tus propias notas sobre el papel. No sabés si afuera queda algún vecino sano, si la rabia va a matar a los contagiados en una semana ni dónde están los cuatro de San Ignacio. Solo sabés que si te quedás ${p("sentado", "sentada")} mirando las paredes de machimbre, esta casa va a ser tu cajón.`;
+            }
+
+            const deudaMilagros = (stats.milagros_llevada_jueves === false && stats.aliados.milagros)
+                ? `<br><br>Pero antes de que puedas dar un solo paso hacia la puerta, <b>Milagros</b> se planta en el medio del comedor con la mochila ya colgada en los hombros y las llaves de su casa apretadas entre los dedos. Tiene los ojos húmedos y fijos en vos.<br>—Profe... ya escuché todo lo del cuaderno —dice con la voz temblando pero firme—. Ahora cumpla su palabra. Anoche me dijo que hoy temprano cortábamos por las calles de tierra hasta Itaembé Miní.`
+                : "";
+
+            return `El cuaderno queda abierto sobre la mesa de la cocina. Nadie agrega nada durante unos segundos. El calor empieza a hacerse sentir debajo del techo de chapa y afuera, en alguna calle lejana del barrio, un perro ladra dos veces y se calla de golpe.<br><br>
+            ${cierreGrupo}${deudaMilagros}`;
+        },
+        opciones: () => {
+            if (stats.milagros_llevada_jueves === false && stats.aliados.milagros) {
+                return [{
+                    texto: "Encarar a Milagros y decidir qué hacer con su pedido.",
+                    destino: "cap2_deuda_milagros"
+                }];
+            }
+            return [{
+                texto: "Salir un segundo al patio delantero para medir el terreno y definir la prioridad del día.",
+                destino: "cap2_evaluacion_muro"
+            }];
+        }
+    }
+});
+
