@@ -17,12 +17,33 @@
 </head>
 <body>
 
+    <!-- Capa para destellos de disparo, fuego o muerte -->
+    <div id="efecto-pantalla"></div>
+
+    <!-- Barra discreta superior (Cuaderno de Campo + Sonido) -->
+    <div id="barra-herramientas">
+        <button id="btn-cuaderno" class="btn-hud oculto" type="button">📓 Cuaderno</button>
+        <button id="btn-sonido" class="btn-hud" type="button" title="Activar o silenciar sonido">🔊</button>
+    </div>
+
+    <!-- Modal del Cuaderno de Campo -->
+    <div id="modal-cuaderno" class="modal-oculto">
+        <div class="cuaderno-hoja">
+            <h3 class="cuaderno-titulo">REGISTRO — POSADAS</h3>
+            <div id="cuaderno-contenido"></div>
+            <button id="btn-cerrar-cuaderno" class="boton-decision" type="button">Cerrar cuaderno</button>
+        </div>
+    </div>
+
     <div id="juego-contenedor">
         <div id="historia" class="narrativa"></div>
         <div id="opciones"></div>
     </div>
 
+    <!-- Orden obligatorio: Cap 1 -> Cap 2 -> Motor -->
     <script src="js/script.js"></script>
+    <script src="js/capitulo2.js"></script>
+    <script src="js/motor.js"></script>
 
 </body>
 </html>
