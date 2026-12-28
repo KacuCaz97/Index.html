@@ -65,7 +65,7 @@ function inicializarStatsCap2() {
 }
 
 // ============================================================================
-// HELPERS PROPIOS DEL CAPÍTULO II
+// HELPERS PROPIOS DEL CAPÍTULO II (CON SINGULAR/PLURAL EXACTO)
 // ============================================================================
 function hayAliadosCap2() {
     return Boolean(stats.aliados && (stats.aliados.enzo || stats.aliados.sofia || stats.aliados.milagros));
@@ -73,6 +73,22 @@ function hayAliadosCap2() {
 
 function hayAliadosSalidaCap2() {
     return Boolean(stats.aliados && (stats.aliados.enzo || stats.aliados.sofia));
+}
+
+function estaSoloCasa() {
+    return stats.vinculo === "soltero" && !hayAliadosCap2();
+}
+
+function estaSoloSalida() {
+    return !hayAliadosSalidaCap2();
+}
+
+function sCasa(singular, plural) {
+    return estaSoloCasa() ? singular : plural;
+}
+
+function sSal(singular, plural) {
+    return estaSoloSalida() ? singular : plural;
 }
 
 function listarAliadosSalidaCap2() {
@@ -184,10 +200,10 @@ Object.assign(escenas, {
             <b>Viernes, 07:45 hs. Barrio Aeroclub, Posadas.</b><br><br>
             ${despertar}<br><br>
             En la cocina te golpea lo que <b>dejó de sonar</b>: el motor de la heladera murió durante la madrugada y un hilito de agua tibia empieza a correr por debajo de la puerta del freezer.<br><br>
-            Abrís la canilla de la bacha y el chorro cae con buena presión desde el <b>tanque elevado</b>. Enseguida te cae la ficha que te enfría el estómago: cuando se cortó la luz en toda la ciudad, las bombas de la red de la calle murieron con ella. <b>Lo único que tienen en toda la casa es lo que alcanzó a juntarse allá arriba en el tanque.</b>${escenaCocina}<br><br>
+            Abrís la canilla de la bacha y el chorro cae con buena presión desde el <b>tanque elevado</b>. Enseguida te cae la ficha que te enfría el estómago: cuando se cortó la luz en toda la ciudad, las bombas de la red de la calle murieron con ella. <b>Lo único que ${sCasa("tenés", "tienen")} en toda la casa es lo que alcanzó a juntarse allá arriba en el tanque.</b>${escenaCocina}<br><br>
             Tenés la mano todavía sobre la canilla abierta mientras el agua corre hacia el desagüe.`;
         },
-        opciones: [
+        opciones: () => [
             {
                 texto: "Juntar ya mismo todas las ollas, botellas, termos y bidones vacíos de la cocina, llenarlos hasta el tope y recién después salir un segundo a cortar la llave de paso del tanque para no perder ni una gota por descuido.",
                 destino: "cap2_radio_convivencia",
@@ -201,7 +217,7 @@ Object.assign(escenas, {
                 }
             },
             {
-                texto: "Llenar la pava para unos mates, refrescarse rápido la cara y dejar la llave abierta por ahora mientras se acomodan: si arrancan el viernes en modo pánico, nadie va a poder pensar.",
+                texto: `Llenar la pava para unos mates, ${sCasa("refrescarte", "refrescarse")} rápido la cara y dejar la llave abierta por ahora mientras ${sCasa("te acomodás", "se acomodan")}: si ${sCasa("arrancás", "arrancan")} el viernes en modo pánico, ${sCasa("no vas a poder", "nadie va a poder")} pensar.`,
                 destino: "cap2_radio_convivencia",
                 accion: () => {
                     aplicarUnaVez("cap2_decision_agua", () => {
@@ -218,8 +234,8 @@ Object.assign(escenas, {
         texto: () => {
             const hayAliados = hayAliadosCap2();
             const aguaTexto = stats.agua_racionada
-                ? `En cinco minutos llenan cuanto bidón, botella, olla y termo encuentran en las alacenas, ordenándolos contra la pared de la cocina. Recién cuando el último envase rebalsa, entreabrís la puerta lateral vigilando la zanja de enfrente, salís dos pasos y girás con fuerza la <b>llave de paso del tanque</b> antes de volver a trabar el pasador. Esa reserva no se toca sin orden.`
-                : `Llenan la pava para calentar agua con la garrafa y se mojan la cara antes de cerrar bien las canillas. El agua sigue corriendo si alguien se descuida, pero el primer mate baja apenas el temblor de las manos.`;
+                ? `En cinco minutos ${sCasa("llenás", "llenan")} cuanto bidón, botella, olla y termo ${sCasa("encontrás", "encuentran")} en las alacenas, ordenándolos contra la pared de la cocina. Recién cuando el último envase rebalsa, entreabrís la puerta lateral vigilando la zanja de enfrente, salís dos pasos y girás con fuerza la <b>llave de paso del tanque</b> antes de volver a trabar el pasador. Esa reserva no se toca sin orden.`
+                : `${sCasa("Llenás", "Llenan")} la pava para calentar agua con la garrafa y ${sCasa("te mojás", "se mojan")} la cara antes de cerrar bien las canillas. ${sCasa("La llave queda abierta si te descuidás", "El agua sigue corriendo si alguien se descuida")}, pero el primer mate baja apenas el temblor de las manos.`;
 
             const radioTexto = stats.radio
                 ? `Apoyás sobre la mesa la radio policial que rescataste anoche. Entre ráfagas de estática blanca se alcanza a colar un último parte quebrado antes de que la frecuencia muera para siempre: <i>«...cayeron el microcentro, Villa Cabello y Garupá... puente internacional cerrado desde Paraguay... sin respuesta de Oberá ni Eldorado... repliegue a...»</i>. Después, nada. Silencio muerto.`
@@ -275,8 +291,7 @@ Object.assign(escenas, {
             return `${aguaTexto}<br><br>${radioTexto}<br><br>${convivencia}`;
         },
         opciones: () => {
-            const hayGente = stats.vinculo !== "soltero" || hayAliadosCap2();
-            if (!hayGente) {
+            if (estaSoloCasa()) {
                 return [{
                     texto: "Agarrar tu cuaderno de apuntes y una lapicera Bic para bajar al papel lo único concreto que sabés desde el martes.",
                     destino: "cap2_cuaderno_bocetos"
@@ -332,10 +347,15 @@ Object.assign(escenas, {
     cap2_cuaderno_bocetos: {
         nuevaPagina: true,
         texto: () => {
-            const estaSolo = stats.vinculo === "soltero" && !hayAliadosCap2();
-            const introHabla = estaSolo
-                ? `vas trazando las líneas en silencio para obligarte a pensar en frío`
-                : `arrancás despacio`;
+            if (estaSoloCasa()) {
+                return `Agarrás un cuaderno grueso de tus clases y una lapicera Bic. En la primera hoja en blanco escribís un título apretado arriba de todo: <b>REGISTRO — POSADAS</b>. No es una clase; es un cuaderno de campo para anotar lo que vayas descubriendo y no repetir errores que cuestan la vida.<br><br>
+                Vas trazando las líneas en silencio, obligándote a pensar en frío. Esto no empezó anoche en el Montoya: empezó el martes a las cuatro de la tarde, en un vivo de Instagram desde una excavación ilegal en San Ignacio Miní. Cuatro activistas forzaron una cripta, sacaron un libro del siglo XVII —el <i>Códice de Loreto</i>— y rompieron una losa de piedra.<br><br>
+                Con trazos rápidos y nerviosos dibujás tres siluetas sobre las líneas rayadas.<br><br>
+                Lo único que podés asegurar con cien por ciento de certeza es lo que viste en esa pantalla antes de que se cortara. Del hueco salió una niebla espesa color barro seco. El pibe que encabezaba el grupo, <b>Mateo</b>, se dobló en cuatro patas con la mandíbula dislocada, pelo oscuro brotándole de la espalda y un aullido que te hizo vibrar el teléfono. Otro, <b>Gael</b>, se encogió hasta la mitad con un silbido helado y un sombrero de paja podrido tejéndose desde el cráneo. La tercera, <b>Mía</b>, se estiró de forma imposible, altísima, sin rostro debajo de un velo de pelo negro mojado.<br><br>
+                Apoyás la punta de la lapicera en un espacio vacío al costado de los tres garabatos y hacés una marca de pregunta.<br><br>
+                Quedaba una cuarta, <b>Yara</b>, la que sostenía la cámara. Ella soltó el celular al barro justo antes de que se cortara el vivo. No llegaste a ver en qué se transformó... pero el golpe seco del teléfono cayendo al piso te hace pensar que ella también se desplomó contra la tierra, pegada a esa cripta abierta.<br><br>
+                El cuaderno queda abierto frente a vos en la cocina muda. Podés ordenar primero el origen histórico del libro —<b>1616, 1641 y qué significa de verdad la <i>Yvy Marãey</i></b>— o pasar directo a cruzar lo que viste físicamente anoche en la calle con las leyendas.`;
+            }
 
             const reacciones = [];
             if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
@@ -353,23 +373,25 @@ Object.assign(escenas, {
             const bloqueReacciones = reacciones.length ? `<br><br>${reacciones.join("<br><br>")}` : "";
 
             return `Agarrás un cuaderno grueso de tus clases y una lapicera Bic. En la primera hoja en blanco escribís un título apretado arriba de todo: <b>REGISTRO — POSADAS</b>. No es una clase; es un cuaderno de campo para anotar lo que vayan descubriendo y no repetir errores que cuestan la vida.<br><br>
-            —Esto no empezó anoche en el Montoya —${introHabla}—. Empezó el martes a las cuatro de la tarde, en un vivo de Instagram desde una excavación ilegal en San Ignacio Miní. Cuatro activistas forzaron una cripta, sacaron un libro del siglo XVII —el <i>Códice de Loreto</i>— y rompieron una losa de piedra.<br><br>
+            —Esto no empezó anoche en el Montoya —arrancás despacio—. Empezó el martes a las cuatro de la tarde, en un vivo de Instagram desde una excavación ilegal en San Ignacio Miní. Cuatro activistas forzaron una cripta, sacaron un libro del siglo XVII —el <i>Códice de Loreto</i>— y rompieron una losa de piedra.<br><br>
             Con trazos rápidos y nerviosos dibujás tres siluetas sobre las líneas rayadas y girás el cuaderno hacia el centro de la mesa.<br><br>
             —Lo único que puedo asegurar con cien por ciento de certeza es lo que vi en esa pantalla antes de que se cortara. Del hueco salió una niebla espesa color barro seco. El pibe que encabezaba el grupo, <b>Mateo</b>, se dobló en cuatro patas con la mandíbula dislocada, pelo oscuro brotándole de la espalda y un aullido que me hizo vibrar el teléfono. Otro, <b>Gael</b>, se encogió hasta la mitad con un silbido helado y un sombrero de paja podrido tejéndose desde el cráneo. La tercera, <b>Mía</b>, se estiró de forma imposible, altísima, sin rostro debajo de un velo de pelo negro mojado.<br><br>
             Apoyás la punta de la lapicera en un espacio vacío al costado de los tres garabatos y hacés una marca de pregunta.<br><br>
             —Y había una cuarta, <b>Yara</b>, la que sostenía la cámara. Ella soltó el celular al barro justo antes de que se cortara el vivo. No llegué a ver en qué se transformó... pero el golpe seco del teléfono cayendo al piso me hizo pensar que ella también se desplomó contra la tierra, pegada a esa cripta abierta.${bloqueReacciones}<br><br>
             El cuaderno queda abierto frente a vos. Podés arrancar explicando el origen histórico del libro —<b>1616, 1641 y qué significa de verdad la <i>Yvy Marãey</i></b>— o ir primero a lo que vieron físicamente anoche en la calle y cruzarlo con las leyendas.`;
         },
-        opciones: [
+        opciones: () => [
             {
-                texto: "Empezar por la raíz: explicar el Códice de 1641, quién fue Paytara chico y qué significa realmente «La Tierra Sin Mal».",
+                texto: estaSoloCasa()
+                    ? "Empezar por la raíz: bajar al papel el Códice de 1641, quién fue Paytara chico y qué significa realmente «La Tierra Sin Mal»."
+                    : "Empezar por la raíz: explicar el Códice de 1641, quién fue Paytara chico y qué significa realmente «La Tierra Sin Mal».",
                 destino: "cap2_historia_yvy_maraey",
                 accion: () => {
                     aplicarUnaVez("cap2_raiz_bonus", () => { stats.estrategia += 5; });
                 }
             },
             {
-                texto: "Ir directo a lo práctico primero: analizar qué son los bichos del cuaderno y los síntomas físicos reales de los infectados que vieron anoche.",
+                texto: `Ir directo a lo práctico primero: analizar qué son los bichos del cuaderno y los síntomas físicos reales de los infectados que ${sCasa("viste", "vieron")} anoche.`,
                 destino: "cap2_bestiario_y_rabia"
             }
         ]
@@ -389,13 +411,37 @@ Object.assign(escenas, {
             });
         },
         texto: () => {
-            const estaSolo = stats.vinculo === "soltero" && !hayAliadosCap2();
-            const modoRelato = estaSolo
-                ? `vas ordenando las palabras en tu cuaderno para ver el cuadro entero`
-                : `decís en voz baja`;
-
+            const solo = estaSoloCasa();
             const ap = apellidoProta();
             let bloqueLinaje = "";
+
+            if (solo) {
+                if (stats.linaje !== "Escéptico") {
+                    let cierreLinaje = "";
+                    if (stats.linaje === "Miliciano") {
+                        cierreLinaje = `Pero el hechizo se pudrió y abrió una puerta que no pudo cerrar. En esa página manchada aparecía alguien con tu mismo apellido: el <b>Capitán ${ap}</b>, que se rebanó su propia mano izquierda para regar las piedras con sangre bautizada y encadenar a esas bestias a su linaje.`;
+                    } else if (stats.linaje === "Fe") {
+                        cierreLinaje = `Pero el hechizo corrompió la selva y abrió una brecha en la oscuridad. En esa página manchada aparecía alguien con tu mismo apellido: el <b>Padre ${ap}</b>, que apretó las espinas de su rosario hasta sangrar sobre el altar rezando en latín para sellar la grieta.`;
+                    } else if (stats.linaje === "Renegado") {
+                        cierreLinaje = `Pero el hechizo se descontroló. En esa página manchada aparecía alguien con tu mismo apellido: <b>Araí ${ap}</b>, la propia hija conversa del chamán, que se cortó las venas con el cuchillo de obsidiana de su padre para pudrir el rito desde adentro.`;
+                    } else {
+                        cierreLinaje = `Pero el hechizo se fue al carajo, y lo más absurdo es quién lo cerró: un contrabandista con tu mismo apellido, el <b>Mercader ${ap}</b>, que ligó un balazo perdido de mosquete y manchó la piedra con su sangre por puro accidente.`;
+                    }
+
+                    bloqueLinaje = `El jesuita que escribió el pergamino hablaba de un chamán al que llamó <b>«el hereje Ñamandú»</b>. Al principio no te cerraba que un guaraní usara el nombre sagrado del Creador, hasta que recordaste <b>1616</b>: cuando arrancaban las primeras reducciones, hubo un líder chamánico que resistió el bautismo hasta el último día, el viejo <b>Karaí Paytara</b>. Veinticinco años después, en plena matanza de Mbororé, su hijo —<b>Karaí Paytara Mirĩ</b>, <i>Paytara chico</i>— vio a su propia gente desangrarse peleando con cristianos contra otros cristianos. Se convenció de que el agua del bautismo los había atado a un dios ajeno. Creyó que con un rito de sangre sobre tres altares podía <b>desbautizar a los guaraníes y darles una nueva vida</b>; por eso usurpó el nombre de Ñamandú.<br><br>
+                    ${cierreLinaje}`;
+                } else {
+                    bloqueLinaje = `Cerraste el video antes de leer el final de esa hoja. Nombraba 1641, el año de Mbororé, y a un tal «hereje Ñamandú», seguramente <b>Karaí Paytara Mirĩ</b> —el hijo del viejo chamán Paytara de 1616—, queriendo desbautizar a su gente en medio de la guerra colonial. Pero los curas del siglo XVII le decían «demonio» a cualquier peste que no sabían explicar. Seguís sin comprar cuentos de brujería: para vos abrieron una cripta sellada y soltaron una peste real... aunque el odio que había detrás de ese manuscrito te deja helado igual.`;
+                }
+
+                return `Apoyás la lapicera en el margen izquierdo del cuaderno y escribís dos fechas una debajo de la otra: <b>1616</b> y <b>1641</b>. Ordenar el pasado te devuelve el eje; por unos minutos dejás de ser un sobreviviente ${p("acorralado", "acorralada")} y volvés a ser el docente que busca entender por qué el mundo se parte.<br><br>
+                Antes de pensar qué son esos bichos, anotás en limpio qué significa <b>Yvy Marãey</b>. Para los guaraníes antiguos, la <i>Tierra Sin Mal</i> no era un cuento lindo ni el cielo después de la muerte. Era un lugar real al que se caminaba en vida, hacia el este, huyendo de la corrupción, del hambre y de la violencia. Una tierra limpia, guiada por <b>Ñamandú</b>, el Padre Primero, el Creador.<br><br>
+                Subrayás las dos fechas en el margen. En la historia de Misiones, <b>1641</b> no es un año más: fue el año de la <b>Batalla de Mbororé</b>, cuando miles de guaraníes de las reducciones jesuíticas se mataron a tiros y flechazos contra los bandeirantes paulistas.<br><br>
+                ${bloqueLinaje}<br><br>
+                Mirás por la ventana hacia el barrio Aeroclub: cuadras de asfalto roto, cables cortados y el monte verde apretando desde el fondo, esperando para taparlo todo de nuevo. Y la conclusión te golpea con una calma amarga.<br><br>
+                Para lo que despertaron ahí abajo, <b>el mal somos nosotros</b>. No importa si alguien se cree buena persona o si va a misa los domingos: llegamos acá, volteamos el monte, secamos los arroyos, corrimos a los animales y llenamos la tierra colorada de cemento y basura. Y encima, cuando no estamos destruyendo la selva, nos matamos entre nosotros... exactamente igual que en 1641, cuando arrastramos a los guaraníes —los que cuidaban este monte— a nuestras propias guerras y matanzas. Si Paytara chico invocó la <i>Tierra Sin Mal</i> para borrar al que trajo el mal a esta tierra, la maldición no hace diferencias: <b>para que la selva vuelva a quedar limpia, tiene que desaparecer la especie humana entera</b>.<br><br>
+                El silencio de tu cocina pesa como plomo en el aire.`;
+            }
 
             if (stats.linaje !== "Escéptico") {
                 let cierreLinaje = "";
@@ -428,7 +474,7 @@ Object.assign(escenas, {
             }
 
             return `Apoyás la lapicera en el margen izquierdo del cuaderno y escribís dos fechas una debajo de la otra: <b>1616</b> y <b>1641</b>. Cuando hablás de historia, la voz te sale más firme; por unos minutos dejás de ser un sobreviviente ${p("acorralado", "acorralada")} y volvés a ser el docente que busca entender por qué el mundo se parte.<br><br>
-            —Antes de pensar qué son esos bichos, hay que entender qué significa <b>Yvy Marãey</b> —${modoRelato}—. Para los guaraníes antiguos, la <i>Tierra Sin Mal</i> no era un cuento lindo ni el cielo después de la muerte. Era un lugar real al que se caminaba en vida, hacia el este, huyendo de la corrupción, del hambre y de la violencia. Una tierra limpia, guiada por <b>Ñamandú</b>, el Padre Primero, el Creador.<br><br>
+            —Antes de pensar qué son esos bichos, hay que entender qué significa <b>Yvy Marãey</b> —decís en voz baja—. Para los guaraníes antiguos, la <i>Tierra Sin Mal</i> no era un cuento lindo ni el cielo después de la muerte. Era un lugar real al que se caminaba en vida, hacia el este, huyendo de la corrupción, del hambre y de la violencia. Una tierra limpia, guiada por <b>Ñamandú</b>, el Padre Primero, el Creador.<br><br>
             Señalás las dos fechas en el margen.<br>
             —Ahora fijate en el año del códice: <b>1641</b>. En la historia de Misiones ese año no es uno más: fue el año de la <b>Batalla de Mbororé</b>, cuando miles de guaraníes de las reducciones jesuíticas se mataron a tiros y flechazos contra los bandeirantes paulistas.<br><br>
             ${bloqueLinaje}${preguntaPareja}<br><br>
@@ -438,6 +484,7 @@ Object.assign(escenas, {
             La idea pesa como plomo en el aire.`;
         },
         opciones: () => {
+            const solo = estaSoloCasa();
             const textoSospecha = stats.linaje !== "Escéptico"
                 ? ` y la sospecha helada de que tu apellido en ese códice no es coincidencia`
                 : ``;
@@ -445,7 +492,9 @@ Object.assign(escenas, {
 
             return [
                 {
-                    texto: `Asentir despacio, asumiendo el peso de lo que acaban de entender${textoSospecha}. «No importa si el hombre destruyó el monte: esta es nuestra vida y la vamos a defender igual».`,
+                    texto: solo
+                        ? `Asentir en silencio, asumiendo el peso de lo que acabás de entender${textoSospecha}. No importa si el hombre destruyó el monte: esta es tu vida y la vas a defender igual.`
+                        : `Asentir despacio, asumiendo el peso de lo que acaban de entender${textoSospecha}. «No importa si el hombre destruyó el monte: esta es nuestra vida y la vamos a defender igual».`,
                     destino: destinoSig,
                     accion: () => {
                         aplicarUnaVez("cap2_postura_historia", () => {
@@ -455,7 +504,9 @@ Object.assign(escenas, {
                     }
                 },
                 {
-                    texto: "Cortar el clima filosófico de cuajo con frialdad práctica: «Basta de discursos de culpa. No somos responsables de 1641 y ninguna bestia va a decidir quién vive. Vamos a lo que sirve para sobrevivir hoy».",
+                    texto: solo
+                        ? "Cortar el pensamiento filosófico de cuajo con frialdad práctica: no sos responsable de 1641 y ninguna bestia va a decidir si vivís. Pasar a lo que sirve para sobrevivir hoy."
+                        : "Cortar el clima filosófico de cuajo con frialdad práctica: «Basta de discursos de culpa. No somos responsables de 1641 y ninguna bestia va a decidir quién vive. Vamos a lo que sirve para sobrevivir hoy».",
                     destino: destinoSig,
                     accion: () => {
                         aplicarUnaVez("cap2_postura_historia", () => {
@@ -478,6 +529,20 @@ Object.assign(escenas, {
             stats.cuaderno_entradas.tejujagua = true;
         },
         texto: () => {
+            const solo = estaSoloCasa();
+
+            if (solo) {
+                return `Volvés a la hoja de los tres bocetos y trazás una línea limpia debajo para armar un registro serio.<br><br>
+                Al principio, apenas viste la palabra <i>Lobizón</i> en el códice, pensaste en la leyenda clásica de los siete hijos malditos de Tau y Keraná. Pero mirando bien lo que apareció en el vivo, <b>no encajan todos ahí</b>: el Pombero y la Mala Visión no son hijos de Tau, vienen de otro tronco del folclore de acá. Lo que se soltó no es una sola familia de monstruos: es una mezcla oscura de leyendas antiguas del monte tirando juntas contra nosotros.<br><br>
+                Pasás la lapicera por las <b>únicas cuatro entradas</b> que tienen sentido escribir hoy en el cuaderno, dejando hojas en blanco atrás para ir completando si te cruzás con algo más:<br><br>
+                • <b>1. El Lobizón — Mateo (Confirmado):</b> El más fuerte de todos, el que parece comandar al resto. En las leyendas de acá no es un hombre lobo de película: es el señor de los cementerios y la carroña, con su fuerza al máximo los <b>martes y los viernes</b> —<i>justo como el martes del vivo y hoy que es viernes</i>—. Dicen que antes de verlo te golpea un olor podrido a tumba abierta, que los perros lloran bajito y se esconden, y que las balas comunes apenas lo frenan: solo lo quema el fuego o el hierro marcado.<br><br>
+                • <b>2. El Pombero — Gael (Confirmado):</b> El dueño de la noche. Petiso, retacón, con pelo duro hasta en las palmas de las manos y las plantas de los pies: <b>camina sin hacer un solo ruido</b>. Te puede probar el picaporte sin que lo escuches pisar el ripio, y según las leyendas jamás hay que contestar un silbido nocturno porque también imita voces conocidas.<br><br>
+                • <b>3. La Mala Visión — Mía (Confirmado):</b> Espectro de caminos oscuros, neblina y pasillos cerrados. Altísima, sin rostro debajo del pelo negro. Antes de aparecer cae un frío seco que te corta el sudor y larga un lamento largo de mujer perdida; si le gritás o le respondés, se te viene encima de golpe.<br><br>
+                • <b>4. ¿Tejú Jaguá? — Yara (Sospecha):</b> Anotás el nombre con un signo de pregunta bien grande al lado. No la viste cambiar, pero el teléfono se le cayó al barro justo al lado de la cripta abierta, como si ella misma se hubiera desplomado contra la tierra. En las leyendas, el <b>Tejú Jaguá</b> es un lagarto colosal de siete cabezas de perro y ojos que arrojan fuego; demasiado pesado para correr por Posadas, hecho para vivir bajo tierra cuidando cuevas y tesoros. Si Yara quedó allá abajo custodiando el Códice en San Ignacio, todavía no es tu problema de hoy.<br><br>
+                Mirás las decenas de hojas rayadas en blanco que quedan atrás en el cuaderno y subrayás una última nota al pie: a diferencia de los infectados que corren ciegos, los cuatro de San Ignacio entraron conscientes ahí. Si conservan memoria, <b>piensan, hablan y dirigen al resto</b>. Y por lo rápido que cayó toda la provincia, seguro se repartieron en distintas direcciones.<br><br>
+                Pero eso explica solo a cuatro monstruos. Queda la otra mitad del horror: los miles de vecinos que se volvieron locos anoche en el centro y acá en la esquina.`;
+            }
+
             const enzoIntro = stats.aliados.enzo
                 ? `<br><br><b>Enzo</b> se inclina apenas sobre el cuaderno, con la cara tensa. —Entonces vamos a anotar solo lo que sabemos seguro, profe, y dejar hojas en blanco atrás para ir completando si nos cruzamos con algo más.`
                 : "";
@@ -504,9 +569,9 @@ Object.assign(escenas, {
             Mirás las decenas de hojas rayadas en blanco que quedan atrás en el cuaderno.<br><br>
             —Y una cosa más —cerrás esa página—. A diferencia de los infectados que corren ciegos, los cuatro de San Ignacio entraron conscientes ahí. Si conservan memoria, <b>piensan, hablan y dirigen al resto</b>. Y por lo rápido que cayó toda la provincia, seguro se repartieron en distintas direcciones.${preguntaPareja}`;
         },
-        opciones: [
+        opciones: () => [
             {
-                texto: "Dar vuelta la hoja del cuaderno y analizar en frío a los infectados comunes: las manadas y los síntomas físicos brutales que vieron anoche.",
+                texto: `Dar vuelta la hoja del cuaderno y analizar en frío a los infectados comunes: las manadas y los síntomas físicos brutales que ${sCasa("viste", "vieron")} anoche.`,
                 destino: "cap2_anatomia_rabia"
             }
         ]
@@ -521,6 +586,22 @@ Object.assign(escenas, {
             });
         },
         texto: () => {
+            const solo = estaSoloCasa();
+            const motivoExterminio = stats.cap2_visto_historia
+                ? `la lógica de la <i>Tierra Sin Mal</i>`
+                : `lo que sea que despertaron en San Ignacio`;
+
+            if (solo) {
+                return `Dás vuelta la hoja y escribís un título nuevo: <b>LOS INFECTADOS (OBSERVACIONES DIRECTAS)</b>.<br><br>
+                Repasás mentalmente las caras que te quedaron grabadas desde el Montoya hasta la entrada de tu terreno, anotando cada rasgo concreto que viste con tus propios ojos. Hay que separar dos fenómenos que están pasando a la vez:<br><br>
+                • <b>Los rasgos físicos del contagio:</b> Cuando alguien recibe un rasguño, a los cinco segundos el cuerpo le revienta. Lo que viste de cerca es brutal: <b>escupen sangre oscura y bilis</b>, tienen los <b>ojos completamente inyectados en sangre</b>, las <b>venas negras e hinchadas</b> a punto de estallar en el cuello y los brazos, y hasta los <b>dientes y las uñas les sobresalen de forma antinatural</b>, desgarrando las encías y las puntas de los dedos por la presión y los espasmos. No es una posesión limpia: es una <b>rabia real hiperacelerada</b> que les está destruyendo el organismo a toda velocidad.<br><br>
+                • <b>La caza en manada (¿Ao Ao?):</b> Anotás un apunte al pie con otro signo de pregunta sobre cómo actúan cuando rodean a alguien. Si te cruza uno solo, te rasguña y sigue de largo para contagiarte. Pero cuando se juntan tres o cuatro, no te dejan mutar: se te tiran encima a devorarte vivo. En el folclore de acá eso recuerda demasiado al <b>Ao Ao</b>, bestias en jauría que se llaman con un ladrido seco y que, si te encerrás arriba, <b>cavan alrededor de las raíces o los pilotes hasta tumbar todo</b> —solo la palmera <i>pindó</i> los frena—. No sabés si el Ao Ao real anda suelto por ahí todavía; lo dejás anotado con signo de pregunta hasta ver algo concreto.<br><br>
+                Te frenás un segundo con la lapicera en el aire, mirando la lista de síntomas físicos que acabás de escribir: <i>sangre y bilis, venas reventadas, ojos sangrando, esfuerzo extremo sin parar ni tomar una gota de agua</i>.<br><br>
+                De golpe te cae la ficha de lo que implica todo esto. Ningún cuerpo humano aguanta vomitando sangre y corriendo así durante semanas sin colapsar. Si ${motivoExterminio} busca vaciar la tierra de seres humanos, <b>los infectados no necesitan vivir para siempre: solo necesitan matarnos rápido antes de reventar ellos mismos</b>.<br><br>
+                Subrayás la frase con cautela en el cuaderno: es apenas una hipótesis. Todavía no viste morir a ninguno solo, así que no podés apostar la vida a eso hoy. Pero si llegara a ser verdad y lograste aguantar encerrado varios días, el problema a largo plazo no van a ser los vecinos rabiosos... <b>van a ser las bestias conscientes de San Ignacio, que esas sí siguen vivas y pensando</b>.<br><br>
+                Dejás la lapicera apoyada en el medio del cuaderno abierto. Quedan montones de hojas en blanco esperando lo que todavía no conocés.`;
+            }
+
             const introSofia = stats.aliados.sofia
                 ? `<b>Sofía</b> acerca su silla un poco más, bajando la voz para no alterar el clima del comedor. —Yo me fijé bien en el tipo que se transformó en el pasillo y en los de la plaza, profe. No parecían fantasmas ni demonios mágicos. Eran personas hechas mierda por dentro.`
                 : `Repasás mentalmente las caras que te quedaron grabadas desde el Montoya hasta la entrada de tu terreno.`;
@@ -528,10 +609,6 @@ Object.assign(escenas, {
             const gestoSofia = stats.aliados.sofia
                 ? ` —decís despacio mientras a Sofía se le abren los ojos al instante al agarrar la misma idea—.`
                 : ` —decís despacio—.`;
-
-            const motivoExterminio = stats.cap2_visto_historia
-                ? `la lógica de la <i>Tierra Sin Mal</i>`
-                : `lo que sea que despertaron en San Ignacio`;
 
             const respuestaPareja = (stats.vinculo === "familia" || stats.vinculo === "pareja")
                 ? `<br><br><b>${stats.nom_pareja}</b> te mira conteniendo el aire. —¿Decís que si aguantamos encerrados varios días... la mayoría de los contagiados se van a morir solos?<br>`
@@ -547,15 +624,20 @@ Object.assign(escenas, {
             Dejás la lapicera apoyada en el medio del cuaderno abierto. Quedan montones de hojas en blanco esperando lo que todavía no conocen.`;
         },
         opciones: () => {
+            const solo = estaSoloCasa();
             const botones = [];
             if (!stats.cap2_visto_historia) {
                 botones.push({
-                    texto: "«Antes de pararnos de la mesa, tengo que contarles lo que decía el Códice de 1641 y qué significa La Tierra Sin Mal».",
+                    texto: solo
+                        ? "Antes de levantarte de la mesa, anotar también lo que decía el Códice de 1641 y qué significa La Tierra Sin Mal."
+                        : "«Antes de pararnos de la mesa, tengo que contarles lo que decía el Códice de 1641 y qué significa La Tierra Sin Mal».",
                     destino: "cap2_historia_yvy_maraey"
                 });
             }
             botones.push({
-                texto: "Cerrar la charla por ahora, dejar el cuaderno a mano sobre la mesa y pasar a lo urgente del viernes.",
+                texto: solo
+                    ? "Dejar el cuaderno a mano sobre la mesa, levantarte y pasar a lo urgente del viernes."
+                    : "Cerrar la charla por ahora, dejar el cuaderno a mano sobre la mesa y pasar a lo urgente del viernes.",
                 destino: "cap2_cierre_mesa"
             });
             return botones;
@@ -579,7 +661,11 @@ Object.assign(escenas, {
                 ? `<br><br>Pero antes de que puedas dar un solo paso hacia la puerta, <b>Milagros</b> se planta en el medio del comedor con la mochila ya colgada en los hombros y las llaves de su casa apretadas entre los dedos. Tiene los ojos húmedos y fijos en vos.<br>—Profe... ya escuché todo lo del cuaderno —dice con la voz temblando pero firme—. Ahora cumpla su palabra. Anoche me dijo que hoy temprano cortábamos por las calles de tierra hasta Itaembé Miní.`
                 : "";
 
-            return `El cuaderno queda abierto sobre la mesa de la cocina. Nadie agrega nada durante unos segundos. El calor empieza a hacerse sentir debajo del techo de chapa y afuera, en alguna calle lejana del barrio, un perro ladra dos veces y se calla de golpe.<br><br>
+            const silencioMesa = estaSoloCasa()
+                ? `El cuaderno queda abierto sobre la mesa de la cocina.`
+                : `El cuaderno queda abierto sobre la mesa de la cocina. Nadie agrega nada durante unos segundos.`;
+
+            return `${silencioMesa} El calor empieza a hacerse sentir debajo del techo de chapa y afuera, en alguna calle lejana del barrio, un perro ladra dos veces y se calla de golpe.<br><br>
             ${cierreGrupo}${deudaMilagros}`;
         },
         opciones: () => {
@@ -858,9 +944,11 @@ Object.assign(escenas, {
             • <b>RUTA A — CORRALÓN «EL AMIGO» (Empezar el Muro / Blindaje Fase 1):</b> Ir al corralón <b>«El Amigo»</b> en <b>Av. 213 y Av. Quaranta</b> a conseguir materiales (bloques, cemento, chapas, tirantes, alambre de púa) para fortificar la casa de madera antes de la noche. <i>(Costo: quedás justo de agua, comida y remedios).</i><br><br>
             • <b>RUTA B — CHANGOMÁS Y FARMACIA (Sacrificar el Muro por Provisiones):</b> Dejar la fortificación para otro día e ir al <b>ChangoMás (Av. 213 y Cabo de Hornos, a diez cuadras)</b> y a su farmacia interna a buscar bidones de agua potable, comida no perecedera, pilas, velas y medicamentos antes de que se vacíe el barrio. <i>(Costo: vas a pasar la noche del viernes con la casa de madera totalmente regalada).</i>`;
         },
-        opciones: [
+        opciones: () => [
             {
-                texto: "Priorizar el Muro (Fase 1): «Sin paredes que frenen una manada no vamos a vivir para tomar agua. Vamos al corralón \"El Amigo\" en 213 y Quaranta ahora mismo».",
+                texto: estaSoloCasa()
+                    ? "Priorizar el Muro (Fase 1): Sin paredes que frenen una manada no vas a vivir para tomar agua. Ir al corralón «El Amigo» en 213 y Quaranta ahora mismo."
+                    : "Priorizar el Muro (Fase 1): «Sin paredes que frenen una manada no vamos a vivir para tomar agua. Vamos al corralón \"El Amigo\" en 213 y Quaranta ahora mismo».",
                 destino: "cap2_salida_aeroclub",
                 accion: () => {
                     stats.ruta_cap2 = "corralon";
@@ -868,7 +956,9 @@ Object.assign(escenas, {
                 }
             },
             {
-                texto: "Sacrificar el Muro por Provisiones: «De nada sirve un paredón si en dos días nos morimos de sed y sin remedios. Vamos al ChangoMás y a su farmacia sobre la 213 antes de que no quede nada».",
+                texto: estaSoloCasa()
+                    ? "Sacrificar el Muro por Provisiones: De nada sirve un paredón si en dos días te morís de sed y sin remedios. Ir al ChangoMás y a su farmacia sobre la 213 antes de que no quede nada."
+                    : "Sacrificar el Muro por Provisiones: «De nada sirve un paredón si en dos días nos morimos de sed y sin remedios. Vamos al ChangoMás y a su farmacia sobre la 213 antes de que no quede nada».",
                 destino: "cap2_salida_aeroclub",
                 accion: () => {
                     stats.ruta_cap2 = "mayorista";
@@ -922,7 +1012,7 @@ Object.assign(escenas, {
             }
 
             return `${prepCasa}${salidaQuien}<br><br>
-            A diez cuadras de tu casa, justo cuando están saliendo del barrio Aeroclub rumbo a la <b>avenida 213</b>, te frenás en seco al reconocer la esquina.<br><br>
+            A diez cuadras de tu casa, justo cuando ${sSal("estás", "están")} saliendo del barrio Aeroclub rumbo a la <b>avenida 213</b>, te frenás en seco al reconocer la esquina.<br><br>
             Es exactamente el cruce donde anoche se bajó <b>Fernando</b>, el recepcionista del Montoya, con su Biblia apretada contra el pecho. A dos cuadras para la derecha está su casa. La calle se ve desierta bajo el sol fuerte, con un par de bolsas de basura rotas volando despacio sobre el ripio.${vozCompa}`;
         },
         opciones: () => {
@@ -974,15 +1064,26 @@ Object.assign(escenas, {
                 stats.suministros += 5;
             });
         },
-        texto: `Doblan despacio esas dos cuadras por el ripio suelto. Casi todas las casas tienen las persianas bajas hasta el piso. Al llegar a una casa baja de material con reja negra al frente, golpeás dos veces suave el hierro llamándolo por su nombre en voz baja.<br><br>
-        Durante cinco segundos no se mueve nada. Después, una cortina pesada se corre apenas dos dedos y aparece la cara cansada, viva y entera de <b>Fernando</b>. Apenas te reconoce, abre la puerta de golpe y sale hasta la reja empuñando todavía <b>el arma que le estiraste por la ventanilla anoche</b>, con manchas secas y oscuras en la punta.<br><br>
-        —¡Profe! ¡Gracias a Dios están vivos! —susurra emocionado, aferrándose a los barrotes—. No sabe lo que me salvó esto anoche. A media cuadra de acá me salió un vecino de atrás de un poste... si hubiera venido solo con mi Biblia, no llegaba a meter la llave en el candado.<br><br>
-        Intercambian rápido las pocas noticias que tienen: el silencio de las radios, la caída del centro y los rumores del barrio. Fernando mira la camioneta y después mira hacia atrás, hacia su casa sólida de ladrillo.<br><br>
-        —Escuche, profe —te dice con sinceridad serena—. Mi casa es de material y tiene rejas en todas las ventanas. Si allá en su casa de madera se les complica la cosa, vénganse para acá con su gente; lugar sobra.<br><br>
-        Le agradecés de corazón y le devolvés la invitación: si necesita refuerzos o compañía, en tu terreno están organizándose juntos. Pero los dos saben la verdad que todavía domina todo Posadas hoy: <b>nadie se anima a abandonar su propia casa mientras todavía queda esperanza de aguantar en lo suyo</b>.<br><br>
-        Antes de que arranquen, Fernando entra corriendo un segundo y vuelve con <b>dos botellas grandes de agua mineral sin abrir y un paquete de pilas alcalinas nuevas</b> que te pasa por entre las rejas.<br><br>
-        —Llévense esto, profe. Y cuide la espalda: acá cerca del arroyo, antes de que amaneciera, se escucharon perros llorando feo. Que Dios los cubra.<br><br>
-        Se despiden con un apretón de manos firme entre los barrotes. Saber que hay un aliado vivo y armado a diez cuadras de tu casa te afloja apenas el nudo en el pecho.`,
+        texto: () => {
+            const saludoVivo = sSal(`¡Gracias a Dios estás ${p("vivo", "viva")}!`, `¡Gracias a Dios están vivos!`);
+            const invitaCasa = estaSoloCasa()
+                ? `Si allá en su casa de madera se le complica la cosa, véngase para acá; lugar sobra.`
+                : `Si allá en su casa de madera se les complica la cosa, vénganse para acá con su gente; lugar sobra.`;
+            const miCasa = estaSoloCasa()
+                ? `en mi casa siempre tiene un lugar.`
+                : `en tu terreno están organizándose juntos.`;
+            const miradaVeh = stats.vehiculo === "pie" ? `tu mochila` : `el vehículo`;
+
+            return `${sSal("Doblás", "Doblan")} despacio esas dos cuadras por el ripio suelto. Casi todas las casas tienen las persianas bajas hasta el piso. Al llegar a una casa baja de material con reja negra al frente, golpeás dos veces suave el hierro llamándolo por su nombre en voz baja.<br><br>
+            Durante cinco segundos no se mueve nada. Después, una cortina pesada se corre apenas dos dedos y aparece la cara cansada, viva y entera de <b>Fernando</b>. Apenas te reconoce, abre la puerta de golpe y sale hasta la reja empuñando todavía <b>el arma que le estiraste por la ventanilla anoche</b>, con manchas secas y oscuras en la punta.<br><br>
+            —¡Profe! ${saludoVivo} —susurra emocionado, aferrándose a los barrotes—. No sabe lo que me salvó esto anoche. A media cuadra de acá me salió un vecino de atrás de un poste... si hubiera venido solo con mi Biblia, no llegaba a meter la llave en el candado.<br><br>
+            Intercambian rápido las pocas noticias que tienen: el silencio de las radios, la caída del centro y los rumores del barrio. Fernando mira ${miradaVeh} y después mira hacia atrás, hacia su casa sólida de ladrillo.<br><br>
+            —Escuche, profe —te dice con sinceridad serena—. Mi casa es de material y tiene rejas en todas las ventanas. ${invitaCasa}<br><br>
+            Le agradecés de corazón y le devolvés la invitación: si necesita refuerzos o compañía, ${miCasa} Pero los dos saben la verdad que todavía domina todo Posadas hoy: <b>nadie se anima a abandonar su propia casa mientras todavía queda esperanza de aguantar en lo suyo</b>.<br><br>
+            Antes de que ${sSal("arranques", "arranquen")}, Fernando entra corriendo un segundo y vuelve con <b>dos botellas grandes de agua mineral sin abrir y un paquete de pilas alcalinas nuevas</b> que te pasa por entre las rejas.<br><br>
+            —${sSal("Llévese", "Llévense")} esto, profe. Y cuide la espalda: acá cerca del arroyo, antes de que amaneciera, se escucharon perros llorando feo. Que Dios ${sSal("lo", "los")} cubra.<br><br>
+            Se despiden con un apretón de manos firme entre los barrotes. Saber que hay un aliado vivo y armado a diez cuadras de tu casa te afloja apenas el nudo en el pecho.`;
+        },
         opciones: () => {
             const destinoRuta = stats.ruta_cap2 === "corralon" ? "cap2_corralon_llegada" : "cap2_mayorista_llegada";
             const textoDestino = stats.ruta_cap2 === "corralon"
@@ -1007,7 +1108,7 @@ Object.assign(escenas, {
         },
         texto: () => {
             const cobertura = hayAliadosSalidaCap2()
-                ? ` cubierto por ${listarAliadosSalidaCap2()}`
+                ? ` ${p("cubierto", "cubierta")} por ${listarAliadosSalidaCap2()}`
                 : "";
 
             const reacciones = [];
@@ -1021,25 +1122,28 @@ Object.assign(escenas, {
             const bloqueReacciones = reacciones.length ? `<br><br>${reacciones.join("<br><br>")}` : "";
 
             const notaFe = stats.linaje === "Fe"
-                ? `Te agachás, recogés un pedazo limpio de hoja arrugada con el salmo que Fernando repetía en el Montoya y lo guardás en el bolsillo del pecho. Entendés de golpe contra qué guerra están parados de verdad.`
+                ? `Te agachás, recogés un pedazo limpio de hoja arrugada con el salmo que Fernando repetía en el Montoya y lo guardás en el bolsillo del pecho. Entendés de golpe contra qué guerra ${sCasa("estás parado", "están parados")} de verdad.`
                 : `Mirás las páginas hechas trizas flotando sobre la tierra colorada y sentís un escalofrío que ningún argumento biológico puede tapar: lo que anda suelto en Aeroclub <b>reconoce lo bautizado y lo odia con conciencia propia</b>.`;
 
-            return `Doblan despacio esas dos cuadras por el ripio suelto. No hace falta llegar hasta la puerta para entender lo que pasó anoche.<br><br>
+            const dondeAnota = stats.vehiculo === "pie" ? `de pie junto al cordón` : `en el asiento`;
+
+            return `${sSal("Doblás", "Doblan")} despacio esas dos cuadras por el ripio suelto. No hace falta llegar hasta la puerta para entender lo que pasó anoche.<br><br>
             El portón de rejas negras está entreabierto, golpeando suavemente con la brisa caliente. A treinta metros de la entrada, junto a la zanja de tierra colorada, hay un rastro oscuro y arrastrado que se pierde entre los yuyos altos del baldío de enfrente. Fernando no llegó a cruzar su propia reja.<br><br>
-            Bajás un segundo${cobertura}, con el estómago hecho un nudo de plomo. Tirado en medio de la calle, a tres metros del cordón, ves un bulto de cuero negro empapado en barro seco.<br><br>
+            ${stats.vehiculo === "pie" ? "Te acercás un segundo" : "Bajás un segundo"}${cobertura}, con el estómago hecho un nudo de plomo. Tirado en medio de la calle, a tres metros del cordón, ves un bulto de cuero negro empapado en barro seco.<br><br>
             Es <b>la Biblia gastada de Fernando</b>.<br><br>
             Cuando te agachás a mirarla, se te congela la sangre en las venas. No cayó simplemente al piso en un forcejeo: <b>la destrozaron con saña</b>. El lomo de cuero está partido al medio como si lo hubieran desgarrado con garras, las tapas arrancadas de cuajo y decenas de páginas de papel finísimo hechas jirones y pisoteadas contra el barro colorado y la sangre seca, volando despacio con el viento caliente de la mañana.${bloqueReacciones}<br><br>
             ${notaFe}<br><br>
-            Sacás rápido el cuaderno un segundo en el asiento y anotás una sola línea subrayada al margen: <i>«Destrozaron la Biblia de Fernando a propósito. Rechazo consciente a lo cristiano»</i>.<br><br>
-            El peso de no haberle entregado un arma anoche te arde en la garganta, pero no pueden quedarse un segundo más parados junto a ese baldío.`;
+            Sacás rápido el cuaderno un segundo ${dondeAnota} y anotás una sola línea subrayada al margen: <i>«Destrozaron la Biblia de Fernando a propósito. Rechazo consciente a lo cristiano»</i>.<br><br>
+            El peso de no haberle entregado un arma anoche te arde en la garganta, pero no ${sSal("podés quedarte", "pueden quedarse")} un segundo más ${sSal(p("parado", "parada"), "parados")} junto a ese baldío.`;
         },
         opciones: () => {
             const destinoRuta = stats.ruta_cap2 === "corralon" ? "cap2_corralon_llegada" : "cap2_mayorista_llegada";
             const textoDestino = stats.ruta_cap2 === "corralon"
                 ? "el corralón «El Amigo» en 213 y Quaranta"
                 : "el ChangoMás en 213 y Cabo de Hornos";
+            const accionSalir = stats.vehiculo === "pie" ? "Retomar la marcha en silencio" : "Subir en silencio";
             return [{
-                texto: `Subir en silencio y encarar hacia ${textoDestino}.`,
+                texto: `${accionSalir} y encarar hacia ${textoDestino}.`,
                 destino: destinoRuta
             }];
         }
@@ -1056,7 +1160,7 @@ Object.assign(escenas, {
         texto: () => {
             let llegada = "";
             if (stats.vehiculo === "fiorino" || stats.vehiculo === "f100") {
-                llegada = `Salen de las calles de tierra hacia la zona de <b>Avenida Quaranta</b> manejando despacio, esquivando un colectivo urbano atravesado sobre el cantero y dos autos chocados con las puertas abiertas de par en par. El olor dulzón y pesado de la ciudad sin luz empieza a subir con el sol. Justo en la esquina de <b>213 y Quaranta</b>, sobre la avenida, aparece el corralón <b>«El Amigo»</b>: un playón amplio rodeado por muros altos, estibas de ladrillos huecos, arena a granel y el galpón metálico al fondo.`;
+                llegada = `${sSal("Salís", "Salen")} de las calles de tierra hacia la zona de <b>Avenida Quaranta</b> manejando despacio, esquivando un colectivo urbano atravesado sobre el cantero y dos autos chocados con las puertas abiertas de par en par. El olor dulzón y pesado de la ciudad sin luz empieza a subir con el sol. Justo en la esquina de <b>213 y Quaranta</b>, sobre la avenida, aparece el corralón <b>«El Amigo»</b>: un playón amplio rodeado por muros altos, estibas de ladrillos huecos, arena a granel y el galpón metálico al fondo.`;
             } else if (stats.vehiculo === "rouser" || stats.vehiculo === "zanella") {
                 llegada = `Salís hacia <b>Avenida Quaranta</b> zigzagueando en silencio entre autos abandonados y cables caídos. El sol de media mañana ya quema la nuca. En la esquina exacta de <b>213 y Quaranta</b> aparece el corralón <b>«El Amigo»</b>: playón amplio, pilas de bloques y tirantes, y el galpón de chapa al fondo. A un costado, casi pegada al depósito, distinguís estacionada una vieja <b>Peugeot 504 pick-up</b> blanca de reparto.`;
             } else {
@@ -1078,9 +1182,9 @@ Object.assign(escenas, {
             Algo te frena en seco antes de entrar: las puertas metálicas del galpón trasero están cerradas por dentro, y arriba, en la oficina vidriada que domina todo el playón, una cortina metálica está levantada apenas diez centímetros.<br><br>
             ${alertaOficina}`;
         },
-        opciones: [
+        opciones: () => [
             {
-                texto: "Entrar despacio al playón a plena vista, con las manos separadas del arma, y hablar fuerte hacia la oficina antes de tocar nada: «¡Buen día! Somos vecinos del Aeroclub, no venimos a lastimar a nadie».",
+                texto: `Entrar despacio al playón a plena vista, con las manos separadas del arma, y hablar fuerte hacia la oficina antes de tocar nada: «¡Buen día! ${sSal(`Soy ${p("vecino", "vecina")} del Aeroclub, no vengo`, "Somos vecinos del Aeroclub, no venimos")} a lastimar a nadie».`,
                 destino: "cap2_corralon_encuentro",
                 accion: () => {
                     stats.flags.corralon_aviso = true;
@@ -1116,17 +1220,21 @@ Object.assign(escenas, {
                 ? `Das tres pasos adentro del playón con las manos abiertas a la vista${notaCompa}. Durante cinco segundos eternos solo se escucha el zumbido de una mosca contra una chapa caliente.`
                 : `Apenas apoyás las manos sobre el primer rollo de alambre de púa y dos chapas de zinc, el chirrido seco del metal corta el silencio del playón.`;
 
+            const gritoQuietos = sSal(`—¡${p("Quieto", "Quieta")} ahí! ¡No des un paso más hacia el galpón!`, `—¡Quietos ahí! ¡No den un paso más hacia el galpón!`);
+
             const reaccionEncargado = stats.flags.corralon_aviso
-                ? `Baja apenas un centímetro el cañón al ver tus manos abiertas y tu pinta de vecino común, pero no suelta el arma. —¿Quiénes son ustedes? ¿De dónde salen?`
+                ? `Baja apenas un centímetro el cañón al ver tus manos abiertas y tu pinta de ${p("vecino común", "vecina común")}, pero no suelta el arma. —¿${sSal("Quién sos vos? ¿De dónde salís?", "Quiénes son ustedes? ¿De dónde salen?")}`
                 : `El encargado tensa el dedo sobre el gatillo, furioso y aterrado a la vez. —¡Soltá esa chapa ya mismo, carajo! ¡Un movimiento raro y te parto al medio!`;
+
+            const necesitoMat = sCasa("solo necesito materiales", "solo necesitamos materiales");
 
             return `${apertura}<br><br>
             <i>¡CLACK-CLACK!</i><br><br>
-            El sonido inconfundible de una <b>escopeta de dos caños</b> montándose resuena justo arriba de sus cabezas. La ventana corrediza de la oficina superior se abre de golpe y el cañón oxidado de un arma larga asoma apuntando directo hacia el playón. Detrás de la culata aparece un hombre de unos sesenta años, de bigote canoso, remera transpirada y ojos enrojecidos de no haber pegado un ojo en toda la noche. A su lado asoma un muchacho flaco de unos dieciocho años empuñando una barreta de hierro.<br><br>
-            —¡Quietos ahí! ¡No den un paso más hacia el galpón! —grita el hombre con la voz ronca, temblándole apenas los dedos sobre el guardamonte—. ¡Yo soy el encargado de esto y anoche ya tuve que correr a tres locos que quisieron meterse!<br><br>
+            El sonido inconfundible de una <b>escopeta de dos caños</b> montándose resuena justo arriba de ${sSal("tu cabeza", "sus cabezas")}. La ventana corrediza de la oficina superior se abre de golpe y el cañón oxidado de un arma larga asoma apuntando directo hacia el playón. Detrás de la culata aparece un hombre de unos sesenta años, de bigote canoso, remera transpirada y ojos enrojecidos de no haber pegado un ojo en toda la noche. A su lado asoma un muchacho flaco de unos dieciocho años empuñando una barreta de hierro.<br><br>
+            ${gritoQuietos} —grita el hombre con la voz ronca, temblándole apenas los dedos sobre el guardamonte—. ¡Yo soy el encargado de esto y anoche ya tuve que correr a tres locos que quisieron meterse!<br><br>
             ${reaccionEncargado}<br><br>
             Lo mirás bien: no es un bandido ni un saqueador. Es un laburante grande muerto de miedo defendiendo el único techo de ladrillo y chapa donde se siente a salvo con su sobrino.<br><br>
-            —Tranquilo, señor —levantás la voz lo justo para que te escuche sin sonar amenazante—. Me llamo <b>${nombreProta()}</b>, soy docente. Vivo acá nomás, en el barrio Aeroclub, en una casa de madera. Anoche se cortó todo y la ciudad cayó; solo necesitamos materiales para cerrar el frente antes de que vuelva a oscurecer.<br><br>
+            —Tranquilo, señor —levantás la voz lo justo para que te escuche sin sonar amenazante—. Me llamo <b>${nombreProta()}</b>, soy docente. Vivo acá nomás, en el barrio Aeroclub, en una casa de madera. Anoche se cortó todo y la ciudad cayó; ${necesitoMat} para cerrar el frente antes de que vuelva a oscurecer.<br><br>
             El hombre intercambia una mirada nerviosa con su sobrino. No baja la escopeta, pero el miedo crudo en su voz deja ver que está tan perdido como vos.<br><br>
             —¿Cayó todo en serio? —pregunta tragando saliva—. Mi radio se quedó sin pilas a las cuatro de la mañana. ¿Qué mierda tiene esa gente que corría ayer por Quaranta? ¿Es una peste o qué?<br><br>
             Tenés el pulso de la situación en tus manos.`;
@@ -1167,7 +1275,7 @@ Object.assign(escenas, {
 
             if (stats.pistola) {
                 botones.push({
-                    texto: "No regalar nada: apartar la campera para que vea la pistola 9mm en tu cintura y avisarle en seco que solo van a llevarse lo que necesitan, pero que si dispara nadie sale entero de acá.",
+                    texto: `No regalar nada: apartar la campera para que vea la pistola 9mm en tu cintura y avisarle en seco que solo ${sSal("vas a llevarte lo que necesitás", "van a llevarse lo que necesitan")}, pero que si dispara nadie sale entero de acá.`,
                     destino: "cap2_corralon_trato",
                     accion: () => {
                         stats.raul_hostil = true;
@@ -1199,6 +1307,10 @@ Object.assign(escenas, {
             let bloqueTrato = "";
 
             if (stats.vecinos_contacto) {
+                const invitacionRaul = estaSoloCasa()
+                    ? `Si tu casa allá en el Aeroclub es de madera, venite para acá y aguantamos juntos.`
+                    : `Si tu casa allá en el Aeroclub es de madera, traete a tu gente para acá y aguantamos juntos entre todos.`;
+
                 let respuestaTecho = "";
                 if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
                     const notaHijo = stats.vinculo === "familia"
@@ -1222,7 +1334,7 @@ Object.assign(escenas, {
                 bloqueTrato = `La explicación sobre las radios muertas, el puente cerrado y la rabia de cinco segundos termina de bajarle los hombros al hombre. Desmonta despacio los martillos de la escopeta sin soltarla del todo y se seca el sudor de la frente con el antebrazo.<br><br>
                 —La puta madre... —murmura negando con la cabeza—. Y yo esperando desde anoche que pase un patrullero por Quaranta. Me llamo <b>Raúl</b>, laburo acá hace veinte años.<br><br>
                 Mira hacia su galpón de ladrillo macizo, con portones de chapa gruesa, y te mira después a vos.<br>
-                —Escuchame, <b>${nombreProta()}</b>. Acá adentro tenemos muros de tres metros y techo firme. Si tu casa allá en el Aeroclub es de madera, traete a tu gente para acá y aguantamos juntos entre todos.<br><br>
+                —Escuchame, <b>${nombreProta()}</b>. Acá adentro tenemos muros de tres metros y techo firme. ${invitacionRaul}<br><br>
                 ${respuestaTecho}<br><br>
                 Don Raúl asiente; se entiende sin rencor. Todavía nadie quiere soltar su propio techo.<br>
                 —Bueno, llevate lo que puedas cargar rápido —te dice bajando la voz—. Bloques, cuatro bolsas de cemento, alambre de púa y esas chapas usadas del costado.${prestamo504}`;
@@ -1232,8 +1344,8 @@ Object.assign(escenas, {
                     : "";
 
                 bloqueTrato = `Al ver la culata negra de la <b>pistola 9mm</b> en tu cintura, el rostro del encargado se endurece de golpe. Su sobrino da un paso atrás, pálido.<br><br>
-                —Está bien... está bien —escupe el viejo con una mezcla de rabia y asco, retrocediendo un metro detrás del marco de hierro—. Agarrá lo que quieras del playón de adelante y rajá de acá. Pero al galpón no se acerquen, porque acá adentro morimos tirando.<br><br>
-                Cierra la ventana de chapa con un golpe seco, dejándolos completamente solos abajo bajo el sol.${sinChata}`;
+                —Está bien... está bien —escupe el viejo con una mezcla de rabia y asco, retrocediendo un metro detrás del marco de hierro—. Agarrá lo que quieras del playón de adelante y rajá de acá. Pero al galpón no ${sSal("te acerques", "se acerquen")}, porque acá adentro morimos tirando.<br><br>
+                Cierra la ventana de chapa con un golpe seco, ${sSal(`dejándote completamente ${p("solo", "sola")}`, "dejándolos completamente solos")} abajo bajo el sol.${sinChata}`;
             }
 
             let ayudaCarga = "";
@@ -1249,7 +1361,7 @@ Object.assign(escenas, {
                 : `contra el hormigón del playón`;
 
             return `${bloqueTrato}<br><br>
-            Empiezan a cargar a contrarreloj bajo el sol quemante.${ayudaCarga} El problema es inevitable: las chapas de zinc golpean ${dondeGolpea} con un estruendo hueco que reverbera tres cuadras hacia la avenida.<br><br>
+            ${sSal("Empezás", "Empiezan")} a cargar a contrarreloj bajo el sol quemante.${ayudaCarga} El problema es inevitable: las chapas de zinc golpean ${dondeGolpea} con un estruendo hueco que reverbera tres cuadras hacia la avenida.<br><br>
             <i>¡CLAAANG!</i><br><br>
             Apenas termina de rebotar el eco de la tercera chapa, desde el costado de Quaranta suben cuatro chillidos agudos, rasgados y feroces. Por el hueco del portón entreabierto aparecen corriendo <b>cuatro figuras humanas</b> con las ropas desgarradas, los ojos completamente inyectados en sangre, espuma oscura en la boca y las venas negras hinchadas como cables en el cuello.`;
         },
@@ -1271,7 +1383,7 @@ Object.assign(escenas, {
                 ? `—¡Profe, se murió solo! ¡Reventó solo! —grita <b>Sofía</b> sin poder creerlo.`
                 : `Tu sospecha de la mañana acaba de confirmarse frente a tus ojos: <b>la rabia los termina matando por dentro</b>.`;
 
-            return `Los cuatro infectados cruzan el portón a una velocidad enfermiza, derrapando sobre el hormigón del playón directo hacia donde están cargando.<br><br>
+            return `Los cuatro infectados cruzan el portón a una velocidad enfermiza, derrapando sobre el hormigón del playón directo hacia donde ${sSal("estás", "están")} cargando.<br><br>
             Justo cuando el primero —un hombre flaco con las uñas partidas sangrando y los dientes sobresaliendo entre encías desgarradas— llega a diez metros de vos, pasa algo que te corta la respiración en seco.<br><br>
             En plena corrida, sin que nadie lo toque, las piernas se le traban de golpe. Se desploma de boca sobre el cemento caliente con una convulsión violenta que le arquea toda la espalda. Empieza a <b>vomitar chorros espesos de sangre negra y bilis</b>, arañándose la propia garganta con un estertor húmedo... y a los cuatro segundos <b>se queda completamente inmóvil</b>. Muerto. Reventado por dentro por la propia rabia.<br><br>
             ${reaccionMuerte}<br><br>
@@ -1514,7 +1626,7 @@ Object.assign(escenas, {
             El silencio vuelve de golpe, cortado solo por el pitido en tus oídos y la respiración agitada. Pero el estruendo del combate acaba de encender un faro sobre Quaranta: a tres cuadras ya se escuchan nuevos chillidos subiendo hacia la 213.<br><br>
             Tenés <b>diez segundos reales</b> antes de que lleguen más. La mitad de los bloques, el alambre y las chapas ya están arriba de la camioneta; al costado quedaron las bolsas de cemento y las herramientas pesadas.`;
         },
-        opciones: [
+        opciones: () => [
             {
                 texto: "Aguantar esos diez segundos al límite, subir las bolsas de cemento y las herramientas completas y recién ahí salir arando cemento por el portón.",
                 destino: "cap2_corralon_regreso_kurupi",
@@ -1528,7 +1640,7 @@ Object.assign(escenas, {
                 }
             },
             {
-                texto: "No tentar la suerte: cerrar la caja ahora mismo y salir disparado del corralón con los bloques, el alambre y las chapas que ya juntaron.",
+                texto: `No tentar la suerte: cerrar la caja ahora mismo y salir ${p("disparado", "disparada")} del corralón con los bloques, el alambre y las chapas que ya ${sSal("juntaste", "juntaron")}.`,
                 destino: "cap2_corralon_regreso_kurupi",
                 accion: () => {
                     stats.materiales_corralon = "parcial";
@@ -1548,9 +1660,18 @@ Object.assign(escenas, {
             stats.cuaderno_entradas.kurupi = true;
         },
         texto: () => {
-            const salida = stats.materiales_corralon === "completo"
-                ? `A pura adrenalina levantan las cuatro bolsas de cemento, los postes y la pala extra, los tiran en la caja trasera y cierran la compuerta de un golpe justo cuando las primeras sombras doblan por la esquina de la 213. Suben de un salto y salen arando cemento por el portón.`
-                : `—¡Arriba, nos vamos con lo que hay! —gritás. Cierran las puertas sin mirar atrás y salen disparados hacia Quaranta antes de que la nueva jauría alcance el portón.`;
+            let salida = "";
+            if (stats.materiales_corralon === "completo") {
+                salida = sSal(
+                    `A pura adrenalina levantás las cuatro bolsas de cemento, los postes y la pala extra, los tirás en la caja trasera y cerrás la compuerta de un golpe justo cuando las primeras sombras doblan por la esquina de la 213. Subís de un salto y salís arando cemento por el portón.`,
+                    `A pura adrenalina levantan las cuatro bolsas de cemento, los postes y la pala extra, los tiran en la caja trasera y cierran la compuerta de un golpe justo cuando las primeras sombras doblan por la esquina de la 213. Suben de un salto y salen arando cemento por el portón.`
+                );
+            } else {
+                salida = sSal(
+                    `No regalás un segundo más: cerrás la puerta de golpe sin mirar atrás y salís ${p("disparado", "disparada")} hacia Quaranta antes de que la nueva jauría alcance el portón.`,
+                    `—¡Arriba, nos vamos con lo que hay! —gritás. Cierran las puertas sin mirar atrás y salen disparados hacia Quaranta antes de que la nueva jauría alcance el portón.`
+                );
+            }
 
             const espejo = stats.vecinos_contacto
                 ? `Por el espejo retrovisor alcanzás a ver a <b>Don Raúl</b> levantando la mano desde la ventana de arriba en señal de despedida antes de volver a bajar la cortina metálica.`
@@ -1562,7 +1683,7 @@ Object.assign(escenas, {
 
             return `${salida} ${espejo}<br><br>
             <b>Viernes, 13:50 hs. Caminos internos de tierra rumbo a Aeroclub.</b><br><br>
-            El regreso los agarra arrancando la <b>siesta misionera</b>. El cielo está blanco de tanto calor, el aire vibra sobre la tierra colorada y las chicharras zumban sin parar desde los mangos y los bananales que bordean la zanja del arroyo, a cuatro cuadras de tu casa.<br><br>
+            El regreso ${sSal("te", "los")} agarra arrancando la <b>siesta misionera</b>. El cielo está blanco de tanto calor, el aire vibra sobre la tierra colorada y las chicharras zumban sin parar desde los mangos y los bananales que bordean la zanja del arroyo, a cuatro cuadras de tu casa.<br><br>
             Tenés que bajar la velocidad casi a paso de hombre en una curva donde un gajo grueso de paraíso cayó cruzando media calle de tierra, justo al lado de un barrial húmedo que todavía no terminó de secar de la lluvia del miércoles.<br><br>
             ${vistaBarro}<br><br>
             Hay una hilera de <b>huellas descalzas profundas y frescas</b>, saliendo de entre los yuyales del borde del arroyo. A simple vista parece que alguien caminó hacia adentro del bananal, alejándose del barrio. Pero cuando mirás el dibujo hundido en el barro húmedo dos segundos más, se te enfría la espalda entera: el talón está marcado hacia adelante y los cinco dedos clavados con fuerza hacia atrás, empujando en dirección a la calle. <b>Los pies están girados al revés.</b><br><br>
