@@ -2230,3 +2230,569 @@ Object.assign(escenas, {
         }
     }
 });
+
+// ============================================================================
+// BLOQUE 4: ACTO IV — LA SIESTA, EL CUADERNO Y LA CALMA ANTES DE LA TORMENTA
+// ============================================================================
+Object.assign(escenas, {
+    cap2_regreso_trabajo: {
+        nuevaPagina: true,
+        musica: "cap2_siesta_chicharras.mp3",
+        texto: () => {
+            let llegadaRama = "";
+
+            if (stats.ruta_cap2 === "corralon") {
+                const vehMap = {
+                    fiorino: "la Fiorino",
+                    f100: "la F-100",
+                    peugeot504: "la Peugeot 504 de Don Raúl",
+                    rouser: "tu Rouser P150",
+                    zanella: "tu Zanella 110"
+                };
+                const nomVeh = vehMap[stats.vehiculo] || "tu transporte";
+                const cargaMat = stats.materiales_corralon === "completo"
+                    ? `bloques, cemento, chapas, postes y alambre de púa`
+                    : `bloques, chapas y alambre de púa`;
+                const ecoKurupi = stats.flags.kurupi_avistado
+                    ? `Apenas bajás, la silueta baja y musculosa hundiéndose entre las enredaderas a tres cuadras de tu terreno y esas huellas descalzas al revés todavía te pican en la nuca.`
+                    : `Apenas bajás, la imagen de esas huellas descalzas al revés en el barro colorado a cuatro cuadras todavía te pica en la nuca.`;
+
+                llegadaRama = `Entrás al terreno con <b>${nomVeh}</b> cargada hasta el tope de <b>${cargaMat}</b>. El motor se apaga con un chasquido metálico caliente. ${ecoKurupi}`;
+            } else {
+                let vehTexto = "";
+                if (stats.vehiculo === "fiorino") vehTexto = `la Fiorino`;
+                else if (stats.vehiculo === "f100") vehTexto = `la F-100`;
+                else if (stats.vehiculo === "rouser" || stats.vehiculo === "zanella") vehTexto = `la moto cargada de mochilas`;
+                else vehTexto = `el changuito metálico chirriando sobre el ripio`;
+
+                const cargaProv = stats.provisiones_mayorista === "completo"
+                    ? `latas, fideos, arroz, velas y pilas`
+                    : `provisiones básicas`;
+                const ecoMia = stats.flags.malavision_desafiada
+                    ? `Aunque el sol de las dos y media quema la nuca, el frío imposible del estacionamiento del ChangoMás te cala todavía el pecho y la voz burlona de Mía diciendo tu cargo y tu casa de madera no deja de resonarte detrás de los oídos.`
+                    : `Aunque el sol de las dos y media quema la nuca, todavía tenés clavado en la espalda el frío imposible del estacionamiento del ChangoMás y la voz burlona de Mía diciendo tu cargo y tu casa de madera.`;
+
+                llegadaRama = `Entrás al terreno con <b>${vehTexto}</b> rebalsando de <b>bidones de agua mineral, cajas de antibióticos y gasas, y ${cargaProv}</b>. ${ecoMia}`;
+            }
+
+            // Bifurcación inmediata: ¿Milagros quedó postergada esperando la siesta?
+            if (stats.milagros_destino === "espera_siesta") {
+                let escenaFuga = "";
+                if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
+                    const abrazoHijo = stats.vinculo === "familia"
+                        ? `, apretando a <b>${stats.nom_hijo}</b> contra su costado`
+                        : "";
+                    escenaFuga = `Apenas abrís la puerta de entrada, el rostro pálido de <b>${stats.nom_pareja}</b> te hiela la sangre antes de que bajes una sola caja.<br><br>
+                    —<b>${nombreProta()}</b>, se escapó <b>Milagros</b> —te dice <b>${stats.nom_pareja}</b> con la voz quebrada, señalando el fondo del patio${abrazoHijo}—. Esperó a que bajara el calor de la siesta, destrabó la puerta de atrás sin hacer ruido y salió caminando con su mochila hacia los caminos de tierra de Itaembé Miní. Cuando quise salir a frenarla desde la galería... de golpe <b>se callaron todas las chicharras de la cuadra</b> y empezó un silbido rarísimo, dulce, detrás de los bananales del fondo. Ni me animé a bajar el escalón. Ella giró la cabeza hacia los yuyos y se metió derecho adentro del monte.`;
+                } else {
+                    escenaFuga = `Apenas abrís la puerta de entrada, la hoja trasera entreabierta y la casa en silencio te hielan la sangre antes de que bajes una sola caja.<br><br>
+                    Encontrás el pasador trasero destrabado, la pieza revuelta y su mochila desaparecida; sobre la mesa, <b>Milagros</b> dejó una nota arrancada de un cuaderno con cuatro palabras temblorosas: <i>«No los voy a dejar solos»</i>. Salís ${p("disparado", "disparada")} al patio trasero buscando su rastro hacia los yuyales del fondo.`;
+                }
+
+                return `<b>Viernes, 14:20 hs. Tu casa, Barrio Aeroclub.</b><br><br>
+                ${llegadaRama}<br><br>
+                ${escenaFuga}<br><br>
+                Corrés hasta el límite trasero del terreno. Sobre el pasto aplastado junto al alambrado bajo quedó caída la colita de pelo de Milagros... y más allá, a veinte metros, la pared verde y densa de bananales y yuyos está completamente quieta.`;
+            }
+
+            // Rama normal (sin fuga de Milagros)
+            let recepcion = "";
+            if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
+                const asomaHijo = stats.vinculo === "familia"
+                    ? ` mientras <b>${stats.nom_hijo}</b> se asoma desde la sala mirando las cajas nuevas con curiosidad tensa`
+                    : "";
+                recepcion = `<b>${stats.nom_pareja}</b> abre el pasador con alivio contenido apenas te reconoce por la rendija${asomaHijo}. —Gracias a Dios volviste ${p("entero", "entera")}, <b>${nombreProta()}</b> —murmura ayudándote a bajar la carga rápido antes de que la tarde avance.`;
+            } else if (hayAliadosSalidaCap2()) {
+                recepcion = `Entre vos y ${listarAliadosSalidaCap2()} empiezan a bajar rápido la carga en la galería mientras vigilan de reojo la calle de tierra desierta.`;
+            } else {
+                const armaApo = stats.pistola
+                    ? `la 9mm apoyada`
+                    : (obtenerArmaCuerpoCap2().tiene ? `${obtenerArmaCuerpoCap2().texto} ${p("apoyado", "apoyado")}` : `la mochila abierta`);
+                recepcion = `Bajás la carga a pulso bajo el sol blanco, con la remera empapada en sudor y ${armaApo} a un metro de tu mano sobre el borde de la galería.`;
+            }
+
+            const accionDescarga = stats.ruta_cap2 === "corralon"
+                ? `Sin perder un minuto, ${sCasa("empezás", "empiezan")} a bajar bloques y chapas junto al frente de la casa para arrancar el blindaje antes de que afloje la luz.`
+                : `Sin perder un minuto, ${sCasa("empezás", "empiezan")} a acarrear los bidones de agua de seis litros y las cajas hacia la cocina antes de que afloje la luz.`;
+
+            return `<b>Viernes, 14:20 hs. Tu casa, Barrio Aeroclub.</b><br><br>
+            ${llegadaRama}<br><br>
+            ${recepcion}<br><br>
+            ${accionDescarga}<br><br>
+            Son las <b>14:45 hs</b>. El sol misionero cae a plomo, blanco y pesado. Las chicharras aturden desde los mangos y los bananales del terreno vecino.<br><br>
+            Y entonces, sin transición, <b>todas las chicharras del barrio se callan en el mismo exacto segundo</b>.`;
+        },
+        opciones: () => {
+            if (stats.milagros_destino === "espera_siesta") {
+                return [{
+                    texto: "Quedarte inmóvil escuchando el borde del monte...",
+                    destino: "cap2_siesta_yasi"
+                }];
+            }
+            return [{
+                texto: "Frenarte en seco y prestar atención al silencio de la siesta...",
+                destino: "cap2_siesta_yasi"
+            }];
+        }
+    },
+
+    cap2_siesta_yasi: {
+        nuevaPagina: true,
+        musica: "cap2_yasi_silbido.mp3",
+        accion: () => {
+            stats.cuaderno_entradas.yasi = true;
+            if (stats.milagros_destino === "espera_siesta") {
+                stats.milagros_destino = "yasi_yatere";
+                stats.aliados.milagros = false;
+                aplicarUnaVez("cap2_milagros_yasi_pena", () => {
+                    stats.culpa += 20;
+                    stats.moral -= 10;
+                });
+            }
+        },
+        texto: () => {
+            let escenaCentral = "";
+
+            if (stats.milagros_destino === "yasi_yatere") {
+                const peligroHijo = stats.vinculo === "familia"
+                    ? `<br><br>Y al girarte por reflejo hacia la galería, el corazón se te paraliza: el silbido limpio y repetitivo también alcanzó a <b>${stats.nom_hijo}</b>, que acaba de soltarse de la mano de <b>${stats.nom_pareja}</b> con una sonrisa vacía y está dando un paso hacia el umbral mirando directo a los bananales.`
+                    : "";
+
+                escenaCentral = `Entre el segundo y el tercer silbido, desde adentro de la espesura cerrada se escucha el chasquido suave de unas zapatillas pisando hojas secas... y una <b>risa bajita, ausente, perdida</b>, que reconocés con un escalofrío helado: es la voz de <b>Milagros</b>, caminando cada vez más adentro del monte detrás de ese sonido sin mirar atrás.${peligroHijo}`;
+            } else if (stats.vinculo === "familia") {
+                escenaCentral = `Te girás por reflejo hacia la puerta entreabierta de la casa... y el corazón se te paraliza en el pecho. <b>El sonido limpio, rítmico y repetitivo del silbido atravesó la casa.</b> En el marco de la entrada, <b>${stats.nom_hijo}</b> bajó las manos de sus oídos, dejó de balancearse y está dando un paso hacia la galería con una sonrisa tranquila y completamente vacía, mirando directo hacia los bananales. <b>${stats.nom_pareja}</b> suelta un grito ahogado desde la cocina y se lanza a cruzar el comedor para ${hijoTexto("frenarlo", "frenarla")}.`;
+            } else {
+                escenaCentral = `Por una fracción de segundo sentís los párpados pesados, como si el cansancio de dos días sin dormir te empujara dulcemente a soltar lo que tenés en las manos y caminar hacia el verde fresco de los bananales.`;
+            }
+
+            return `El silencio bajo el sol pleno de la siesta es más opresivo que la noche cerrada. El aire parece espesarse alrededor de los oídos.<br><br>
+            Desde atrás de las hojas anchas de los bananales que bordean el fondo del terreno, a menos de veinte metros, nace un <b>silbido dulce, limpio, de tres notas repetidas</b>. No suena agresivo ni monstruoso. Suena inocente. Suena como un gurí llamándote a caminar hacia la sombra fresca de los árboles.<br><br>
+            ${escenaCentral}<br><br>
+            Tu cabeza reacciona a tiempo y le pone el nombre exacto de la leyenda que hasta esta mañana no habías anotado en el cuaderno: <b>El Yasí Yateré</b>. El terror de la siesta misionera.<br><br>
+            Las hojas de banana se mueven despacio donde no corre una sola gota de viento. El silbido vuelve a empezar, un poco más cerca del alambrado.`;
+        },
+        opciones: () => {
+            const botones = [];
+
+            if (stats.vinculo === "familia") {
+                botones.push({
+                    texto: `Tirar todo al piso, correr a levantar en brazos a ${stats.nom_hijo} antes de que cruce el umbral, taparle suavemente los oídos contra tu pecho y ${hijoTexto("arrastrarlo", "arrastrarla")} adentro con ${stats.nom_pareja} para trabar puertas y ventanas sin mirar atrás.`,
+                    destino: "cap2_tarde_balance",
+                    accion: () => {
+                        stats.flags.yasi_asomo = false;
+                        aplicarUnaVez("cap2_reaccion_yasi", () => {
+                            stats.moral += 10;
+                            stats.estrategia += 5;
+                            stats.prudente += 1;
+                        });
+                    }
+                });
+            } else {
+                const nombresArrastre = [];
+                if (stats.vinculo === "pareja") nombresArrastre.push(stats.nom_pareja);
+                if (stats.aliados.enzo) nombresArrastre.push("Enzo");
+                if (stats.aliados.sofia) nombresArrastre.push("Sofía");
+
+                const extraArrastre = nombresArrastre.length > 0
+                    ? ` (arrastrando a ${nombresArrastre.join(" y ")})`
+                    : "";
+
+                botones.push({
+                    texto: `No mirar hacia los bananales ni contestar un solo sonido: ${sCasa("meterte", "meterse")} de golpe adentro de la casa${extraArrastre} y trabar instintivamente todas las puertas, pasadores y persianas hasta que pase la siesta.`,
+                    destino: "cap2_tarde_balance",
+                    accion: () => {
+                        stats.flags.yasi_asomo = false;
+                        aplicarUnaVez("cap2_reaccion_yasi", () => {
+                            stats.estrategia += 10;
+                            stats.prudente += 1;
+                        });
+                    }
+                });
+            }
+
+            const prefijoAsomo = stats.vinculo === "familia"
+                ? `Empujar primero a ${stats.nom_hijo} adentro con ${stats.nom_pareja} y, antes de cerrar de golpe la hoja de madera`
+                : `Antes de cerrar de golpe la hoja de madera`;
+
+            botones.push({
+                texto: `${prefijoAsomo}, asomarte un segundo por la rendija del marco hacia los bananales para confirmar con tus propios ojos qué forma tiene y anotarlo sin dudas en el cuaderno.`,
+                destino: "cap2_tarde_balance",
+                accion: () => {
+                    stats.flags.yasi_asomo = true;
+                    aplicarUnaVez("cap2_reaccion_yasi", () => {
+                        stats.moral -= 10;
+                        stats.estrategia += 5;
+                        stats.temerario += 1;
+                    });
+                }
+            });
+
+            return botones;
+        }
+    },
+
+    cap2_tarde_balance: {
+        nuevaPagina: true,
+        musica: "cap2_atardecer.mp3",
+        accion: () => {
+            if (stats.ruta_cap2 === "corralon") {
+                if (stats.materiales_corralon === "completo" && stats.aliados.enzo) {
+                    stats.muro_nivel = 2;
+                } else {
+                    stats.muro_nivel = 1;
+                }
+            } else {
+                stats.muro_nivel = 0;
+                stats.agua_asegurada = true;
+            }
+        },
+        texto: () => {
+            let resolucionYasi = "";
+            if (stats.flags.yasi_asomo) {
+                resolucionYasi = `Por la rendija de la madera alcanzás a ver, entre dos troncos de banana a quince metros, la silueta quieta de un <b>chico rubio, descalzo, con un sombrero de paja raído</b>, mirándote fijo sin parpadear mientras sostiene en la mano derecha un <b>bastón fino de oro</b> que brilla bajo el sol blanco. Cerrás el pasador de un golpe con las manos heladas y un pitido agudo zumbándote detrás de las sienes durante media hora.`;
+            } else {
+                const contencionFamilia = stats.vinculo === "familia"
+                    ? `, con <b>${stats.nom_hijo}</b> ${hijoTexto("apretado", "apretada")} entre vos y <b>${stats.nom_pareja}</b>, tapándole suavemente las orejas mientras le tararean despacio hasta que su respiración vuelve a bajar`
+                    : "";
+                resolucionYasi = `${sCasa("Trabás", "Traban")} los cerrojos altos, ${sCasa("bajás", "bajan")} las persianas y ${sCasa(`te quedás ${p("inmóvil", "inmóvil")}`, "se quedan inmóviles")} en el pasillo interno, lejos de las aberturas${contencionFamilia}.`;
+            }
+
+            const notaMilagros = stats.milagros_destino === "yasi_yatere"
+                ? `<br><br>Cuando por fin ${sCasa("te animás", "se animan")} a entreabrir la persiana trasera, el yuyal está vacío. Milagros desapareció tragada por la siesta. El silencio que queda en la sala pesa como una lápida.`
+                : "";
+
+            let balanceFisico = "";
+            if (stats.muro_nivel === 2) {
+                const ayudaExtra = [];
+                if (stats.aliados.sofia) ayudaExtra.push("<b>Sofía</b>");
+                if (stats.vinculo === "familia" || stats.vinculo === "pareja") ayudaExtra.push(`<b>${stats.nom_pareja}</b>`);
+                const conQuienes = ayudaExtra.length ? ` y ${ayudaExtra.join(" y ")}` : "";
+                const notaAgua = !stats.agua_racionada
+                    ? ` (apenas queda agua para pasar el sábado)`
+                    : ``;
+
+                balanceFisico = `Trabajan como animales hasta que les sangran las palmas. <b>Enzo</b> marca niveles con hilo, prepara mezcla con el agua que alcanzan a sacrificar y levanta junto a vos${conQuienes} una <b>trinchera real de bloques trabados cubriendo el frente crítico de la galería</b>, rematada con postes clavados, alambre de púa tensado en el portón y chapas de zinc atornilladas por fuera sobre las ventanas más débiles del machimbre. No es todavía el paredón completo de treinta por treinta y cinco metros, pero la casa dejó de ser un papel abierto: ahora cualquiera que quiera entrar de frente va a chocar contra cemento, chapa y alambre. El precio está a la vista en la cocina: <b>los bidones y ollas de agua bajaron a la mitad</b>${notaAgua}.`;
+            } else if (stats.muro_nivel === 1) {
+                const motivoParcial = stats.aliados.enzo
+                    ? `Con media carga encima, ${sCasa("hacés", "hacen")} lo más inteligente antes de que caiga el sol`
+                    : `Sin mano de obra de albañil, ${sCasa("hacés", "hacen")} lo más inteligente antes de que caiga el sol`;
+
+                balanceFisico = `${motivoParcial}: <b>blindaje de emergencia</b>. ${sCasa("Clavás", "Clavan")} chapas de zinc y tirantes cruzados por fuera en las ventanas vulnerables de la casa de madera, ${sCasa("tendés", "tienden")} el alambre de púa sobre el cerco del frente y ${sCasa("apilás", "apilan")} los bloques trabados formando un parapeto bajo frente a la puerta principal. Las manos te tiemblan del esfuerzo y las ampollas arden. La casa aguanta mucho más que anoche, aunque los costados del terreno siguen abiertos... y en la cocina <b>el agua y la comida están contadas</b> para no más de dos días.`;
+            } else {
+                balanceFisico = `Al caer la tarde, el rincón de la cocina parece otro mundo: filas prolijas de <b>bidones de agua potable de seis litros</b>, cajas de antibióticos, vendas y gasas, paquetes de arroz, fideos, latas de conserva, velas y pilas nuevas. Tenés agua y alimento asegurados para aguantar ${sCasa(p("encerrado", "encerrada"), "encerrados")} si el brote dura semanas. Pero cuando salís un segundo a la galería con el sol poniéndose detrás de los árboles, mirás el <b>terreno de treinta por treinta y cinco completamente abierto</b> y las paredes finitas de machimbre. Apenas ${sCasa("trabaste", "trabaron")} la puerta principal con una barra de madera y ${sCasa("corriste", "corrieron")} dos muebles pesados contra las ventanas del frente.`;
+            }
+
+            const apuntes = [
+                `• <b>Rabia Mortal (Confirmado):</b> Los infectados comunes colapsan y mueren solos vomitando sangre negra y bilis por falla orgánica extrema. <i>(Si ${sCasa("aguantás", "aguantamos")} unos días ${sCasa(p("vivo", "viva"), "vivos")}, la masa de la calle puede apagarse sola).</i>`,
+                `• <b>El Yasí Yateré (Confirmado):</b> Ataca en la siesta blanca cuando se callan las chicharras, con un silbido dulce de tres notas que atrae chicos y personas quebradas.${stats.milagros_destino === "yasi_yatere" ? " <i>Anotás con el pulso duro el nombre de <b>Milagros</b> al pie de esa página.</i>" : ""}`
+            ];
+
+            if (stats.cuaderno_entradas.kurupi) {
+                apuntes.push(`• <b>El Kurupí (Confirmado en Aeroclub):</b> Huellas descalzas frescas con los pies girados al revés en el barro del arroyo, a cuatro cuadras de casa.`);
+            }
+            if (stats.pista_bestias_hablan) {
+                apuntes.push(`• <b>La Mala Visión / Mía (Confirmado en Posadas):</b> Apareció en el ChangoMás, habló con voz humana consciente y <b>sabe que vivís en una casa de madera</b>.`);
+            }
+            if (stats.pista_odio_cristiano) {
+                apuntes.push(`• <b>Rechazo a lo sagrado:</b> La Biblia de Fernando fue hecha jirones a propósito en el barro colorado.`);
+            }
+
+            let cierrePersianas = "";
+            if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
+                cierrePersianas = `<b>${stats.nom_pareja}</b> cierra las últimas persianas mientras el cielo afuera vira del naranja al violeta oscuro. —Ya cae la noche, <b>${nombreProta()}</b>. ¿Cómo hacemos la guardia hoy?`;
+            } else if (hayAliadosSalidaCap2()) {
+                const vocero = stats.aliados.enzo ? "<b>Enzo</b>" : "<b>Sofía</b>";
+                cierrePersianas = `${vocero} cierra las últimas persianas mientras el cielo afuera vira del naranja al violeta oscuro. —Ya cae la noche, profe. ¿Cómo hacemos la guardia hoy?`;
+            } else {
+                cierrePersianas = `Cerrás las últimas persianas mientras el cielo afuera vira del naranja al violeta oscuro. La noche del viernes cae sobre el barrio y tenés que decidir cómo vas a sostener la vigilia.`;
+            }
+
+            return `${resolucionYasi}<br><br>
+            El silbido da una vuelta lenta por el costado del terreno, rozando la galería sin golpear ninguna puerta. Diez minutos después se aleja hacia el arroyo... y de golpe las chicharras vuelven a zumbar todas juntas como si nada hubiera pasado.${notaMilagros}<br><br>
+            <b>Viernes, 18:10 hs. Atardecer en tu casa, Barrio Aeroclub.</b><br><br>
+            Recién cuando afloja el sol blanco de la siesta ${sCasa("volvés a moverte", "vuelven a moverse")} a contrarreloj para aprovechar las últimas tres horas de luz natural.<br><br>
+            ${balanceFisico}<br><br>
+            Con la última luz naranja entrando por la ventana de la cocina, abrís el <b>Cuaderno de Campo</b> sobre la mesa para dejar asentado en tinta lo que hoy dejaron de ser teorías y pasaron a ser certezas:<br><br>
+            ${apuntes.join("<br><br>")}<br><br>
+            ${cierrePersianas}`;
+        },
+        opciones: () => {
+            let extraRespiro = "";
+            if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
+                extraRespiro = ` abrazando a los tuyos`;
+            } else if (stats.linaje === "Fe") {
+                extraRespiro = ` rezando en voz baja`;
+            }
+
+            return [
+                {
+                    texto: `Oscuridad total y ${sCasa("vigilia estricta", "turnos estrictos")}: Apagar toda luz visible, dejar las armas a mano sobre la mesa y ${sCasa("sostener la guardia", "organizar turnos")} en silencio absoluto ${sCasa(p("pegado", "pegada"), "pegados")} a la ventana del frente.`,
+                    destino: "cap2_noche_calma",
+                    accion: () => {
+                        stats.guardia_noche_cap2 = "oscuras";
+                        aplicarUnaVez("cap2_guardia_dec", () => {
+                            stats.estrategia += 5;
+                            stats.prudente += 1;
+                        });
+                    }
+                },
+                {
+                    texto: `Una vela baja tapada y contención: Prender una sola vela escondida debajo de la mesada para no enloquecer a ciegas, revisar las trabas con calma y ${sCasa("tomarte", "compartir")} cinco minutos de respiro${extraRespiro} antes de arrancar la guardia.`,
+                    destino: "cap2_noche_calma",
+                    accion: () => {
+                        stats.guardia_noche_cap2 = "vela";
+                        aplicarUnaVez("cap2_guardia_dec", () => {
+                            stats.moral += 10;
+                        });
+                    }
+                }
+            ];
+        }
+    },
+
+    cap2_noche_calma: {
+        nuevaPagina: true,
+        musica: "cap2_noche_silencio.mp3",
+        efectoEntrada: "aullido",
+        texto: () => {
+            let distribucion = "";
+            const notaAliadosSala = hayAliadosSalidaCap2()
+                ? `, mientras ${listarAliadosSalidaCap2()} descansan vestidos sobre el colchón de dos plazas de visitas, listos para el relevo`
+                : "";
+
+            if (stats.vinculo === "familia") {
+                distribucion = `<b>${stats.nom_hijo}</b> por fin logró dormirse en su cama de una plaza después de una tarde al límite; <b>${stats.nom_pareja}</b> se quedó un rato ${parejaTexto("sentado", "sentada")} en el borde de su cama hasta escuchar su respiración pareja y ahora viene en silencio a la sala a hacerte compañía en el primer turno${notaAliadosSala}.`;
+            } else if (stats.vinculo === "pareja") {
+                distribucion = `<b>${stats.nom_pareja}</b> está a tu lado junto a la mesa, sin soltar el cuchillo de cocina${notaAliadosSala}.`;
+            } else if (hayAliadosSalidaCap2()) {
+                distribucion = `${listarAliadosSalidaCap2()} ${stats.aliados.enzo && stats.aliados.sofia ? "duermen cortado" : "duerme cortado"} en las piezas mientras vos sostenés el primer turno en el sofá de la sala, con la espalda apoyada en la pared y el arma cruzada sobre las rodillas.`;
+            } else {
+                distribucion = `Estás ${p("solo", "sola")} en el sofá de la sala, con las zapatillas puestas y el arma apoyada sobre los muslos, escuchando tu propia respiración en el silencio de las paredes de madera.`;
+            }
+
+            const luzAmbiente = stats.guardia_noche_cap2 === "oscuras"
+                ? `La casa es una boca cerrada de sombra; apenas distinguís los contornos de los muebles por memoria.`
+                : `La llama diminuta de la vela escondida debajo de la mesada apenas recorta sombras largas y quietas contra el machimbre.`;
+
+            const gestoPareja = (stats.vinculo === "familia" || stats.vinculo === "pareja")
+                ? ` —<b>${stats.nom_pareja}</b> te agarra la muñeca sin hacer un solo ruido, conteniendo el aire—`
+                : "";
+
+            const barreraFrente = stats.muro_nivel >= 1
+                ? `las chapas y bloques del frente`
+                : `la madera desnuda de la puerta`;
+
+            return `<b>Viernes, 22:50 hs. Noche cerrada en Barrio Aeroclub.</b><br><br>
+            Sin alumbrado público en toda Posadas, la noche cae con un peso antiguo que nadie de esta generación conocía. Por las rendijas de la persiana no entra el resplandor naranja de la ciudad: solo el negro absoluto del monte y un cielo lleno de estrellas frías sobre los techos apagados del Aeroclub.<br><br>
+            ${distribucion}<br><br>
+            ${luzAmbiente}<br><br>
+            El barrio entero está mudo. Ni un motor. Ni un televisor. Ni una sirena.<br><br>
+            A las once menos cinco pasa lo primero. A dos cuadras, hacia el lado del descampado, <b>los pocos perros que quedaban vivos en el barrio dejan de ladrar todos a la vez</b>. No salen corriendo ni gruñen. Empiezan a soltar un <b>llanto finito, quebrado y lastimero</b>, gimiendo bajito como si intentaran cavar un pozo debajo de las camas.<br><br>
+            Recordás de golpe lo que anotaste esta mañana sobre los <b>martes y los viernes</b>.<br><br>
+            Dos segundos después, el aire húmedo de la noche vibra entero. Desde el borde sur de Aeroclub —mucho más cerca que anoche— sube un <b>aullido grave, largo y brutal</b> que hace temblar suavemente el vidrio de la ventana de tu sala y te afloja el estómago. No es un perro. No es el chillido agudo de un vecino infectado. Es el llamado profundo del que comanda la purga.<br><br>
+            El aullido se apaga.<br><br>
+            Y detrás cae un <b>silencio total, espeso, insoportable</b>.<br><br>
+            Apretás los dedos alrededor de tu arma hasta que te duelen los nudillos${gestoPareja}. Contás mentalmente esperando el golpe seco contra <b>${barreraFrente}</b>. Esperás pasos en el ripio. Esperás el chirrido del alambre.<br><br>
+            Pasa un minuto entero. Pasan dos.<br><br>
+            <b>No golpea nadie.</b><br><br>
+            Solo el crujido lento de una tabla de madera enfriándose con el rocío de la noche... y la certeza helada, mucho peor que un ataque directo, de que afuera siguen caminando, que ya saben dónde está cada casa viva del barrio y que el silencio de esta noche es apenas la respiración honda antes de que se desate la tormenta.`;
+        },
+        opciones: [
+            {
+                texto: "Sostener el pulso firme en la oscuridad y cerrar el balance del viernes",
+                destino: "cap2_reflexion_cierre"
+            }
+        ]
+    },
+
+    cap2_reflexion_cierre: {
+        nuevaPagina: true,
+        texto: () => {
+            // Bloque 1: Refugio vs. Provisiones
+            let bloqueRefugio = "";
+            if (stats.muro_nivel === 2) {
+                bloqueRefugio = `Saber que afuera hay bloques, cemento, chapas y alambre de púa cerrando el frente te da una cuota mínima de aire en el pecho. La casa ya no es una caja indefensa... pero cada vez que escuchás el silencio de la cocina pensás en el agua contada que queda en los bidones. Mañana el hambre y la sed no van a esperar.`;
+            } else if (stats.muro_nivel === 1) {
+                bloqueRefugio = `Las chapas clavadas en las ventanas y el parapeto bajo del frente te compran segundos vitales si algo intenta entrar esta noche, pero sabés que es un parche a medio camino. Y en la cocina, el agua y la comida apenas alcanzan para estirar el fin de semana.`;
+            } else {
+                const adentro = estaSoloCasa() ? `tu propia garganta` : `los que duermen adentro`;
+                bloqueRefugio = `En la cocina hay agua potable, comida y medicamentos para aguantar días ${sCasa(p("encerrado", "encerrada"), "encerrados")} sin morir de sed ni de infección. Pero cada crujido de la madera te recuerda el precio que pagaste hoy: el terreno de treinta por treinta y cinco sigue abierto de par en par, y entre la oscuridad de afuera y ${adentro} solo hay dos centímetros de machimbre.`;
+            }
+
+            // Bloque 2: El peso de las personas
+            const ecosPersonas = [];
+            if (stats.milagros_destino === "entregada_monte") {
+                ecosPersonas.push(`Te cierra el pecho recordar el portón doblado de Itaembé Miní y la mirada rota de <b>Milagros</b> corriendo hacia la pared negra del monte. No murió ahí; se entregó. Y en el fondo sabés que esa herida no se cerró todavía.`);
+            } else if (stats.milagros_destino === "yasi_yatere") {
+                ecosPersonas.push(`La culpa te quema como ácido en el estómago. El lugar vacío donde durmió anoche, la puerta trasera destrabada y esa risa perdida detrás de los bananales al son del silbido de la siesta no se te van a borrar nunca de la cabeza.`);
+            } else if (stats.milagros_llevada_jueves === true) {
+                ecosPersonas.push(`En medio de tanta ruina, un solo alivio te sostiene ${p("entero", "entera")}: anoche te jugaste el cuero en Quaranta, y <b>Milagros</b> está viva detrás de un portón cerrado con su madre y sus hermanos.`);
+            }
+
+            if (stats.fernando_vivo_aeroclub) {
+                ecosPersonas.push(`Pensás en <b>Fernando</b>, vivo y entero a diez cuadras de acá gracias al arma que le estiraste por la ventanilla. Todavía quedan buenas personas de pie en Aeroclub.`);
+            }
+            if (stats.pista_odio_cristiano) {
+                ecosPersonas.push(`No podés sacarte de la cabeza las hojas de la <b>Biblia de Fernando</b> hechas jirones sobre el barro colorado. No fue hambre animal: fue odio viejo y consciente.`);
+            }
+            if (stats.vecinos_contacto) {
+                const quienes = stats.contacto_barrio === "don_raul"
+                    ? `Don Raúl y su sobrino en el corralón «El Amigo»`
+                    : `Silvina y Martín a pocas cuadras del ChangoMás`;
+                ecosPersonas.push(`Saber que <b>${quienes}</b> siguen vivos y te ofrecieron su techo te recuerda que no sos el último ser humano cuerdo en Posadas.`);
+            }
+
+            const bloquePersonas = ecosPersonas.length ? `<br><br>${ecosPersonas.join("<br><br>")}` : "";
+
+            // Bloque 3: Eco del Linaje
+            const ap = apellidoProta();
+            let ecoLinaje = "";
+            if (stats.linaje === "Fe") {
+                ecoLinaje = `Apretás los dedos en la oscuridad recordando al Padre <b>${ap}</b> en 1641. Ahora entendés que esto no es solo supervivencia: es una guerra antigua entre la vida que Dios defiende y la oscuridad que quiere extinguirnos.`;
+            } else if (stats.linaje === "Miliciano") {
+                ecoLinaje = `Recordás al Capitán <b>${ap}</b> cortándose la mano para sellar el altar. No vas a esperar ${p("sentado", "sentada")} a que entren: si quieren esta casa, van a tener que pasar por arriba de vos.`;
+            } else if (stats.linaje === "Renegado") {
+                ecoLinaje = `Recordás a Araí <b>${ap}</b>. El monte afuera respira con un pulso viejo que te resulta inquietantemente cercano, como si la maldición estuviera esperando a ver de qué lado terminás ${p("parado", "parada")}.`;
+            } else if (stats.linaje === "Superviviente") {
+                ecoLinaje = `Siempre confiaste en la astucia, el cálculo y tener la mochila llena como aquel Mercader <b>${ap}</b>. Pero el silbido helado de la siesta y lo que viste hoy en la calle te abrieron una grieta incómoda en el pecho: hay cosas afuera contra las que ninguna viveza alcanza sola.`;
+            } else {
+                const pistaEsceptico = stats.ruta_cap2 === "corralon"
+                    ? `y huellas al revés en el barro`
+                    : `y una voz imposible bajo un velo de pelo negro`;
+                ecoLinaje = `Tu cabeza racional se aferra a la prueba médica de la rabia mortal como a un salvavidas. Pero un silbido que silencia las chicharras al mediodía ${pistaEsceptico} acaban de hacer crujir todo tu escepticismo por primera vez.`;
+            }
+
+            return `Mientras la medianoche avanza en silencio sobre las chapas del techo, apoyás la espalda contra la pared de madera con los ojos bien abiertos en la oscuridad y repasás lo que dejó este primer día completo del fin del mundo.<br><br>
+            ${bloqueRefugio}${bloquePersonas}<br><br>
+            El <b>Cuaderno de Campo</b> descansa cerrado sobre la mesa. Hoy confirmaste una verdad que cambia todo el tablero: los vecinos infectados están reventando por dentro por la propia rabia; si ${sCasa("resistís", "resisten")} unos días, las calles pueden empezar a vaciarse de esa marea ciega. Pero también confirmaste la contracara más oscura: <b>lo que salió de San Ignacio y las leyendas que despertaron en el monte no mueren de fiebre</b>. Cazan de siesta y de noche, piensan, hablan y quieren borrar al hombre de esta tierra.<br><br>
+            ${ecoLinaje}<br><br>
+            Afuera, la noche del viernes sigue inmóvil sobre el barrio Aeroclub. Todavía no sabés si van a golpear la puerta antes del alba... o si el silencio va a durar hasta mañana.`;
+        },
+        opciones: [
+            {
+                texto: "GUARDAR PARTIDA Y CONTINUAR AL CAPÍTULO III",
+                destino: "cap2_puente_cap3"
+            }
+        ]
+    },
+
+    cap2_puente_cap3: {
+        nuevaPagina: true,
+        accion: () => {
+            try {
+                localStorage.setItem("yvy_maraey_save_cap2_v1", JSON.stringify({
+                    escena: "cap2_puente_cap3",
+                    stats: stats
+                }));
+            } catch (e) {
+                console.warn("No se pudo guardar el respaldo del Cap. II:", e);
+            }
+        },
+        texto: () => {
+            const defensaTexto = stats.muro_nivel === 2
+                ? "Frente fortificado con bloques, chapas y alambre"
+                : (stats.muro_nivel === 1
+                    ? "Blindaje de emergencia en aberturas y frente"
+                    : "Casa de madera sin fortificación exterior");
+
+            let aguaTexto = "";
+            if (stats.agua_asegurada && stats.provisiones_mayorista === "completo") {
+                aguaTexto = "Reservas completas de agua potable, comida y medicamentos";
+            } else if (stats.agua_asegurada) {
+                aguaTexto = "Reservas sólidas de agua y medicamentos, comida moderada";
+            } else if (stats.agua_racionada) {
+                aguaTexto = "Reservas ajustadas del tanque racionado — urgentes en 48 hs";
+            } else {
+                aguaTexto = "Reservas críticas de agua y comida";
+            }
+
+            const mapaVehiculos = {
+                fiorino: "Fiat Fiorino de Enzo",
+                f100: "Ford F-100 del relojero",
+                peugeot504: "Peugeot 504 de Don Raúl",
+                rouser: "Moto Rouser P150",
+                zanella: "Moto Zanella 110",
+                pie: "A pie"
+            };
+
+            const refugio = [];
+            if (stats.vinculo === "familia") refugio.push(`${stats.nom_pareja} y ${stats.nom_hijo}`);
+            else if (stats.vinculo === "pareja") refugio.push(`${stats.nom_pareja}`);
+            if (stats.aliados.enzo) refugio.push("Enzo");
+            if (stats.aliados.sofia) refugio.push("Sofía");
+
+            let estadoMilagros = "Paradero desconocido desde el Montoya";
+            if (stats.milagros_llevada_jueves === true) {
+                estadoMilagros = "A salvo con su familia en Itaembé Miní";
+            } else if (stats.milagros_destino === "entregada_monte") {
+                estadoMilagros = "Desaparecida en el monte tras la tragedia familiar";
+            } else if (stats.milagros_destino === "yasi_yatere") {
+                estadoMilagros = "Reclamada por el silbido de la siesta";
+            }
+
+            let estadoFernando = "Sin confirmar";
+            if (stats.fernando_vivo_aeroclub) {
+                estadoFernando = "Vivo y armado a diez cuadras en Aeroclub";
+            } else if (stats.pista_odio_cristiano) {
+                estadoFernando = "Caído en Aeroclub — Biblia destrozada";
+            } else if (stats.fernando_estado === "montoya_escondido") {
+                estadoFernando = "Escondido en el Montoya";
+            } else if (stats.fernando_estado === "montoya_murio") {
+                estadoFernando = "Caído en la entrada del Montoya";
+            }
+
+            let contactoTexto = "Ninguno";
+            if (stats.contacto_barrio === "don_raul") {
+                contactoTexto = "Don Raúl y su sobrino en el corralón «El Amigo»";
+            } else if (stats.contacto_barrio === "silvina_martin") {
+                contactoTexto = "Silvina y Martín cerca del ChangoMás";
+            }
+
+            const equipo = [];
+            if (stats.pistola) equipo.push("Pistola 9mm");
+            if (stats.radio) equipo.push("Radio policial");
+            if (stats.machete_milagros) equipo.push("Machete de monte (Itaembé Miní)");
+            if (stats.martillo_en_mano || stats.martillo_en_mochila) equipo.push("Martillo casero");
+            if (stats.arma === "llave_inglesa") equipo.push("Llave inglesa");
+            if (stats.arma === "destornillador") equipo.push("Destornillador Phillips");
+            if (stats.arma_aula === "cano") equipo.push("Caño de hierro");
+            if (stats.arma_aula === "trincheta") equipo.push("Trincheta");
+            if (stats.arma_aula === "extintor") equipo.push("Extintor");
+            if (stats.linterna) equipo.push("Linterna");
+            if (stats.medicamentos_cap2) equipo.push("Antibióticos y botiquín (ChangoMás)");
+            if (stats.suministros_axion) equipo.push("Botiquín y bidón de nafta (Axion)");
+
+            const c = stats.cuaderno_entradas || {};
+            const cuadernoLista = [];
+            if (c.lobizon) cuadernoLista.push("Lobizón");
+            if (c.pombero) cuadernoLista.push("Pombero");
+            if (c.malavision) cuadernoLista.push(stats.pista_bestias_hablan ? "Mala Visión (consciente)" : "Mala Visión");
+            if (c.tejujagua) cuadernoLista.push("Tejú Jaguá (sospecha)");
+            if (c.aoao) cuadernoLista.push("Ao Ao (sospecha)");
+            if (stats.pista_rabia_mortal) cuadernoLista.push("Rabia Mortal (confirmado)");
+            if (c.yasi) cuadernoLista.push("Yasí Yateré (confirmado)");
+            if (c.kurupi) cuadernoLista.push("Kurupí (confirmado)");
+            if (stats.pista_odio_cristiano) cuadernoLista.push("Rechazo a lo sagrado");
+
+            return `<h2 style='text-align:center; font-family:Cinzel, serif; color:#c4995c;'>FIN DEL CAPÍTULO II<br><span style='font-size:1.1rem; color:#a36b6b;'>EL MURO DE AEROCLUB</span></h2>
+            <p style='text-align:center; font-style:italic;'>Próxima fase en desarrollo: Capítulo III.</p>
+            <div style="margin: 20px 0; padding: 15px; border: 1px solid #733c3c; background-color: rgba(0,0,0,0.25); font-size: 1.05rem; line-height: 1.7; text-align:left;">
+                <b>CRÓNICA DE TU SUPERVIVENCIA (ESTADO CONSOLIDADO PARA EL CAPÍTULO III)</b><br>
+                • <b>Protagonista:</b> ${nombreProta()} ${apellidoProta()}<br>
+                • <b>Defensa del refugio:</b> ${defensaTexto}<br>
+                • <b>Agua y Provisiones:</b> ${aguaTexto}<br>
+                • <b>Transporte disponible:</b> ${mapaVehiculos[stats.vehiculo] || "Sin vehículo"}<br>
+                • <b>En tu refugio de Aeroclub:</b> ${refugio.length ? refugio.join(", ") : p("Solo", "Sola")}<br>
+                • <b>Destino de Milagros:</b> ${estadoMilagros}<br>
+                • <b>Destino de Fernando:</b> ${estadoFernando}<br>
+                • <b>Contacto humano en la zona:</b> ${contactoTexto}<br>
+                • <b>Equipo destacado:</b> ${equipo.length ? equipo.join(", ") : "Manos vacías"}<br>
+                • <b>Cuaderno de Campo:</b> ${cuadernoLista.join(", ")}
+            </div>`;
+        },
+        opciones: [
+            { texto: "VOLVER A LA PORTADA (PROBAR OTRA RAMA)", destino: "tapa" }
+        ]
+    }
+});
+
