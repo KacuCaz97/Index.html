@@ -948,7 +948,7 @@ Object.assign(escenas, {
             {
                 texto: estaSoloCasa()
                     ? "Priorizar el Muro (Fase 1): Sin paredes que frenen una manada no vas a vivir para tomar agua. Ir al corralón «El Amigo» en 213 y Quaranta ahora mismo."
-                    : "Priorizar el Muro (Fase 1): «Sin paredes que frenen una manada no vamos a vivir para tomar agua. Vamos al corralón \"El Amigo\" en 213 y Quaranta ahora mismo».",
+                    : "Priorizar el Muro (Fase 1): «Sin paredes que frenen una manada no vamos a vivir para tomar agua. Vamos al corralón “El Amigo” en 213 y Quaranta ahora mismo».",
                 destino: "cap2_salida_aeroclub",
                 accion: () => {
                     stats.ruta_cap2 = "corralon";
