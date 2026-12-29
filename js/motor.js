@@ -6,6 +6,7 @@
 
 const MODO_TESTER = true; // Cambiar a false para la versión final
 let historialTester = [];
+let modoPerfilTester = "grupo"; // "grupo" (Familia + Aliados) | "solitario"
 
 // Control de temporizadores QTE y pantallas con auto-avance
 let qteTimeout = null;
@@ -101,7 +102,7 @@ const GANANCIA_MUSICA = {
 };
 
 // ============================================================================
-// MAPAS CENTRALES DE AUDIO (CAPÍTULO I Y CAPÍTULO II)
+// MAPAS CENTRALES DE AUDIO (CAPÍTULOS I A VIII)
 // ============================================================================
 const MAPA_MUSICA_CAP1 = {
     // Pantallas previas (silencio limpio hasta tocar ENTRAR)
@@ -933,7 +934,7 @@ function dispararEfecto(tipo) {
     }
 }
 
-// Efectos al presionar botones de combate/acción directa del Cap. I
+// Efectos al presionar botones de combate/acción directa del Cap. I-IV
 function detectarEfectoAutoCap1(idOrigen, idDestino) {
     const golpes = [
         "matar_bicho_moto", "matar_empleado_llave", "combate_escalera",
@@ -1054,6 +1055,211 @@ function registrarPantallasInicio() {
         </div>`;
         escenas.tapa.animarOpciones = true;
     }
+}
+
+// ============================================================================
+// ÍNDICE DE CAPÍTULOS PARA TESTERS (SOLO VISIBLE SI MODO_TESTER = true)
+// ============================================================================
+function prepararEstadoTester(modo, etapa, rutaForzada = "") {
+    reiniciarStats();
+    if (typeof inicializarStatsCap2 === "function") {
+        inicializarStatsCap2();
+    }
+
+    const linajes = ["Miliciano", "Fe", "Renegado", "Superviviente", "Escéptico"];
+    stats.linaje = linajes[Math.floor(Math.random() * linajes.length)];
+
+    // Protagonista y familia prearmados
+    stats.prota = "m";
+    stats.nom_prota = "Marcos";
+    stats.nom_apellido = "Caserez";
+    stats.combate = 15;
+    stats.agilidad = 15;
+    stats.estrategia = 15;
+    stats.moral = 85;
+
+    const esGrupo = modo === "grupo";
+    if (esGrupo) {
+        stats.vinculo = "familia";
+        stats.pareja_gen = "f";
+        stats.hijo_gen = "m";
+        stats.nom_pareja = "Laura";
+        stats.nom_hijo = "Tomás";
+    } else {
+        stats.vinculo = "soltero";
+    }
+
+    // Progreso coherente según el capítulo al que se salta
+    if (etapa >= 2) {
+        stats.martillo_en_mochila = true;
+    }
+
+    if (etapa >= 3) {
+        stats.martillo_en_mochila = false;
+        stats.martillo_en_mano = true;
+        if (esGrupo) {
+            stats.origen_patio = "rama2";
+            stats.salida_tipo = "buffet";
+            stats.ruido_salida = false;
+            stats.aliados = { enzo: true, milagros: true, damian: true, sofia: true, fernando: false };
+        } else {
+            stats.origen_patio = "";
+            stats.fernando_estado = "montoya_escondido";
+            stats.aliados = { enzo: false, milagros: false, damian: false, sofia: false, fernando: false };
+        }
+    }
+
+    if (etapa >= 4) {
+        stats.pistola = true;
+        stats.radio = true;
+        if (esGrupo) {
+            stats.origen_patio = "rama3";
+            stats.abandono_grupo = false;
+            stats.vehiculo = "fiorino";
+            stats.aliados = { enzo: true, milagros: true, damian: false, sofia: true, fernando: true };
+        } else {
+            stats.origen_patio = "";
+            stats.vehiculo = "rouser";
+            stats.aliados = { enzo: false, milagros: false, damian: false, sofia: false, fernando: false };
+        }
+    }
+
+    if (etapa >= 5) {
+        if (esGrupo) {
+            stats.vehiculo = "fiorino";
+            stats.aliados = { enzo: true, milagros: true, damian: false, sofia: true, fernando: false };
+            stats.milagros_llevada_jueves = false;
+            stats.fernando_estado = "aeroclub_desarmado";
+        } else {
+            stats.vehiculo = "rouser";
+            stats.arma = "llave_inglesa";
+            stats.aliados = { enzo: false, milagros: false, damian: false, sofia: false, fernando: false };
+            stats.milagros_llevada_jueves = null;
+            stats.fernando_estado = "desconocido";
+        }
+    }
+
+    if (etapa >= 6) {
+        stats.agua_racionada = true;
+        stats.cap2_visto_historia = true;
+        stats.cap2_visto_bestiario = true;
+        stats.cuaderno_entradas.lobizon = true;
+        stats.cuaderno_entradas.pombero = true;
+        stats.cuaderno_entradas.malavision = true;
+        stats.cuaderno_entradas.tejujagua = true;
+        stats.cuaderno_entradas.aoao = true;
+    }
+
+    if (etapa >= 7) {
+        stats.ruta_cap2 = rutaForzada || "corralon";
+        if (esGrupo) {
+            stats.aliados.milagros = false;
+            stats.milagros_llevada_jueves = true;
+            stats.milagros_destino = "";
+        }
+    }
+
+    if (etapa >= 8) {
+        stats.ruta_cap2 = "corralon";
+        stats.materiales_corralon = "completo";
+        stats.pista_rabia_mortal = true;
+        stats.cuaderno_entradas.kurupi = true;
+        stats.vecinos_contacto = true;
+        stats.contacto_barrio = "don_raul";
+        if (!esGrupo) {
+            stats.vehiculo = "peugeot504";
+            stats.vehiculo_prestado_raul = true;
+        }
+    }
+}
+
+function renderizarIndiceTester(contenedorOpciones) {
+    const btnIndice = document.createElement("button");
+    btnIndice.innerText = "⚡ ÍNDICE DE CAPÍTULOS (TESTER)";
+    btnIndice.className = "boton-decision";
+    btnIndice.style.borderStyle = "dashed";
+    btnIndice.style.opacity = "0.85";
+    btnIndice.style.fontSize = "0.95rem";
+
+    const panel = document.createElement("div");
+    panel.className = "oculto";
+    panel.style.maxWidth = "360px";
+    panel.style.margin = "8px auto 0 auto";
+    panel.style.padding = "12px";
+    panel.style.background = "rgba(15, 5, 5, 0.72)";
+    panel.style.border = "1px dashed #733c3c";
+    panel.style.borderRadius = "6px";
+
+    const nota = document.createElement("div");
+    nota.style.fontSize = "0.85rem";
+    nota.style.color = "#a36b6b";
+    nota.style.fontStyle = "italic";
+    nota.style.marginBottom = "10px";
+    nota.innerHTML = "Prearmado: <b>Marcos Caserez</b> · Linaje al azar";
+    panel.appendChild(nota);
+
+    // Selector rápido: Familia + Grupo vs. Solitario
+    const filaModo = document.createElement("div");
+    filaModo.className = "cfg-grupo-botones";
+    filaModo.style.marginBottom = "12px";
+
+    const btnGrupo = document.createElement("button");
+    btnGrupo.type = "button";
+    btnGrupo.innerText = "Familia + Grupo";
+    btnGrupo.className = "cfg-btn-tamano" + (modoPerfilTester === "grupo" ? " activo" : "");
+
+    const btnSolo = document.createElement("button");
+    btnSolo.type = "button";
+    btnSolo.innerText = "Solitario";
+    btnSolo.className = "cfg-btn-tamano" + (modoPerfilTester === "solitario" ? " activo" : "");
+
+    const actualizarBotonesModo = () => {
+        btnGrupo.classList.toggle("activo", modoPerfilTester === "grupo");
+        btnSolo.classList.toggle("activo", modoPerfilTester === "solitario");
+    };
+
+    btnGrupo.onclick = () => { modoPerfilTester = "grupo"; actualizarBotonesModo(); };
+    btnSolo.onclick = () => { modoPerfilTester = "solitario"; actualizarBotonesModo(); };
+
+    filaModo.appendChild(btnGrupo);
+    filaModo.appendChild(btnSolo);
+    panel.appendChild(filaModo);
+
+    const capitulos = [
+        { titulo: "Prólogo — El Códice de Loreto", destino: "inicio", etapa: 0 },
+        { titulo: "Cap. I — La Ruta Cerrada", destino: "cap1_portada", etapa: 1 },
+        { titulo: "Cap. II — Aula 504", destino: "cap2_portada", etapa: 2 },
+        { titulo: "Cap. III — Posadas en Llamas", destino: "cap3_portada", etapa: 3 },
+        { titulo: "Cap. IV — Caja de Fósforos", destino: "cap4_portada", etapa: 4 },
+        { titulo: "Cap. V — El Cuaderno", destino: "cap5_portada", etapa: 5 },
+        { titulo: "Cap. VI — Deudas de Sangre", destino: "cap6_portada", etapa: 6 },
+        { titulo: "Cap. VII (A) — Corralón «El Amigo»", destino: "cap7_portada", etapa: 7, ruta: "corralon" },
+        { titulo: "Cap. VII (B) — ChangoMás y Farmacia", destino: "cap7_portada", etapa: 7, ruta: "mayorista" },
+        { titulo: "Cap. VIII — La Siesta Blanca", destino: "cap8_portada", etapa: 8 }
+    ];
+
+    capitulos.forEach(cap => {
+        if (!escenas[cap.destino]) return;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.innerText = cap.titulo;
+        b.className = "boton-decision";
+        b.style.fontSize = "0.9rem";
+        b.style.padding = "9px 12px";
+        b.style.margin = "8px auto";
+        b.style.width = "100%";
+        b.style.borderStyle = "dashed";
+        b.onclick = () => {
+            AudioMotor.detenerEfectosDeEscena();
+            prepararEstadoTester(modoPerfilTester, cap.etapa, cap.ruta || "");
+            cargarEscena(cap.destino);
+        };
+        panel.appendChild(b);
+    });
+
+    btnIndice.onclick = () => panel.classList.toggle("oculto");
+    contenedorOpciones.appendChild(btnIndice);
+    contenedorOpciones.appendChild(panel);
 }
 
 // ============================================================================
@@ -1444,98 +1650,9 @@ function cargarEscena(id, desdeGuardado = false) {
         });
     }
 
-    // Selector de Modo Tester en la portada (3 perfiles genéricos para probar ramas del Cap. II)
-    if (MODO_TESTER && idReal === "tapa" && escenas.cap2_amanecer) {
-        const btnSalto = document.createElement("button");
-        btnSalto.innerText = "⚡ TESTER: SALTAR AL CAPÍTULO II";
-        btnSalto.className = "boton-decision";
-        btnSalto.style.borderStyle = "dashed";
-        btnSalto.style.opacity = "0.85";
-        btnSalto.style.fontSize = "0.95rem";
-
-        const panelPerfiles = document.createElement("div");
-        panelPerfiles.className = "oculto";
-
-        const perfiles = [
-            {
-                titulo: "Perfil 1: Familia + Aliados (Fiorino, 9mm, Milagros en casa)",
-                cargar: () => {
-                    stats.prota = "m";
-                    stats.nom_prota = "Marcos";
-                    stats.nom_apellido = "Caserez";
-                    stats.vinculo = "familia";
-                    stats.pareja_gen = "f";
-                    stats.hijo_gen = "m";
-                    stats.nom_pareja = "Laura";
-                    stats.nom_hijo = "Tomás";
-                    stats.linaje = "Fe";
-                    stats.vehiculo = "fiorino";
-                    stats.pistola = true;
-                    stats.radio = true;
-                    stats.martillo_en_mano = true;
-                    stats.aliados = { enzo: true, milagros: true, damian: false, sofia: true, fernando: false };
-                    stats.milagros_llevada_jueves = false;
-                    stats.fernando_estado = "aeroclub_desarmado";
-                }
-            },
-            {
-                titulo: "Perfil 2: Pareja sin Milagros (F-100 de día, Fernando armado)",
-                cargar: () => {
-                    stats.prota = "f";
-                    stats.nom_prota = "Lucía";
-                    stats.nom_apellido = "Caserez";
-                    stats.vinculo = "pareja";
-                    stats.pareja_gen = "m";
-                    stats.nom_pareja = "Diego";
-                    stats.linaje = "Renegado";
-                    stats.vehiculo = "f100";
-                    stats.llego_de_dia = true;
-                    stats.pistola = false;
-                    stats.radio = false;
-                    stats.arma_aula = "cano";
-                    stats.aliados = { enzo: false, milagros: false, damian: false, sofia: true, fernando: false };
-                    stats.milagros_llevada_jueves = true;
-                    stats.fernando_estado = "aeroclub_armado";
-                }
-            },
-            {
-                titulo: "Perfil 3: Solitario sin aliados (Rouser P150, 9mm, sin Fernando)",
-                cargar: () => {
-                    stats.prota = "m";
-                    stats.nom_prota = "Julián";
-                    stats.nom_apellido = "Caserez";
-                    stats.vinculo = "soltero";
-                    stats.linaje = "Escéptico";
-                    stats.vehiculo = "rouser";
-                    stats.pistola = true;
-                    stats.radio = true;
-                    stats.arma = "llave_inglesa";
-                    stats.aliados = { enzo: false, milagros: false, damian: false, sofia: false, fernando: false };
-                    stats.milagros_llevada_jueves = null;
-                    stats.fernando_estado = "desconocido";
-                }
-            }
-        ];
-
-        perfiles.forEach(pf => {
-            const b = document.createElement("button");
-            b.innerText = pf.titulo;
-            b.className = "boton-decision";
-            b.style.fontSize = "0.9rem";
-            b.style.padding = "10px 14px";
-            b.style.borderStyle = "dashed";
-            b.onclick = () => {
-                AudioMotor.detenerEfectosDeEscena();
-                reiniciarStats();
-                pf.cargar();
-                cargarEscena("cap2_amanecer");
-            };
-            panelPerfiles.appendChild(b);
-        });
-
-        btnSalto.onclick = () => panelPerfiles.classList.toggle("oculto");
-        contenedorOpciones.appendChild(btnSalto);
-        contenedorOpciones.appendChild(panelPerfiles);
+    // Índice de capítulos para testers en la portada
+    if (MODO_TESTER && idReal === "tapa") {
+        renderizarIndiceTester(contenedorOpciones);
     }
 
     // Botón temporal para testers (restaura escena y stats exactos del paso anterior)
