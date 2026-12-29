@@ -263,10 +263,14 @@ Object.assign(escenas, {
 
     presentacion: {
         nuevaPagina: true,
-        texto: `<br><br><br>
+        texto: `<br><br>
                 <div style='text-align:center; font-style:italic; font-size:1.5rem;'>
                     «Los siglos entierran la sangre, pero la tierra colorada nunca olvida lo que bebió».<br><br>
                     <span style='font-size:1.2rem; color:#a36b6b;'>— Archivos de la Reducción de Loreto, 1641.</span>
+                </div>
+                <div style='margin:36px auto 10px auto; max-width:92%; padding:14px 16px; border:1px solid #733c3c; background-color:rgba(0,0,0,0.28); font-size:0.9rem; line-height:1.5; color:#d4c2a5; text-align:center;'>
+                    <b style='color:#c4995c; letter-spacing:0.5px;'>NOTA DEL AUTOR</b><br>
+                    Esta historia es una obra de ficción. Todos los personajes, agrupaciones, perfiles y situaciones fueron pensados únicamente para darle forma y realismo al relato, sin ninguna intención ideológica ni ánimo de ofender, señalar o estereotipar a ninguna persona, grupo o identidad real.
                 </div>`,
         opciones: [{ texto: "Comenzar", destino: "creacion_1_genero" }]
     },
