@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=IM+Fell+English:ital@0;1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=IM+Fell+English:ital@0;1&display=swap');
 
 body {
     /* Color base Barro Ñaú Oscuro */
@@ -16,10 +16,23 @@ body {
 
 #juego-contenedor {
     padding-top: 44px;
+    transition: opacity 0.45s ease;
 }
 
 body.en-portada #juego-contenedor {
     padding-top: 0;
+}
+
+body.en-intro {
+    padding-bottom: 24px;
+}
+
+body.en-intro #barra-herramientas {
+    display: none !important;
+}
+
+.pantalla-saliendo {
+    opacity: 0 !important;
 }
 
 .narrativa {
@@ -44,7 +57,126 @@ body.texto-grande .narrativa {
     line-height: 1.75;
 }
 
-/* Estilos de la Portada */
+/* ============================================================================
+   PANTALLAS PREVIAS (LEGAL Y AURICULARES)
+   ============================================================================ */
+.pantalla-intro {
+    min-height: 76vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 16px 8px;
+}
+
+.intro-sello {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    color: #c4995c;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    opacity: 0;
+    animation: aparecerSuave 0.9s ease forwards;
+}
+
+.intro-texto {
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: #d8c8b0;
+    margin: 0 0 18px 0;
+    opacity: 0;
+    animation: aparecerSuave 1s ease 0.25s forwards;
+}
+
+.intro-derechos {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #a36b6b;
+    font-style: italic;
+    margin: 6px 0 24px 0;
+    padding-top: 14px;
+    border-top: 1px solid rgba(115, 60, 60, 0.55);
+    width: 100%;
+    opacity: 0;
+    animation: aparecerSuave 1s ease 0.55s forwards;
+}
+
+.intro-barra-fondo {
+    width: 180px;
+    height: 3px;
+    background: rgba(115, 60, 60, 0.35);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 10px auto 12px auto;
+}
+
+.intro-barra-progreso {
+    width: 0%;
+    height: 100%;
+    background: #c4995c;
+    animation: llenarBarraIntro 6.5s linear forwards;
+}
+
+@keyframes llenarBarraIntro {
+    from { width: 0%; }
+    to { width: 100%; }
+}
+
+.intro-saltear {
+    font-size: 0.85rem;
+    color: #8c7353;
+    letter-spacing: 1px;
+    margin-top: 4px;
+    opacity: 0;
+    animation: aparecerSuave 0.8s ease 1.1s forwards;
+}
+
+.intro-icono-svg {
+    width: 66px;
+    height: 66px;
+    margin-bottom: 20px;
+    color: #c4995c;
+    filter: drop-shadow(0 0 12px rgba(196, 153, 92, 0.28));
+    opacity: 0;
+    animation: aparecerSuave 0.9s ease forwards, pulsoLento 3.2s ease-in-out 1s infinite;
+}
+
+.intro-advertencia {
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: #b88b8b;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(115, 60, 60, 0.6);
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin: 8px 0 12px 0;
+    opacity: 0;
+    animation: aparecerSuave 0.9s ease 0.5s forwards;
+}
+
+@keyframes aparecerSuave {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulsoLento {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.06); opacity: 1; }
+}
+
+/* ============================================================================
+   PORTADA ANIMADA (YVY -> MARÃEY)
+   ============================================================================ */
+.portada-envoltura {
+    text-align: center;
+    margin-top: 12vh;
+    margin-bottom: 26px;
+}
+
 .titulo-juego {
     font-family: 'Cinzel', serif;
     font-size: 3.2rem;
@@ -54,18 +186,286 @@ body.texto-grande .narrativa {
     margin-top: 15vh;
 }
 
+.titulo-linea-1 {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 1.9rem;
+    letter-spacing: 10px;
+    color: #d8c29d;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    opacity: 0;
+    animation: entrarYvy 0.75s ease-out 0.15s forwards;
+}
+
+.titulo-linea-2 {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: clamp(2.9rem, 13vw, 4.4rem);
+    line-height: 1.05;
+    letter-spacing: 3px;
+    color: #c4995c;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.92), 0 0 24px rgba(138, 3, 3, 0.6);
+    margin-top: 4px;
+    opacity: 0;
+    animation: golpeMaraey 0.65s cubic-bezier(0.2, 0.9, 0.25, 1) 0.9s forwards;
+}
+
 .subtitulo {
     font-family: 'Cinzel', serif;
-    font-size: 1.5rem;
+    font-size: 1.35rem;
+    letter-spacing: 1.5px;
     color: #a36b6b;
-    margin-top: 5px;
-    margin-bottom: 40px;
+    margin-top: 10px;
+    margin-bottom: 24px;
+}
+
+.subtitulo-anim {
+    opacity: 0;
+    animation: aparecerSuave 0.8s ease 1.55s forwards;
 }
 
 .autor {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     font-style: italic;
     color: #8c7353;
+}
+
+.autor-anim {
+    opacity: 0;
+    animation: aparecerSuave 0.8s ease 1.95s forwards;
+}
+
+#opciones.opciones-tapa {
+    opacity: 0;
+    animation: aparecerSuave 0.8s ease 2.25s forwards;
+}
+
+@keyframes entrarYvy {
+    from { opacity: 0; transform: translateY(-10px); letter-spacing: 15px; }
+    to { opacity: 1; transform: translateY(0); letter-spacing: 10px; }
+}
+
+@keyframes golpeMaraey {
+    0% { opacity: 0; transform: scale(1.28); filter: blur(4px); }
+    70% { opacity: 1; transform: scale(0.97); filter: blur(0); }
+    100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+/* ============================================================================
+   PANTALLAS DE CAPÍTULO Y EPÍGRAFES (PARA PRÓLOGO + 8 CAPÍTULOS)
+   ============================================================================ */
+.pantalla-capitulo {
+    min-height: 58vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 6px;
+}
+
+.cap-etiqueta {
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    letter-spacing: 4px;
+    color: #a36b6b;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: aparecerSuave 0.7s ease 0.1s forwards;
+}
+
+.cap-titulo {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: clamp(1.9rem, 7.5vw, 2.7rem);
+    color: #c4995c;
+    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+    margin: 10px 0 26px 0;
+    opacity: 0;
+    animation: golpeMaraey 0.6s ease 0.55s forwards;
+}
+
+.cap-epigrafe {
+    font-style: italic;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    color: #d4c2a5;
+    padding: 16px 18px;
+    border-left: 3px solid #733c3c;
+    background: rgba(0, 0, 0, 0.22);
+    text-align: left;
+    margin: 0 0 10px 0;
+    opacity: 0;
+    animation: aparecerSuave 0.9s ease 1.05s forwards;
+}
+
+.cap-fuente {
+    font-size: 0.95rem;
+    color: #a36b6b;
+    font-style: italic;
+    text-align: right;
+    width: 100%;
+    opacity: 0;
+    animation: aparecerSuave 0.8s ease 1.35s forwards;
+}
+
+/* ============================================================================
+   EFECTOS TIPOGRÁFICOS: ONOMATOPEYAS GIGANTES, BORROSO Y MICRO-WIDGETS
+   ============================================================================ */
+.golpe-texto {
+    display: block;
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: clamp(1.9rem, 8.5vw, 2.8rem);
+    letter-spacing: 2px;
+    color: #e6b873;
+    text-shadow: 0 0 16px rgba(185, 28, 28, 0.75), 2px 3px 8px rgba(0, 0, 0, 0.95);
+    margin: 22px 0;
+    line-height: 1.15;
+    animation: golpePalabra 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) forwards, vibrarPaso 0.14s linear 4;
+}
+
+.golpe-inline {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1.15em;
+    color: #f0b266;
+    text-shadow: 0 0 10px rgba(200, 35, 35, 0.65);
+    animation: vibrarPaso 0.14s linear 3;
+}
+
+@keyframes golpePalabra {
+    0% { opacity: 0; transform: scale(1.45); }
+    65% { opacity: 1; transform: scale(0.95); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+.texto-borroso {
+    display: inline-block;
+    animation: desenfoqueVertigo 3.2s ease-in-out forwards;
+}
+
+@keyframes desenfoqueVertigo {
+    0% { filter: blur(4px); opacity: 0.6; }
+    45% { filter: blur(2.2px); opacity: 0.8; }
+    100% { filter: blur(0px); opacity: 1; }
+}
+
+/* Micro-widget: Vivo de Instagram */
+.widget-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 5, 5, 0.85);
+    border: 1px solid #8a2020;
+    border-radius: 4px;
+    padding: 5px 12px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.82rem;
+    letter-spacing: 1px;
+    color: #f0dfd0;
+    margin: 10px 0 14px 0;
+}
+
+.punto-vivo {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff2b2b;
+    box-shadow: 0 0 8px #ff2b2b;
+    animation: titilarVivo 1s ease-in-out infinite;
+}
+
+.widget-live-fin {
+    display: block;
+    text-align: center;
+    background: #0d0505;
+    border: 1px solid #5c2a2a;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 16px auto;
+    max-width: 280px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+    color: #a36b6b;
+}
+
+@keyframes titilarVivo {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+}
+
+/* Micro-widget: Caída de señal 4G */
+.widget-senal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #120707;
+    border: 1px solid #5c2a2a;
+    border-radius: 4px;
+    padding: 8px 14px;
+    margin: 14px 0;
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: #c4995c;
+}
+
+.widget-senal .estado-caido {
+    color: #ff4444;
+    font-weight: bold;
+    animation: titilarVivo 1.4s ease-in-out infinite;
+}
+
+/* Micro-widget: Mensaje de WhatsApp */
+.widget-whatsapp {
+    background: rgba(16, 28, 22, 0.72);
+    border: 1px solid rgba(92, 138, 112, 0.5);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    text-align: left;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    color: #e4ece6;
+}
+
+.widget-whatsapp-pie {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-family: sans-serif;
+    font-size: 0.78rem;
+    color: #9ab3a2;
+}
+
+.tilde-azul {
+    color: #53bdeb;
+    font-weight: bold;
+    opacity: 0;
+    animation: aparecerSuave 0.5s ease 0.9s forwards;
+}
+
+/* Micro-widget: Visor de radio */
+.widget-radio {
+    background: #130808;
+    border: 1px solid #733c3c;
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin: 14px 0;
+    font-family: monospace;
+    font-size: 0.88rem;
+    color: #c4995c;
+    text-align: center;
+    letter-spacing: 1px;
 }
 
 /* Campos para ingresar nombres */
@@ -114,21 +514,52 @@ body.texto-grande .narrativa {
     font-family: 'IM Fell English', serif;
     font-size: 1.2rem;
     font-weight: bold;
-    padding: 15px 30px;
+    padding: 15px 24px;
     margin: 15px auto;
     cursor: pointer;
     box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
     border-radius: 4px;
     width: 95%;
-    max-width: 350px;
+    max-width: 360px;
     display: block;
-    transition: all 0.3s;
+    transition: all 0.25s;
 }
 
-.boton-decision:active {
+.boton-decision:active:not(:disabled) {
     background-color: #4a1919;
     box-shadow: none;
     transform: translateY(3px);
+}
+
+/* Opciones bloqueadas con candado y texto tachado */
+.boton-bloqueado {
+    background-color: rgba(20, 8, 8, 0.6);
+    border: 1px dashed rgba(115, 60, 60, 0.55);
+    color: #8c706b;
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: 0.72;
+    font-weight: normal;
+}
+
+.boton-bloqueado .candado-icono {
+    margin-right: 8px;
+    font-style: normal;
+}
+
+.boton-bloqueado .texto-tachado {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: rgba(163, 107, 107, 0.85);
+}
+
+.boton-bloqueado .motivo-bloqueo {
+    display: block;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: #a36b6b;
+    margin-top: 5px;
+    text-decoration: none;
 }
 
 /* ============================================================================

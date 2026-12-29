@@ -7,10 +7,13 @@
 const MODO_TESTER = true; // Cambiar a false para la versión final
 let historialTester = [];
 
-// Control de temporizadores QTE activos
+// Control de temporizadores QTE y pantallas con auto-avance
 let qteTimeout = null;
 let qteInterval = null;
 let qteDelayTimeout = null;
+let autoAvanceTimeout = null;
+let autoAvanceFadeTimeout = null;
+let golpePortadaTimeout = null;
 
 function limpiarQTE() {
     if (qteDelayTimeout) {
@@ -25,6 +28,23 @@ function limpiarQTE() {
         clearInterval(qteInterval);
         qteInterval = null;
     }
+}
+
+function limpiarAutoAvance() {
+    if (autoAvanceTimeout) {
+        clearTimeout(autoAvanceTimeout);
+        autoAvanceTimeout = null;
+    }
+    if (autoAvanceFadeTimeout) {
+        clearTimeout(autoAvanceFadeTimeout);
+        autoAvanceFadeTimeout = null;
+    }
+    if (golpePortadaTimeout) {
+        clearTimeout(golpePortadaTimeout);
+        golpePortadaTimeout = null;
+    }
+    const cont = document.getElementById("juego-contenedor");
+    if (cont) cont.classList.remove("pantalla-saliendo");
 }
 
 // ============================================================================
@@ -84,6 +104,10 @@ const GANANCIA_MUSICA = {
 // MAPAS CENTRALES DE AUDIO (CAPÍTULO I Y CAPÍTULO II)
 // ============================================================================
 const MAPA_MUSICA_CAP1 = {
+    // Pantallas previas (silencio limpio hasta tocar ENTRAR)
+    aviso_legal: "SILENCIO",
+    aviso_auriculares: "SILENCIO",
+
     // Portada y creación
     tapa: "tema_portada.mp3",
     presentacion: "tema_portada.mp3",
@@ -897,6 +921,9 @@ function dispararEfecto(tipo) {
             vibrar([60, 80, 60]);
             AudioMotor.iniciarEfectoRepetido("silbido_yasi.mp3", 0.85, 2200);
             break;
+        case "latido":
+            vibrar([45, 70, 45]);
+            break;
         case "muerte":
             dispararFlash("flash-rojo");
             sacudirPantalla();
@@ -943,6 +970,92 @@ function animarCuentasRegresivas(html) {
         );
 }
 
+// Resalta onomatopeyas en mayúsculas (¡CLAAAANG!, ¡CRACK!, ¡BOOOOM!, etc.) como golpes tipográficos
+function animarOnomatopeyas(html) {
+    return html
+        .replace(
+            /(?:<br\s*\/?>\s*){0,2}<i>(¡[A-ZÁÉÍÓÚÑ¡!\-\s]+!)<\/i>(?:\s*<br\s*\/?>){1,2}/g,
+            `<div class="golpe-texto">$1</div>`
+        )
+        .replace(
+            /—<i>(¡[A-ZÁÉÍÓÚÑ¡!\-\s]+!)<\/i>—/g,
+            `—<span class="golpe-inline">$1</span>—`
+        );
+}
+
+// ============================================================================
+// PANTALLAS PREVIAS Y PORTADA ANIMADA (SE INYECTAN AL ARRANCAR)
+// ============================================================================
+function registrarPantallasInicio() {
+    if (typeof escenas === "undefined") return;
+
+    Object.assign(escenas, {
+        aviso_legal: {
+            nuevaPagina: true,
+            noGuardar: true,
+            musica: "SILENCIO",
+            autoAvanceMs: 6500,
+            destinoAuto: "aviso_auriculares",
+            saltearConToque: true,
+            texto: `<div class="pantalla-intro">
+                <div class="intro-sello">Obra de Ficción</div>
+                <p class="intro-texto">
+                    Todos los personajes, agrupaciones, perfiles y situaciones retratadas en esta historia existen únicamente al servicio del relato. Cualquier semejanza con personas o hechos reales es pura coincidencia.
+                </p>
+                <div class="intro-derechos">
+                    © 2026 Facundo Caserez. Todos los derechos reservados.<br>
+                    Prohibida su reproducción total o parcial sin autorización del autor.
+                </div>
+                <div class="intro-barra-fondo">
+                    <div class="intro-barra-progreso"></div>
+                </div>
+                <div class="intro-saltear">Tocá la pantalla para continuar</div>
+            </div>`,
+            opciones: []
+        },
+
+        aviso_auriculares: {
+            nuevaPagina: true,
+            noGuardar: true,
+            musica: "SILENCIO",
+            texto: `<div class="pantalla-intro">
+                <svg class="intro-icono-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"></path>
+                    <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                </svg>
+                <div class="intro-sello">Experiencia Inmersiva</div>
+                <p class="intro-texto">
+                    Este librojuego se disfruta mejor con <b>auriculares</b>, el sonido encendido y la vibración del celular activa.
+                </p>
+                <div class="intro-advertencia">
+                    Contiene escenas de terror, violencia descriptiva y destellos breves en pantalla.
+                </div>
+            </div>`,
+            opciones: [
+                {
+                    texto: "ENTRAR",
+                    destino: "tapa",
+                    accion: () => {
+                        AudioMotor.desbloquearEnPrimerToque();
+                    }
+                }
+            ]
+        }
+    });
+
+    // Mejora visual de la portada conservando intacta su lógica y guardado
+    if (escenas.tapa) {
+        escenas.tapa.texto = `<div class="portada-envoltura">
+            <span class="titulo-linea-1">YVY</span>
+            <span class="titulo-linea-2">MARÃEY</span>
+            <h2 class="subtitulo subtitulo-anim">¿La Tierra Sin Mal?</h2>
+            <p class="autor autor-anim">Un librojuego de Facundo Caserez</p>
+        </div>`;
+        escenas.tapa.animarOpciones = true;
+    }
+}
+
 // ============================================================================
 // CUADERNO DE CAMPO INTERACTIVO
 // ============================================================================
@@ -951,7 +1064,8 @@ function actualizarBotonCuaderno(idActual) {
     if (!btn) return;
     const c = stats.cuaderno_entradas || {};
     const tieneEntradas = Object.values(c).some(Boolean) || stats.pista_rabia_mortal || stats.pista_odio_cristiano;
-    const mostrar = idActual !== "tapa" && idActual !== "presentacion" && tieneEntradas;
+    const pantallasOcultas = ["aviso_legal", "aviso_auriculares", "tapa", "presentacion"];
+    const mostrar = !pantallasOcultas.includes(idActual) && tieneEntradas;
     btn.classList.toggle("oculto", !mostrar);
 }
 
@@ -1121,6 +1235,7 @@ function inicializarEventosConfig() {
 // ============================================================================
 function cargarEscena(id, desdeGuardado = false) {
     limpiarQTE();
+    limpiarAutoAvance();
 
     let idReal = typeof id === "function" ? id() : id;
     const escenaActual = escenas[idReal];
@@ -1130,11 +1245,18 @@ function cargarEscena(id, desdeGuardado = false) {
         return;
     }
 
-    document.body.classList.toggle("en-portada", idReal === "tapa" || idReal === "presentacion");
+    const esIntro = idReal === "aviso_legal" || idReal === "aviso_auriculares";
+    const esPortada = esIntro || idReal === "tapa" || idReal === "presentacion";
+    document.body.classList.toggle("en-intro", esIntro);
+    document.body.classList.toggle("en-portada", esPortada);
 
     if (idReal === "tapa") {
         historialTester = [];
         AudioMotor.detenerEfectosDeEscena();
+        // Vibración sutil al aparecer el título gigante MARÃEY
+        golpePortadaTimeout = setTimeout(() => {
+            vibrar(45);
+        }, 900);
     }
 
     if (escenaActual.accion && !desdeGuardado) {
@@ -1162,8 +1284,8 @@ function cargarEscena(id, desdeGuardado = false) {
         dispararEfecto(efectoAutoEntrada);
     }
 
-    // Guarda automáticamente en escenas vivas (no guarda durante QTE para evitar quedar atrapado en un timer)
-    if (idReal !== "tapa" && idReal !== "presentacion" && !esPantallaMuerte && !escenaActual.temporizadorMs) {
+    // Guarda automáticamente en escenas vivas (no guarda en intro, portada, muerte ni QTE)
+    if (!esPortada && !escenaActual.noGuardar && !esPantallaMuerte && !escenaActual.temporizadorMs) {
         guardarPartida(idReal);
     }
 
@@ -1172,10 +1294,17 @@ function cargarEscena(id, desdeGuardado = false) {
     const contenedorHistoria = document.getElementById("historia");
     const contenedorOpciones = document.getElementById("opciones");
 
+    contenedorHistoria.onclick = null;
     contenedorOpciones.innerHTML = "";
+    contenedorOpciones.classList.remove("opciones-tapa");
+    if (escenaActual.animarOpciones) {
+        void contenedorOpciones.offsetWidth;
+        contenedorOpciones.classList.add("opciones-tapa");
+    }
 
     let textoMostrar = typeof escenaActual.texto === "function" ? escenaActual.texto() : escenaActual.texto;
     textoMostrar = animarCuentasRegresivas(textoMostrar);
+    textoMostrar = animarOnomatopeyas(textoMostrar);
 
     if (escenaActual.nuevaPagina || desdeGuardado) {
         contenedorHistoria.innerHTML = `<div class="texto-nuevo">${textoMostrar}</div>`;
@@ -1194,6 +1323,30 @@ function cargarEscena(id, desdeGuardado = false) {
                 window.scrollTo({ top: destinoY, behavior: "smooth" });
             }
         }, 60);
+    }
+
+    // Soporte de auto-avance con fade-out suave (ej. pantalla legal previa)
+    if (escenaActual.autoAvanceMs && escenaActual.destinoAuto) {
+        const avanzarAhora = () => {
+            limpiarAutoAvance();
+            const cont = document.getElementById("juego-contenedor");
+            if (cont) cont.classList.add("pantalla-saliendo");
+            autoAvanceFadeTimeout = setTimeout(() => {
+                cargarEscena(escenaActual.destinoAuto);
+            }, 420);
+        };
+
+        autoAvanceTimeout = setTimeout(avanzarAhora, Math.max(800, escenaActual.autoAvanceMs - 420));
+
+        if (escenaActual.saltearConToque) {
+            contenedorHistoria.style.cursor = "pointer";
+            contenedorHistoria.onclick = () => {
+                contenedorHistoria.style.cursor = "";
+                avanzarAhora();
+            };
+        }
+    } else {
+        contenedorHistoria.style.cursor = "";
     }
 
     // Si es una escena de Combate Rápido (QTE), renderiza el contador (con retardo opcional)
@@ -1247,31 +1400,45 @@ function cargarEscena(id, desdeGuardado = false) {
 
         opcionesArreglo.forEach(opcion => {
             const boton = document.createElement("button");
-            boton.innerText = typeof opcion.texto === "function" ? opcion.texto() : opcion.texto;
-            boton.className = escenaActual.temporizadorMs ? "boton-decision boton-qte" : "boton-decision";
+            const textoBtn = typeof opcion.texto === "function" ? opcion.texto() : opcion.texto;
+            const estaBloqueada = typeof opcion.bloqueada === "function" ? opcion.bloqueada() : !!opcion.bloqueada;
 
-            boton.onclick = () => {
-                limpiarQTE();
+            if (estaBloqueada) {
+                const motivo = typeof opcion.motivoBloqueo === "function"
+                    ? opcion.motivoBloqueo()
+                    : (opcion.motivoBloqueo || "");
+                boton.disabled = true;
+                boton.className = "boton-decision boton-bloqueado";
+                boton.innerHTML = `<span class="candado-icono">🔒</span><span class="texto-tachado">${textoBtn}</span>${motivo ? `<span class="motivo-bloqueo">${motivo}</span>` : ""}`;
+            } else {
+                boton.innerText = textoBtn;
+                boton.className = escenaActual.temporizadorMs ? "boton-decision boton-qte" : "boton-decision";
 
-                if (MODO_TESTER && idReal !== "tapa" && idReal !== "presentacion" && !escenaActual.temporizadorMs) {
-                    historialTester.push({
-                        escena: idReal,
-                        stats: JSON.parse(JSON.stringify(stats))
-                    });
-                    if (historialTester.length > 40) historialTester.shift();
-                }
+                boton.onclick = () => {
+                    limpiarQTE();
+                    limpiarAutoAvance();
+                    AudioMotor.desbloquearEnPrimerToque();
 
-                if (opcion.guardarDatos) opcion.guardarDatos();
-                if (opcion.accion) opcion.accion();
+                    if (MODO_TESTER && !esPortada && !escenaActual.noGuardar && !escenaActual.temporizadorMs) {
+                        historialTester.push({
+                            escena: idReal,
+                            stats: JSON.parse(JSON.stringify(stats))
+                        });
+                        if (historialTester.length > 40) historialTester.shift();
+                    }
 
-                if (!opcion.mantenerEfectos) AudioMotor.detenerEfectosDeEscena();
+                    if (opcion.guardarDatos) opcion.guardarDatos();
+                    if (opcion.accion) opcion.accion();
 
-                const destinoFinal = typeof opcion.destino === "function" ? opcion.destino() : opcion.destino;
-                const efecto = opcion.efecto || detectarEfectoAutoCap1(idReal, destinoFinal);
-                if (efecto) dispararEfecto(efecto);
+                    if (!opcion.mantenerEfectos) AudioMotor.detenerEfectosDeEscena();
 
-                cargarEscena(destinoFinal, !!opcion.desdeGuardado);
-            };
+                    const destinoFinal = typeof opcion.destino === "function" ? opcion.destino() : opcion.destino;
+                    const efecto = opcion.efecto || detectarEfectoAutoCap1(idReal, destinoFinal);
+                    if (efecto) dispararEfecto(efecto);
+
+                    cargarEscena(destinoFinal, !!opcion.desdeGuardado);
+                };
+            }
 
             contenedorOpciones.appendChild(boton);
         });
@@ -1372,7 +1539,7 @@ function cargarEscena(id, desdeGuardado = false) {
     }
 
     // Botón temporal para testers (restaura escena y stats exactos del paso anterior)
-    if (MODO_TESTER && historialTester.length > 0 && idReal !== "tapa" && idReal !== "presentacion" && !escenaActual.temporizadorMs) {
+    if (MODO_TESTER && historialTester.length > 0 && !esPortada && !escenaActual.noGuardar && !escenaActual.temporizadorMs) {
         const btnVolver = document.createElement("button");
         btnVolver.innerText = "← Volver atrás (Modo Tester)";
         btnVolver.className = "boton-decision";
@@ -1383,6 +1550,7 @@ function cargarEscena(id, desdeGuardado = false) {
 
         btnVolver.onclick = () => {
             limpiarQTE();
+            limpiarAutoAvance();
             AudioMotor.detenerEfectosDeEscena();
             const anterior = historialTester.pop();
             if (anterior) {
@@ -1400,6 +1568,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ConfigJuego.cargar();
     ConfigJuego.aplicarTamanoTexto();
     inicializarEventosConfig();
+    registrarPantallasInicio();
 
     const btnCuaderno = document.getElementById("btn-cuaderno");
     if (btnCuaderno) btnCuaderno.onclick = () => abrirCuaderno();
@@ -1412,6 +1581,6 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 
-    // Iniciar el juego
-    cargarEscena("tapa");
+    // Arranca por las pantallas previas (Legal -> Auriculares -> Portada animada)
+    cargarEscena("aviso_legal");
 });
