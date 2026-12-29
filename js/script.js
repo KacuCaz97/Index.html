@@ -2,11 +2,11 @@
 
 // ============================================================================
 // YVY MARÃEY — ¿LA TIERRA SIN MAL?
-// Motor y Guion Maestro v3: Prólogo (Martes y Miércoles) + Capítulo I (Jueves)
+// Prólogo + Capítulos I a IV (Martes, Miércoles y Jueves)
 // ============================================================================
 
 // ============================================================================
-// BLOQUE 1: ESTADO GLOBAL, GUARDADO, HELPERS, CREACIÓN Y PRÓLOGO I (MARTES)
+// BLOQUE 1: ESTADO GLOBAL, GUARDADO, HELPERS, CREACIÓN Y PRÓLOGO (MARTES)
 // ============================================================================
 
 let stats = {};
@@ -226,7 +226,7 @@ function fraseExpuestosCasa() {
 const escenas = {};
 
 // ============================================================================
-// ESCENAS DEL BLOQUE 1: PORTADA, CREACIÓN DE PERSONAJE Y PRÓLOGO I (MARTES)
+// ESCENAS DEL BLOQUE 1: PORTADA, CREACIÓN DE PERSONAJE Y PRÓLOGO (MARTES)
 // ============================================================================
 Object.assign(escenas, {
     tapa: {
@@ -263,16 +263,16 @@ Object.assign(escenas, {
 
     presentacion: {
         nuevaPagina: true,
-        texto: `<br><br>
-                <div style='text-align:center; font-style:italic; font-size:1.5rem;'>
-                    «Los siglos entierran la sangre, pero la tierra colorada nunca olvida lo que bebió».<br><br>
-                    <span style='font-size:1.2rem; color:#a36b6b;'>— Archivos de la Reducción de Loreto, 1641.</span>
-                </div>
-                <div style='margin:36px auto 10px auto; max-width:92%; padding:14px 16px; border:1px solid #733c3c; background-color:rgba(0,0,0,0.28); font-size:0.9rem; line-height:1.5; color:#d4c2a5; text-align:center;'>
-                    <b style='color:#c4995c; letter-spacing:0.5px;'>NOTA DEL AUTOR</b><br>
-                    Esta historia es una obra de ficción. Todos los personajes, agrupaciones, perfiles y situaciones fueron pensados únicamente para darle forma y realismo al relato, sin ninguna intención ideológica ni ánimo de ofender, señalar o estereotipar a ninguna persona, grupo o identidad real.
-                </div>`,
-        opciones: [{ texto: "Comenzar", destino: "creacion_1_genero" }]
+        animarOpciones: true,
+        texto: `<div class="pantalla-capitulo">
+            <div class="cap-etiqueta">PRÓLOGO</div>
+            <h2 class="cap-titulo">EL CÓDICE DE LORETO</h2>
+            <div class="cap-epigrafe">
+                «Los siglos entierran la sangre, pero la tierra colorada nunca olvida lo que bebió».
+            </div>
+            <div class="cap-fuente">— Archivos de la Reducción de Loreto, 1641.</div>
+        </div>`,
+        opciones: [{ texto: "COMENZAR", destino: "creacion_1_genero" }]
     },
 
     creacion_1_genero: {
@@ -404,17 +404,33 @@ Object.assign(escenas, {
         ]
     },
 
-    // --- PRÓLOGO I: MARTES — EL CÓDICE DE LORETO ---
+    // --- PRÓLOGO: MARTES — EL CÓDICE DE LORETO ---
     inicio: {
         nuevaPagina: true,
+        musica: "cap2_siesta_chicharras.mp3",
         texto: () => `<b>Martes, 15:40 hs. Barrio Aeroclub, Posadas.</b><br><br>
         El tereré ya está lavado, pero no te importa. Afuera, la siesta en Posadas es un horno húmedo que anuncia tormenta, pero vos estás ${p("hipnotizado", "hipnotizada")} por la bronca frente a la pantalla de tu celular.<br><br>
+        <div class="widget-live"><span class="punto-vivo"></span> EN VIVO — @colectivotierra.roja</div>
         Estás viendo un vivo de Instagram del «Colectivo Tierra Roja», una agrupación de activistas de redes que siempre te pareció puro humo y una falta de respeto total por el rigor histórico y la coherencia social. Ya los viste varias veces en marchas por el centro mezclando consignas distintas en la misma foto, con banderas indigenistas pero con imágenes del Che y pañuelos multicolores, más pendientes de la cámara que de entender qué están reclamando. Esta vez, cruzaron la línea: rompieron el alambrado de una zona de excavación restringida cerca de las ruinas de San Ignacio Miní.<br><br>
-        En la pantalla, iluminados por un aro de luz a batería, están los cuatro de siempre. Mateo, el referente aniñado de Palermo que habla de «decolonización» y redistribución de la riqueza con la black card del padre y un teléfono carísimo en el bolsillo; su novia Yara, de rastas, bermudas tiro bajo y zapatillas VANS, sosteniendo la cámara cuidando el encuadre; Gael, quejándose del barro en sus borcegos importados y cuidando de no enganchar su remera de red con alguna rama; y Mía, de pelo largo y negro, la más «revolucionaria» con su remera de estrella roja que lleva escrito en fuertes letras amarillas “ABAJO EL IMPERIALISMO”, que acaba de forzar con una barreta una caja de madera podrida desenterrada del fango.<br><br>
-        —¡Miren esto, chiques! —grita Mía, sacando un tomo grueso encuadernado en cuero enmohecido—. La Iglesia nos ocultó nuestras verdaderas energías ancestrales.<br><br>
+        En la pantalla, iluminados por un aro de luz a batería, están los cuatro de siempre. Mateo, el referente aniñado de Palermo que habla de «decolonización» y redistribución de la riqueza con la black card del padre y un teléfono carísimo en el bolsillo; su novia Yara, de rastas, bermudas tiro bajo y zapatillas VANS, sosteniendo la cámara cuidando el encuadre; Gael, quejándose del barro en sus borcegos importados y cuidando de no enganchar su remera de red con alguna rama; y Mía, de pelo largo y negro, la más «revolucionaria» con su remera de estrella roja que lleva escrito en fuertes letras amarillas “ABAJO EL IMPERIALISMO”, que acaba de forzar con una barreta una caja de madera podrida desenterrada del fango.`,
+        opciones: [{ texto: "Seguir mirando el vivo", destino: "inicio_codice" }]
+    },
+
+    inicio_codice: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap2_siesta_chicharras.mp3",
+        texto: `—¡Miren esto, chiques! —grita Mía, sacando un tomo grueso encuadernado en cuero enmohecido—. La Iglesia nos ocultó nuestras verdaderas energías ancestrales.<br><br>
         Gael le arranca el libro, que resulta ser el legendario <i>Códice de Loreto</i>, un registro censurado del siglo XVII que la academia creía perdido. Y lo empiezan a manosear como si fuera un folleto de supermercado.<br><br>
         —A ver qué dice la historia opresora... —Gael acerca el libro a la cámara de Yara y empieza a balbucear la caligrafía antigua con una pronunciación desastrosa—. «El año... de... nuestro señor...»<br><br>
-        No podés tolerarlo más. Es un insulto. Pausás el video justo cuando la cámara hace un primer plano de la página. Tu formación profesional salta al instante. Para leer un manuscrito jesuítico del siglo XVII no podés balbucear como un nene de primaria, tenés que aplicar la clave de lectura.<br><br>
+        No podés tolerarlo más. Es un insulto.`,
+        opciones: [{ texto: "Pausar el video y hacer zoom", destino: "inicio_lectura" }]
+    },
+
+    inicio_lectura: {
+        nuevaPagina: true,
+        musica: "cap2_siesta_chicharras.mp3",
+        texto: () => `Pausás el video justo cuando la cámara hace un primer plano de la página. Tu formación profesional salta al instante. Para leer un manuscrito jesuítico del siglo XVII no podés balbucear como un nene de primaria, tenés que aplicar la clave de lectura.<br><br>
         Suspirás, frotándote la sien, y repasás mentalmente las reglas del castellano antiguo para traducir el texto antes de fulminarlos en los comentarios:<br>
         • La «f» inicial reemplaza a la «h» muda (así que <i>fervía</i> es hervía, o <i>fijo</i> es hijo).<br>
         • La «x» suena exactamente como nuestra «j» (<i>herexe</i> se lee hereje).<br>
@@ -433,7 +449,7 @@ Object.assign(escenas, {
             { texto: `«La conversa Araí ${apellidoProta()}»`, destino: "arai" },
             { texto: `«El Mercader ${apellidoProta()}»`, destino: "comerciante" },
             {
-                texto: "Cerrar el video. No vas a perder el tiempo traduciéndole a estos ignorantes.",
+                texto: "Cerrar el video (no perder tiempo)",
                 destino: "esceptico",
                 accion: () => {
                     aplicarUnaVez("linaje_elegido", () => {
@@ -447,6 +463,7 @@ Object.assign(escenas, {
 
     capitan: {
         nuevaPagina: false,
+        musica: "cap2_siesta_chicharras.mp3",
         texto: () => `Hacés zoom en la palabra. Dice claramente <i>«el Capitán ${apellidoProta()}»</i>. El texto antiguo continúa:<br>
         <div style="font-style: italic; font-size: 1.45rem; color: #d4c2a5; margin: 20px 0; padding: 15px; border-left: 3px solid #733c3c; background-color: rgba(0,0,0,0.2);">«...Comandante de nuestras miliçias. El Capitán, sin temor a las tenebras, desenvaynó su espada. Sabedor de que el azero non fiere a los demonios, el fidalgo se rebanó su propia mano ysquierda. Su sangre guerrera e bautizada regó las piedras, afogando el rito herexe e encadenando a las bestias a su propio linaxe.»</div>
         Soltás una risa irónica. Un miliciano rudo parando un apocalipsis chamánico. Te sentís extrañamente ${p("identificado", "identificada")} con esa determinación fría. Sin darte cuenta, tus pulgares escriben el comentario en el vivo con la precisión de quien sabe cómo empuñar algo pesado.`,
@@ -457,11 +474,12 @@ Object.assign(escenas, {
                 stats.moral += 10;
             });
         },
-        opciones: [{ texto: "Volver a darle «Play» al video", destino: "la_transformacion" }]
+        opciones: [{ texto: "Darle «Play» al video", destino: "la_transformacion" }]
     },
 
     padre: {
         nuevaPagina: false,
+        musica: "cap2_siesta_chicharras.mp3",
         texto: () => `Hacés zoom en la palabra. Dice claramente <i>«el Padre ${apellidoProta()}»</i>. El texto antiguo continúa:<br>
         <div style="font-style: italic; font-size: 1.45rem; color: #d4c2a5; margin: 20px 0; padding: 15px; border-left: 3px solid #733c3c; background-color: rgba(0,0,0,0.2);">«...Sacerdote de nuestra orden. Careçiendo de la fuerça de los soldados, alçó su cruçifixo de plata como faro en la niebla. Rezando en latín, el buen Padre se interpuso ante el herexe. Apretando las espinas de vn rosario fasta sangrar, dexó caer sus gotas benditas sobre el altar. Su fe afogó a los demonios en el abismo del Paraná.»</div>
         Leés el texto y no podés evitar sentir un respeto solemne. Ese sacerdote usó el intelecto y el espíritu contra la brutalidad cruda. Te sentís extrañamente ${p("identificado", "identificada")} con esa sed de conocimiento para enfrentar la oscuridad.`,
@@ -471,11 +489,12 @@ Object.assign(escenas, {
                 stats.moral += 20;
             });
         },
-        opciones: [{ texto: "Volver a darle «Play» al video", destino: "la_transformacion" }]
+        opciones: [{ texto: "Darle «Play» al video", destino: "la_transformacion" }]
     },
 
     arai: {
         nuevaPagina: false,
+        musica: "cap2_siesta_chicharras.mp3",
         texto: () => `Hacés zoom en la palabra. Dice claramente <i>«la conversa Araí ${apellidoProta()}»</i>. El texto antiguo continúa:<br>
         <div style="font-style: italic; font-size: 1.45rem; color: #d4c2a5; margin: 20px 0; padding: 15px; border-left: 3px solid #733c3c; background-color: rgba(0,0,0,0.2);">«...Fija del proprio herexe Ñamandú, mas abraçada a la verdadera Fe. Ágil como la pantera, saltó de entre la espesura. Tomando el cuchillo de obsidiana de su padre, se cortó las venas sin dudar. Su sangre, del mesmo linaxe chamánico pero agora christiana, corrompió el rito desde su coraçón. Las bestias tornaron al abismo, clamando vengança sobre su ánima.»</div>
         El sacrificio te pone la piel de gallina. Una mujer usando su propia condena biológica para salvar la selva de su padre. Sentís una opresión en el pecho, una empatía profunda por el peso de la naturaleza y la culpa.`,
@@ -487,11 +506,12 @@ Object.assign(escenas, {
                 stats.agilidad += 5;
             });
         },
-        opciones: [{ texto: "Volver a darle «Play» al video", destino: "la_transformacion" }]
+        opciones: [{ texto: "Darle «Play» al video", destino: "la_transformacion" }]
     },
 
     comerciante: {
         nuevaPagina: false,
+        musica: "cap2_siesta_chicharras.mp3",
         texto: () => `Hacés zoom en la palabra. Dice claramente <i>«el Mercader ${apellidoProta()}»</i>. El texto antiguo continúa:<br>
         <div style="font-style: italic; font-size: 1.45rem; color: #d4c2a5; margin: 20px 0; padding: 15px; border-left: 3px solid #733c3c; background-color: rgba(0,0,0,0.2);">«...Vn buhonero e contrabandista que allí se escodía. Apuntando en su quaderno las herexías, fue ferido por vna bala errante de mosquete. Cayendo al fango e doliéndose en gran manera, el cobarde derramó por acçidente su sangre sobre la piedra. Tan vil e impuro fue este sello çapuçero, que los demonios, aturdidos, fueron tragados por la tierra.»</div>
         Te reís en voz alta. Un contrabandista anónimo, egoísta y calculador, salvando las misiones por puro accidente de tránsito histórico. Hay algo en esa astucia callejera, en esa capacidad de estar en el lugar indicado y tener la mochila llena, que te resulta extrañamente familiar.`,
@@ -502,47 +522,59 @@ Object.assign(escenas, {
                 stats.estrategia += 5;
             });
         },
-        opciones: [{ texto: "Volver a darle «Play» al video", destino: "la_transformacion" }]
+        opciones: [{ texto: "Darle «Play» al video", destino: "la_transformacion" }]
     },
 
     esceptico: {
         nuevaPagina: false,
+        musica: "cap2_siesta_chicharras.mp3",
         texto: () => `Cerrás la aplicación con fastidio. Es inútil discutir con fanáticos que romantizan un pasado que no entienden. No tenés idea de quién es ese ${apellidoProta()} ni te importa. La historia es una ciencia, no un cuento de fantasmas. Guardás el teléfono en el bolsillo, confiando en la lógica y en lo tangible.`,
-        opciones: [{ texto: "Una notificación te obliga a mirar la pantalla. El vivo sigue...", destino: "la_transformacion" }]
+        opciones: [{ texto: "Una notificación vibra... el vivo sigue", destino: "la_transformacion" }]
     },
 
     la_transformacion: {
-        nuevaPagina: false,
+        nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
         texto: () => {
             let logicaInicio = stats.linaje === "Escéptico"
                 ? `Abrís la notificación con desgano, esperando ver cómo la Gendarmería los saca a patadas de la zona arqueológica.`
                 : `Enviás el comentario corrigiendo la burrada, le das «Play» de nuevo y te preparás para ver sus reacciones.`;
 
-            return `${logicaInicio}<br><br>
+            return `<div class="widget-live"><span class="punto-vivo"></span> EN VIVO — San Ignacio Miní</div>
+            ${logicaInicio}<br><br>
             Pero en la pantalla, Mía y Gael terminan de forzar la losa de la cripta bajo las ruinas. Un crujido sordo, casi telúrico, satura el micrófono del celular de Yara. No hay oro. No hay documentos. Una niebla densa, del color del barro seco y con un hedor que parece traspasar la pantalla, emerge como un géiser y los envuelve.<br><br>
             Gael es el primero en caer de rodillas, soltando el libro. Sus gritos agudos se convierten en un silbido tétrico y gutural mientras su cuerpo se encoge violentamente, sus huesos crujen y un sombrero de paja putrefacta parece tejerse desde su propio cuero cabelludo.<br><br>
-            Mía intenta correr, pero la niebla la atrapa por los tobillos. Su ropa se desgarra mientras su cuerpo se alarga de forma antinatural, su rostro se borra bajo un velo de pelo negro y mugriento, convirtiéndose en una figura altísima y espectral.<br><br>
-            Yara suelta la cámara. El dispositivo cae al fango, apuntando en un ángulo torcido hacia Mateo. El porteñito de Palermo ya no grita. Está en cuatro patas. Su mandíbula se disloca con un sonido húmedo, extendiéndose hacia adelante. Un pelaje oscuro y erizado brota de su espalda rasgando su camisa, mientras sus ojos se vuelven dos brasas amarillas.`;
+            Mía intenta correr, pero la niebla la atrapa por los tobillos. Su ropa se desgarra mientras su cuerpo se alarga de forma antinatural, su rostro se borra bajo un velo de pelo negro y mugriento, convirtiéndose en una figura altísima y espectral.`;
         },
-        opciones: [{ texto: "No apartar la vista de la pantalla...", destino: "la_transformacion_aullido", efecto: "aullido_fuerte" }]
+        opciones: [{ texto: "La cámara cae al barro...", destino: "la_transformacion_mateo" }]
+    },
+
+    la_transformacion_mateo: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap2_manana_tensa.mp3",
+        texto: `Yara suelta la cámara. El dispositivo cae al fango, apuntando en un ángulo torcido hacia Mateo. El porteñito de Palermo ya no grita. Está en cuatro patas. Su mandíbula se disloca con un sonido húmedo, extendiéndose hacia adelante. Un pelaje oscuro y erizado brota de su espalda rasgando su camisa, mientras sus ojos se vuelven dos brasas amarillas.`,
+        opciones: [{ texto: "No apartar la vista...", destino: "la_transformacion_aullido", efecto: "aullido_fuerte" }]
     },
 
     la_transformacion_aullido: {
         nuevaPagina: false,
         continuacion: true,
         musica: "cap2_manana_tensa.mp3",
-        texto: () => `El último sonido de la transmisión es un aullido ensordecedor que hace vibrar el celular en tus manos y parece sacudir todo a tu alrededor, seguido de un corte abrupto a negro. En el centro de la pantalla aparece el cartel: <i>«Live Finalizado»</i>.<br><br>
+        texto: () => `El último sonido de la transmisión es un aullido ensordecedor que hace vibrar el celular en tus manos y parece sacudir todo a tu alrededor, seguido de un corte abrupto a negro.
+        <div class="widget-live-fin">LIVE FINALIZADO</div>
         Te quedás mirando tu propio reflejo en el vidrio apagado. Afuera todavía brilla el sol pesado de las cuatro de la tarde sobre la calle de tierra del barrio Aeroclub; pasa una moto y ladra un perro como cualquier martes de noviembre. Tu cabeza de ${p("sociólogo", "socióloga")} busca al instante la explicación lógica: tiene que ser un montaje viral, un truco de edición o inteligencia artificial para juntar seguidores. Pero el sonido húmedo de esa mandíbula, ese aullido que todavía te vibra en los oídos y el pánico real en los ojos de Yara antes de soltar el teléfono te dejaron un frío incómodo clavado en la nuca.`,
-        opciones: [{ texto: "Revisar las redes para ver si alguien más vio lo mismo", destino: "puente_martes_tarde" }]
+        opciones: [{ texto: "Revisar las redes", destino: "puente_martes_tarde" }]
     },
 
     puente_martes_tarde: {
         nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
         texto: `Abrís X y los grupos de WhatsApp con los dedos fríos, buscando alguna explicación. La cuenta del «Colectivo Tierra Roja» desapareció en cuestión de minutos, pero varios usuarios ya resubieron el recorte final del vivo. La mitad de los comentarios se ríe diciendo que es publicidad berreta para una película de terror misionera hecha con IA; la otra mitad son vecinos de San Ignacio y Gobernador Roca subiendo audios y preguntando por qué acaban de pasar camionetas de Gendarmería y dos ambulancias a toda velocidad rumbo a las ruinas.<br><br>
         El resto de la tarde se arrastra lento entre la rutina de la casa y alguna mirada de reojo al celular, esperando una confirmación oficial que nunca llega. A medida que cae el sol, el cielo de Posadas se cierra por completo y el viento húmedo de noviembre trae el olor inconfundible de una tormenta grande.`,
         opciones: [
             {
-                texto: "Dejar caer la noche del martes",
+                texto: "Dejar caer la noche",
                 destino: () => stats.vinculo === "soltero" ? "noche_martes_soltero" : "noche_martes_pareja"
             }
         ]
@@ -550,17 +582,19 @@ Object.assign(escenas, {
 
     noche_martes_soltero: {
         nuevaPagina: true,
+        musica: "cap1_lluvia_tension.mp3",
         accion: () => {
             aplicarUnaVez("noche_martes_soltero", () => { stats.estrategia += 5; });
         },
         texto: () => `<b>Martes, 23:10 hs.</b><br><br>
         Ya entrada la noche, la lluvia golpea con furia el techo de chapa y el silencio de tu casa contrasta violentamente con el aullido que todavía te retumba en la cabeza. Vas a la cocina, te servís un vaso de agua helada y te apoyás en la mesada, mirando por la ventana hacia las calles oscuras y embarradas del Aeroclub. Estás ${p("solo", "sola")}. No hay nadie a quien contarle lo que viste a la siesta sin sonar como ${p("un loco", "una loca")}.<br><br>
         La noche transcurre en un insomnio intermitente, entre el ruido del temporal y las imágenes de esos ojos amarillos brillando en la oscuridad. Mañana a la tarde te espera un viaje relámpago en colectivo a Montecarlo por un trámite laboral que no pudiste postergar.`,
-        opciones: [{ texto: "Miércoles por la noche. Ruta Nacional 12...", destino: "miercoles_viaje" }]
+        opciones: [{ texto: "Miércoles por la noche...", destino: "cap1_portada" }]
     },
 
     noche_martes_pareja: {
         nuevaPagina: true,
+        musica: "cap1_lluvia_tension.mp3",
         accion: () => {
             aplicarUnaVez("noche_martes_pareja", () => { stats.moral += 10; });
         },
@@ -580,16 +614,32 @@ Object.assign(escenas, {
             ${respuestaPareja}<br><br>
             Bajo las sábanas, la tensión de la tarde cede paso a otra clase de urgencia. El miedo sordo a lo desconocido siempre despierta las ganas de aferrarse a lo vivo. Los besos empiezan lentos, buscando consuelo, pero enseguida se vuelven intensos, transpirados por la humedad misionera mientras el temporal golpea afuera. Es la calma íntima antes de salir a la ruta: mañana a la tarde te espera un viaje relámpago en colectivo a Montecarlo por un trámite familiar que no pudiste postergar.`;
         },
-        opciones: [{ texto: "Miércoles por la noche. Ruta Nacional 12...", destino: "miercoles_viaje" }]
+        opciones: [{ texto: "Miércoles por la noche...", destino: "cap1_portada" }]
     }
 });
 
 // ============================================================================
-// BLOQUE 2: PRÓLOGO II (MIÉRCOLES EN EL ALCÁZAR) E INICIO DEL CAPÍTULO I
+// BLOQUE 2: CAPÍTULO I (LA RUTA CERRADA) Y ARRANQUE DEL CAPÍTULO II (AULA 504)
 // ============================================================================
 Object.assign(escenas, {
+    cap1_portada: {
+        nuevaPagina: true,
+        animarOpciones: true,
+        musica: "cap1_lluvia_tension.mp3",
+        texto: `<div class="pantalla-capitulo">
+            <div class="cap-etiqueta">CAPÍTULO I</div>
+            <h2 class="cap-titulo">LA RUTA CERRADA</h2>
+            <div class="cap-epigrafe">
+                «El hombre abre un hilo de camino y cree haber vencido al monte; basta una sola noche de lluvia para recordar quién gobierna en verdad esta tierra».
+            </div>
+            <div class="cap-fuente">— Crónicas de las Misiones, siglo XVII.</div>
+        </div>`,
+        opciones: [{ texto: "CONTINUAR", destino: "miercoles_viaje" }]
+    },
+
     miercoles_viaje: {
         nuevaPagina: true,
+        musica: "cap1_lluvia_tension.mp3",
         texto: `<b>Miércoles, 21:15 hs. Ruta Nacional 12, acceso a El Alcázar.</b><br><br>
         Saliste de Posadas a última hora de la tarde bajo un cielo plomizo que se vino abajo apenas pasaste Candelaria. El colectivo avanza a paso de hombre entre cortinas de agua, rumbo a Montecarlo, cuando el chofer pisa el freno con un soplido neumático largo y enciende las balizas.<br><br>
         Están justo en la entrada de <b>El Alcázar</b>. Adelante, una pared de luces rojas bloquea la ruta. Nadie explica nada. Desde la cabina apenas se escucha la estática nerviosa de una radio VHF y el murmullo impaciente de los pasajeros que empiezan a pararse en el pasillo. El chofer abre la puerta delantera para estirar las piernas y hablar con un camionero; varios bajan detrás de él, buscando aire o señal, sin comprender del todo qué es lo que detuvo el camino.<br><br>
@@ -603,14 +653,21 @@ Object.assign(escenas, {
         musica: "cap2_noche_silencio.mp3",
         texto: () => `Como si alguien hubiera cerrado una canilla en el cielo, la lluvia da una tregua exacta de cinco minutos. Quedás ${p("parado", "parada")} sobre la banquina húmeda, justo en el acceso al pueblo, sintiendo el vapor tibio que sube del asfalto mojado y el olor denso de la tierra colorada removida.<br><br>
         A cincuenta metros, un cordón de gendarmes corta la mano hacia el norte. Están visiblemente nerviosos: se gritan indicaciones cortas entre sí, acomodan las correas de las escopetas largas y barren con sus linternas no tanto los autos, sino los costados del camino. A ambos lados del asfalto se levanta una muralla negra, compacta e impenetrable de árboles, tacuaras y yuyos altos que hierve con el zumbido de millones de bichos de la noche.<br><br>
-        La oscuridad aquí no es simplemente falta de luz: parece una boca abierta que se traga todo. Lo único que corta ese negro cerrado son los haces nerviosos de las linternas de Gendarmería, las luces bajas de algún que otro auto particular al que, tras un breve intercambio tenso, dejan continuar hacia el norte, y los faros altos de los colectivos y camiones maniobrando con torpeza en el barro para pegar la vuelta —unos desviándose hacia Dos de Mayo, otros emprendiendo el regreso forzado hacia Posadas—.<br><br>
-        Mirás esa pared de vegetación y te cae encima, de golpe, el peso antiguo de la historia misionera. Sentís lo diminuto que es este hilo de asfalto frente a la inmensidad del monte que lo tapa todo y lo devora todo en cuanto el hombre da un paso atrás. El miedo verdadero no nace de lo que ves, sino de la impotencia absoluta de no poder ver, de no conocer qué respira a diez metros detrás de la primera fila de árboles.<br><br>
+        La oscuridad aquí no es simplemente falta de luz: parece una boca abierta que se traga todo. Lo único que corta ese negro cerrado son los haces nerviosos de las linternas de Gendarmería, las luces bajas de algún que otro auto particular al que, tras un breve intercambio tenso, dejan continuar hacia el norte, y los faros altos de los colectivos y camiones maniobrando con torpeza en el barro para pegar la vuelta —unos desviándose hacia Dos de Mayo, otros emprendiendo el regreso forzado hacia Posadas—.`,
+        opciones: [{ texto: "Clavar la vista en la boca negra del monte...", destino: "miercoles_viaje_ruidos" }]
+    },
+
+    miercoles_viaje_ruidos: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap2_noche_silencio.mp3",
+        texto: `Mirás esa pared de vegetación y te cae encima, de golpe, el peso antiguo de la historia misionera. Sentís lo diminuto que es este hilo de asfalto frente a la inmensidad del monte que lo tapa todo y lo devora todo en cuanto el hombre da un paso atrás. El miedo verdadero no nace de lo que ves, sino de la impotencia absoluta de no poder ver, de no conocer qué respira a diez metros detrás de la primera fila de árboles.<br><br>
         Entonces, aprovechando la pausa del aguacero, llegan los ruidos desde adentro de la espesura. Ramas gruesas que se quiebran sin viento. Un arrastre pesado entre la maleza húmeda. Y, más lejos pero inconfundible, un sonido gutural, roto y prolongado que no se parece a ningún animal que conozcas y que te devuelve, intacto, el eco de aquel último aullido de la transmisión del martes. Tu cabeza intenta ponerle forma, imaginar qué garganta puede producir algo así en medio de la noche cerrada, y no puede.<br><br>
         En la pantalla de tu celular todavía titila el 4G. Los grupos de WhatsApp empiezan a llenarse de audios confusos de vecinos de la zona hablando de animales sueltos y cortes en los caminos vecinales. Tenés apenas un par de minutos antes de que el cielo vuelva a abrirse.`,
         opciones: () => {
             let botones = [
                 {
-                    texto: "Caminar unos metros hacia el cordón y encarar a uno de los gendarmes para exigirle que diga por qué cortaron el paso hacia Montecarlo.",
+                    texto: "Encarar a un gendarme y exigir respuestas",
                     destino: "miercoles_reaccion_gendarme",
                     accion: () => {
                         aplicarUnaVez("miercoles_reaccion", () => {
@@ -621,7 +678,7 @@ Object.assign(escenas, {
                     }
                 },
                 {
-                    texto: "Quedarte inmóvil al borde del asfalto, sin despegar la vista de la boca negra del monte, tratando de calcular de dónde vienen esos ruidos.",
+                    texto: "Vigilar en silencio la boca negra del monte",
                     destino: "miercoles_reaccion_monte",
                     accion: () => {
                         aplicarUnaVez("miercoles_reaccion", () => {
@@ -634,7 +691,7 @@ Object.assign(escenas, {
 
             if (stats.vinculo === "familia" || stats.vinculo === "pareja") {
                 botones.push({
-                    texto: `Apartarte un paso del murmullo de los pasajeros para mandarle un mensaje a ${stats.nom_pareja} avisando que el micro quedó frenado en el retén de El Alcázar.`,
+                    texto: `Mandarle un WhatsApp a ${stats.nom_pareja}`,
                     destino: "miercoles_reaccion_mensaje",
                     accion: () => {
                         aplicarUnaVez("miercoles_reaccion", () => {
@@ -651,6 +708,7 @@ Object.assign(escenas, {
 
     miercoles_reaccion_gendarme: {
         nuevaPagina: false,
+        musica: "cap1_lluvia_tension.mp3",
         texto: () => `Te acercás al borde de las balizas. El gendarme más cercano, un pibe joven con el impermeable chorreando agua, se sobresalta al sentir tus pasos y gira el haz de su linterna apenas por debajo de tus ojos.<br><br>
         —¿Qué pasa más adelante, oficial? —le preguntás con la voz firme—. Necesito llegar a Montecarlo esta noche, ¿se cortó el puente o hubo un accidente?<br><br>
         El tipo no te mira a vos: mira por encima de tu hombro hacia la línea negra de los árboles. Tiene la mandíbula apretada.<br><br>
@@ -661,6 +719,7 @@ Object.assign(escenas, {
 
     miercoles_reaccion_monte: {
         nuevaPagina: false,
+        musica: "cap1_lluvia_tension.mp3",
         accion: () => {
             if (stats.linaje === "Fe" || stats.linaje === "Renegado") {
                 aplicarUnaVez("miercoles_monte_oculto", () => { stats.estrategia += 5; });
@@ -680,7 +739,12 @@ Object.assign(escenas, {
 
     miercoles_reaccion_mensaje: {
         nuevaPagina: false,
-        texto: () => `Sacás el teléfono con los dedos entumecidos y escribís rápido, dándole la espalda al viento húmedo que vuelve a traer olor a tormenta: <i>«Nos frenaron en la entrada de El Alcázar. Gendarmería cortó la 12 y vi varios micros pegando la vuelta. No nos explican nada. Cerrá bien todo por las dudas; te aviso apenas sepa si seguimos o volvemos»</i>.<br><br>
+        musica: "cap1_lluvia_tension.mp3",
+        texto: () => `Sacás el teléfono con los dedos entumecidos y escribís rápido, dándole la espalda al viento húmedo que vuelve a traer olor a tormenta:
+        <div class="widget-whatsapp">
+            Nos frenaron en la entrada de El Alcázar. Gendarmería cortó la 12 y vi varios micros pegando la vuelta. No nos explican nada. Cerrá bien todo por las dudas; te aviso apenas sepa si seguimos o volvemos.
+            <div class="widget-whatsapp-pie">21:18 <span class="tilde-azul">✓✓</span></div>
+        </div>
         El doble tilde azul aparece al instante. <b>${stats.nom_pareja}</b> te contesta enseguida con un audio corto donde se escucha la lluvia repiqueteando en el techo de casa: te pide que te cuides y que le avises apenas sepas qué deciden hacer. Saber que las comunicaciones siguen intactas te afloja apenas el nudo del pecho, aunque la incomodidad de quedar ${p("varado", "varada")} a mitad de camino en plena noche te pesa en la nuca.<br><br>
         No alcanzás a guardar el celular cuando el chofer toca dos bocinazos secos y los gendarmes empiezan a apurar a los gritos a toda la gente de la banquina para que suban de inmediato: el colectivo tiene orden de pegar la vuelta a Posadas. La lluvia vuelve a desplomarse con furia mientras las puertas neumáticas se cierran a tu espalda.`,
         opciones: [{ texto: "Emprender el regreso forzado a Posadas", destino: "jueves_antesala" }]
@@ -688,6 +752,17 @@ Object.assign(escenas, {
 
     jueves_antesala: {
         nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
+        texto: `<b>Jueves, 18:10 hs. Barrio Aeroclub, Posadas.</b><br><br>
+        El colectivo maniobró a duras penas en la banquina embarrada de El Alcázar y pegó la vuelta hacia el sur. Entraste a tu casa pasada la una de la madrugada con esa incomodidad sorda de los viajes truncos: no llegaste a Montecarlo, no pudiste resolver lo que tenías pendiente y nadie te dio una sola explicación coherente. Al pasar de regreso frente a San Ignacio, la terminal estaba a oscuras y el acceso al pueblo bloqueado por un anillo de balizas azules.<br><br>
+        El resto del jueves en Posadas fue una olla a presión. Desde temprano, el zumbido de helicópteros de Gendarmería y Prefectura cortando el cielo sobre el Paraná no se detuvo. Las sirenas de las ambulancias resonaron durante toda la siesta por la avenida Quaranta y el centro. A las 14:00, el gobierno provincial difundió un comunicado tibio hablando de «un brote aislado de un virus rábico agresivo en la zona centro-sur» y pidiendo calma a la población. Nadie suspendió las clases. Nadie cerró los comercios.`,
+        opciones: [{ texto: "Prepararte para ir al Montoya", destino: "jueves_mochila" }]
+    },
+
+    jueves_mochila: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap2_manana_tensa.mp3",
         texto: () => {
             let despedida = "";
             if (stats.vinculo === "familia") {
@@ -696,16 +771,13 @@ Object.assign(escenas, {
                 despedida = `<br><br>Antes de cruzar la puerta, te despedís rápido de <b>${stats.nom_pareja}</b> con la promesa de volver apenas termine la clase. Te devuelve la mirada con esa inquietud silenciosa que hoy se respira en toda la ciudad.`;
             }
 
-            return `<b>Jueves, 18:10 hs. Barrio Aeroclub, Posadas.</b><br><br>
-            El colectivo maniobró a duras penas en la banquina embarrada de El Alcázar y pegó la vuelta hacia el sur. Entraste a tu casa pasada la una de la madrugada con esa incomodidad sorda de los viajes truncos: no llegaste a Montecarlo, no pudiste resolver lo que tenías pendiente y nadie te dio una sola explicación coherente. Al pasar de regreso frente a San Ignacio, la terminal estaba a oscuras y el acceso al pueblo bloqueado por un anillo de balizas azules.<br><br>
-            El resto del jueves en Posadas fue una olla a presión. Desde temprano, el zumbido de helicópteros de Gendarmería y Prefectura cortando el cielo sobre el Paraná no se detuvo. Las sirenas de las ambulancias resonaron durante toda la siesta por la avenida Quaranta y el centro. A las 14:00, el gobierno provincial difundió un comunicado tibio hablando de «un brote aislado de un virus rábico agresivo en la zona centro-sur» y pidiendo calma a la población. Nadie suspendió las clases. Nadie cerró los comercios.<br><br>
-            Ahora te ponés la campera para subirte a tu <b>Rouser P150</b> e ir a dar tu clase de Sociología en el Montoya. Las redes siguen activas, pero cada vez más saturadas de rumores y videos borrosos.${despedida}<br><br>
+            return `Ahora te ponés la campera para subirte a tu <b>Rouser P150</b> e ir a dar tu clase de Sociología en el Montoya. Las redes siguen activas, pero cada vez más saturadas de rumores y videos borrosos.${despedida}<br><br>
             Al agarrar tu mochila junto a la cocina, tu vista cae sobre la caja de herramientas y ese viejo <b>martillo con mango de goma</b>.`;
         },
         opciones: [
             {
-                texto: () => `Meter el martillo en el fondo de la mochila, por las dudas. Mejor pecar de ${p("paranoico", "paranoica")} que salir con las manos vacías.`,
-                destino: "prologo2_clase",
+                texto: "Meter el martillo en la mochila, por las dudas",
+                destino: "cap2_portada",
                 accion: () => {
                     aplicarUnaVez("decision_martillo", () => {
                         stats.martillo_en_mochila = true;
@@ -717,8 +789,8 @@ Object.assign(escenas, {
                 }
             },
             {
-                texto: () => `Dejar las herramientas ahí y guardar solo tus apuntes y el cargador del celular en la mochila. No vas a entrar ${p("armado", "armada")} a un instituto terciario por un rumor.`,
-                destino: "prologo2_clase",
+                texto: "Dejarlo ahí y llevar solo apuntes y cargador",
+                destino: "cap2_portada",
                 accion: () => {
                     aplicarUnaVez("decision_martillo", () => {
                         stats.martillo_en_mochila = false;
@@ -731,7 +803,22 @@ Object.assign(escenas, {
         ]
     },
 
-    // --- CAPÍTULO I: EL ESTALLIDO (JUEVES) ---
+    // --- CAPÍTULO II: AULA 504 (JUEVES) ---
+    cap2_portada: {
+        nuevaPagina: true,
+        animarOpciones: true,
+        musica: "cap2_manana_tensa.mp3",
+        texto: `<div class="pantalla-capitulo">
+            <div class="cap-etiqueta">CAPÍTULO II</div>
+            <h2 class="cap-titulo">AULA 504</h2>
+            <div class="cap-epigrafe">
+                «El mundo rara vez avisa antes de romperse; simplemente apaga la luz mientras seguimos fingiendo normalidad».
+            </div>
+            <div class="cap-fuente">— Posadas, jueves por la noche.</div>
+        </div>`,
+        opciones: [{ texto: "ENTRAR AL AULA", destino: "prologo2_clase" }]
+    },
+
     prologo2_clase: {
         nuevaPagina: true,
         musica: "cap2_manana_tensa.mp3",
@@ -740,23 +827,30 @@ Object.assign(escenas, {
                 ? `<br><br>Al volver hacia el escritorio docente, rozás con la pierna tu mochila apoyada contra la silla y sentís el peso frío del martillo adentro. Por un segundo te sentís ${p("ridículo", "ridícula")} por haberlo traído; un segundo después, mirás las caras tensas del salón y ya no te parece tan exagerado.`
                 : "";
 
-            return `<h2 style='text-align:center; font-family:Cinzel, serif; color:#c4995c;'>CAPÍTULO I<br><span style='font-size:1.2rem; color:#a36b6b;'>EL ESTALLIDO</span></h2>
-            <b>Jueves, 19:30 hs. 5° piso, Aula 504 — Instituto Superior Antonio Ruiz de Montoya, Posadas.</b><br><br>
+            return `<b>Jueves, 19:30 hs. 5° piso, Aula 504 — Instituto Superior Antonio Ruiz de Montoya, Posadas.</b><br><br>
             Es casi irónico estar frente al pizarrón explicando exactamente por qué nadie se quedó en su casa hoy.<br><br>
             —El ser humano sigue yendo a trabajar aunque el mundo arda —les decís a tus alumnos, caminando entre los bancos—. A menos que la interrupción del sistema sea física, drástica y violenta, la maquinaria de la subsistencia diaria nos obliga a fingir normalidad para poder pagar las cuentas.${notaMartillo}<br><br>
             Casi nadie está tomando apuntes. Todavía hay señal y las pantallas iluminan la mitad de los rostros mientras actualizan X y los grupos de WhatsApp.<br><br>
-            Cerca de la puerta está <b>Enzo</b>, un alumno robusto del interior que vive en el albergue del campus y cursa de noche después de laburar todo el día en obra; tiene todavía polvo seco en las zapatillas y mira de reojo hacia el pasillo cada vez que una sirena sube desde la calle. En el fondo, <b>Sofía</b> —la alumna callada que también vino del interior y alquila una pieza en el centro— mantiene su mochila grande apoyada sobre las rodillas, con los cierres cerrados, como si presintiera algo. Recostado contra la pared, <b>Damián</b>, más grande que el resto y de gesto frío, hace girar un encendedor descartable entre los dedos y murmura por lo bajo que el rectorado tendría que haber suspendido las clases al mediodía.<br><br>
-            En la primera fila, <b>Milagros</b> tiene los nudillos blancos apretando el teléfono. Levanta la vista hacia vos con la voz temblorosa y gira la pantalla para mostrarte un video que le acaban de reenviar por WhatsApp.<br><br>
-            —Profe... mirá esto —susurra—. Acaban de cortar la Costanera. Dicen que hay gente atacando a los policías a mordiscones cerca de la bajada vieja.`;
+            Cerca de la puerta está <b>Enzo</b>, un alumno robusto del interior que vive en el albergue del campus y cursa de noche después de laburar todo el día en obra; tiene todavía polvo seco en las zapatillas y mira de reojo hacia el pasillo cada vez que una sirena sube desde la calle. En el fondo, <b>Sofía</b> —la alumna callada que también vino del interior y alquila una pieza en el centro— mantiene su mochila grande apoyada sobre las rodillas, con los cierres cerrados, como si presintiera algo. Recostado contra la pared, <b>Damián</b>, más grande que el resto y de gesto frío, hace girar un encendedor descartable entre los dedos y murmura por lo bajo que el rectorado tendría que haber suspendido las clases al mediodía.`;
         },
-        opciones: [{ texto: "Acercarte a mirar el video de Milagros", destino: "prologo2_apagon" }]
+        opciones: [{ texto: "Mirar a Milagros en la primera fila", destino: "prologo2_video" }]
+    },
+
+    prologo2_video: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap2_manana_tensa.mp3",
+        texto: `En la primera fila, <b>Milagros</b> tiene los nudillos blancos apretando el teléfono. Levanta la vista hacia vos con la voz temblorosa y gira la pantalla para mostrarte un video que le acaban de reenviar por WhatsApp.<br><br>
+        —Profe... mirá esto —susurra—. Acaban de cortar la Costanera. Dicen que hay gente atacando a los policías a mordiscones cerca de la bajada vieja.`,
+        opciones: [{ texto: "Acercarte a mirar la pantalla", destino: "prologo2_apagon" }]
     },
 
     prologo2_apagon: {
         nuevaPagina: false,
         continuacion: true,
         musica: "SILENCIO",
-        texto: `Antes de que puedas responderle, las luces fluorescentes del aula parpadean dos veces y se apagan por completo. El zumbido de los aires acondicionados muere de golpe, dejando un silencio sepulcral que dura exactamente tres segundos. Al instante, en media docena de pantallas encendidas las barritas de señal desaparecen de golpe y los mensajes quedan clavados en el relojito gris: las antenas acaban de caer.`,
+        texto: `Antes de que puedas responderle, las luces fluorescentes del aula parpadean dos veces y se apagan por completo. El zumbido de los aires acondicionados muere de golpe, dejando un silencio sepulcral que dura exactamente tres segundos. Al instante, en media docena de pantallas encendidas las barritas de señal desaparecen de golpe y los mensajes quedan clavados en el relojito gris: las antenas acaban de caer.
+        <div class="widget-senal"><span>4G ▁ ▂ ▄ ▆</span><span class="estado-caido">✕ SIN SERVICIO</span></div>`,
         opciones: [{ texto: "Contener la respiración en la oscuridad...", destino: "prologo2_estallido", efecto: "grito_montoya" }]
     },
 
@@ -768,8 +862,8 @@ Object.assign(escenas, {
         No tenés idea de cómo lograron meterse, pero el brote ya no está en San Ignacio. Ya está adentro del instituto. Y están subiendo.<br><br>
         Treinta pares de ojos te clavan la mirada, paralizados. Sos la autoridad en el aula. Tenés fracciones de segundo para decidir.`,
         opciones: [
-            { texto: "«¡Cierren la puerta y armen una barricada con los bancos!»", destino: "barricada_aula" },
-            { texto: "«¡Dejen los apuntes, agarren solo lo indispensable y salimos por las escaleras antes de que suban!»", destino: "huida_grupo" },
+            { texto: "«¡Cierren la puerta y armen una barricada!»", destino: "barricada_aula" },
+            { texto: "«¡Agarren lo justo y bajamos en grupo!»", destino: "huida_grupo" },
             {
                 texto: () => {
                     if (stats.vinculo === "soltero") return "Salir en silencio. La masa es una trampa.";
@@ -783,11 +877,12 @@ Object.assign(escenas, {
 });
 
 // ============================================================================
-// BLOQUE 3: RAMA 1 — EL ESCAPE SOLITARIO (COMPLETA)
+// BLOQUE 3: RAMA 1 — EL ESCAPE SOLITARIO + PORTADAS CAPÍTULO III Y IV
 // ============================================================================
 Object.assign(escenas, {
     huir_solo: {
         nuevaPagina: true,
+        musica: "cap1_caos_montoya.mp3",
         texto: () => {
             let logicaVinculo = "";
             if (stats.vinculo === "familia") {
@@ -800,18 +895,25 @@ Object.assign(escenas, {
 
             return `La masa es una trampa. Cualquier libro de sociología del comportamiento te lo confirma, y no estás ${p("dispuesto", "dispuesta")} a morir por la inercia institucional.<br><br>
             ${logicaVinculo}<br><br>
-            Manoteás tu mochila del respaldo de la silla y te deslizás por la puerta antes de que los alumnos entiendan qué está pasando. Bajás los cinco pisos de a tres escalones, el corazón latiéndote en las sienes. Tu único objetivo es salir, llegar a la calle y arrancar tu moto.<br><br>
-            Llegás a la planta baja. Las luces de emergencia tiñen todo de rojo. Corrés hacia la salida principal sobre Ayacucho, pero te frenás en seco. Sin luz, los molinetes a la altura de la cintura están bloqueados eléctricamente.<br><br>
-            Están bajos. Podrías saltarlos apoyando una mano, pero si hacés ruido al caer del otro lado o tus zapatos golpean el metal, el eco en el pasillo llamará a lo que sea que esté destrozando la puerta de blindex que da a la calle. Al lado de los molinetes, en la penumbra de la garita, ves movimiento.`;
+            Manoteás tu mochila del respaldo de la silla y te deslizás por la puerta antes de que los alumnos entiendan qué está pasando. Bajás los cinco pisos de a tres escalones, el corazón latiéndote en las sienes. Tu único objetivo es salir, llegar a la calle y arrancar tu moto.`;
         },
+        opciones: [{ texto: "Llegar a planta baja", destino: "huir_solo_molinetes" }]
+    },
+
+    huir_solo_molinetes: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap1_caos_montoya.mp3",
+        texto: `Llegás a la planta baja. Las luces de emergencia tiñen todo de rojo. Corrés hacia la salida principal sobre Ayacucho, pero te frenás en seco. Sin luz, los molinetes a la altura de la cintura están bloqueados eléctricamente.<br><br>
+        Están bajos. Podrías saltarlos apoyando una mano, pero si hacés ruido al caer del otro lado o tus zapatos golpean el metal, el eco en el pasillo llamará a lo que sea que esté destrozando la puerta de blindex que da a la calle. Al lado de los molinetes, en la penumbra de la garita, ves movimiento.`,
         opciones: [
             {
-                texto: "Tomar impulso y saltar los molinetes rápidamente. No hay tiempo que perder.",
+                texto: "Saltar los molinetes a toda velocidad",
                 destino: () => (stats.linaje === "Renegado" || stats.linaje === "Superviviente" || stats.agilidad >= 15) ? "salto_exitoso" : "salto_fallido",
                 accion: () => { stats.temerario += 1; }
             },
             {
-                texto: "Mantener la calma, frenar y acercarse a la garita en las sombras.",
+                texto: "Frenar y acercarte a la garita en silencio",
                 destino: "esperar_fernando",
                 accion: () => { stats.prudente += 1; }
             }
@@ -824,22 +926,24 @@ Object.assign(escenas, {
         texto: `Calculás mal la adrenalina. Al apoyar la mano para pivotar sobre el caño del molinete, la transpiración te traiciona. Tu pie impacta de lleno contra el metal con un golpe seco que reverbera por todo el pasillo.<br><br>
         Perdés el equilibrio y caés pesadamente del otro lado. Antes de que puedas ponerte de pie, la puerta de blindex de la entrada estalla en pedazos.<br><br>
         Una figura deforme, consumida por la rabia, entra corriendo en cuatro patas. Es demasiado rápida. No te da tiempo ni a levantar los brazos. Sus fauces se cierran directamente sobre tu garganta, ahogando tu grito en sangre.`,
-        opciones: [{ texto: "«Si tan solo pudieras volver el tiempo atrás...»", destino: "huir_solo" }]
+        opciones: [{ texto: "«Si tan solo pudieras volver el tiempo atrás...»", destino: "huir_solo_molinetes" }]
     },
 
     salto_exitoso: {
         nuevaPagina: true,
+        musica: "cap1_caos_montoya.mp3",
         accion: () => {
             stats.fernando_estado = "desconocido";
             aplicarUnaVez("salto_exitoso", () => { stats.agilidad += 5; });
         },
         texto: `La memoria de tu sangre actúa por vos. Apoyás una sola mano en el caño y pasás las piernas por encima del molinete con una fluidez casi fantasmal. Aterrizás sobre las puntas de los pies, sin hacer un solo ruido, absorbiendo el impacto con las rodillas flexionadas.<br><br>
         Te deslizás rápidamente hacia la puerta manual que da a Ayacucho y salís a la noche de Posadas, fundiéndote con la penumbra.`,
-        opciones: [{ texto: "Salir a la calle.", destino: "calle_ayacucho" }]
+        opciones: [{ texto: "Salir a calle Ayacucho", destino: "cap3_portada" }]
     },
 
     esperar_fernando: {
         nuevaPagina: true,
+        musica: "cap1_caos_montoya.mp3",
         accion: () => {
             aplicarUnaVez("esperar_fernando", () => {
                 if (stats.linaje === "Fe" || stats.linaje === "Miliciano") {
@@ -865,18 +969,40 @@ Object.assign(escenas, {
             —Que Dios te guarde, profe. No hagas ruido —te dice, con un hilo de voz.<br><br>
             ${logicaFernando}`;
         },
-        opciones: [{ texto: "Salir a la calle Ayacucho.", destino: "calle_ayacucho" }]
+        opciones: [{ texto: "Salir a calle Ayacucho", destino: "cap3_portada" }]
+    },
+
+    // --- CAPÍTULO III: POSADAS EN LLAMAS (PORTADA COMPARTIDA) ---
+    cap3_portada: {
+        nuevaPagina: true,
+        animarOpciones: true,
+        musica: "cap1_escape_posadas.mp3",
+        texto: `<div class="pantalla-capitulo">
+            <div class="cap-etiqueta">CAPÍTULO III</div>
+            <h2 class="cap-titulo">POSADAS EN LLAMAS</h2>
+            <div class="cap-epigrafe">
+                «Cinco segundos bastan para que el vecino deje de ser humano. Si te cruza uno solo, mutás; si te acorralan en manada, sos comida».
+            </div>
+            <div class="cap-fuente">— Microcentro de Posadas, jueves por la noche.</div>
+        </div>`,
+        opciones: [
+            {
+                texto: "SALIR A LA CALLE",
+                destino: () => (stats.origen_patio === "rama2" || stats.origen_patio === "rama3") ? "calle_con_grupo" : "calle_ayacucho"
+            }
+        ]
     },
 
     calle_ayacucho: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: `Salís a la vereda de Ayacucho. El aire huele a asfalto quemado y sangre de metal. Y ahí lo ves. Justo frente al instituto, un inspector de tránsito yace destrozado sobre el cordón. Arrodillada sobre él, devorando su garganta, hay una figura esquelética, consumida por una rabia salvaje.<br><br>
         Estás en la puerta del ISARM. A tu izquierda, la calle Córdoba. A tu derecha, la calle La Rioja, donde doblás y a pocos metros está el estacionamiento del SEM con tu moto. Frente a vos, cruzando Ayacucho, se abre la oscura entrada de la <b>Galería Vía del Sol</b>. Sabés que atravesando esa galería podés salir a la calle San Lorenzo y La Rioja, justo donde está la <b>Axion</b>. Una estación de servicio significa combustible, herramientas pesadas y tal vez un refugio improvisado.<br><br>
         El monstruo de tránsito está concentrado en su festín.`,
         opciones: [
-            { texto: "Correr a lo kamikaze directo hacia la plaza, esquivando el peligro.", destino: "muerte_plaza" },
-            { texto: "Bordear la pared hacia la derecha (La Rioja) para llegar a las motos en sigilo.", destino: "sigilo_motos" },
-            { texto: "Cruzar Ayacucho directo y meterte en la Galería Vía del Sol.", destino: "galeria_via_del_sol" }
+            { texto: "Correr directo hacia la plaza", destino: "muerte_plaza" },
+            { texto: "Bordear la pared hacia La Rioja (sigilo)", destino: "sigilo_motos" },
+            { texto: "Cruzar y meterte en la Galería Vía del Sol", destino: "galeria_via_del_sol" }
         ]
     },
 
@@ -892,6 +1018,7 @@ Object.assign(escenas, {
     // --- SUB-RAMA 1A: GALERÍA VÍA DEL SOL Y ESTACIÓN AXION ---
     galeria_via_del_sol: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: () => {
             let estadoArma = stats.martillo_en_mochila
                 ? `El martillo sigue en el fondo de tu mochila cerrada; no tenés tiempo de abrir el cierre ni te serviría contra tres a la vez.`
@@ -902,9 +1029,9 @@ Object.assign(escenas, {
             ${estadoArma} Solo tenés segundos antes de que te huelan en la oscuridad.`;
         },
         opciones: [
-            { texto: "Zambullirte en un hueco ciego y oscuro, rogando que pasen de largo.", destino: "galeria_esconderse" },
-            { texto: "Agarrar un cesto de basura de metal e ir al choque directo.", destino: "galeria_pelear" },
-            { texto: "Patear la vidriera astillada e intentar trepar hacia los conductos.", destino: "galeria_huir_local" }
+            { texto: "Zambullirte en un hueco oscuro en silencio", destino: "galeria_esconderse" },
+            { texto: "Agarrar un cesto de metal e ir al choque", destino: "galeria_pelear" },
+            { texto: "Patear una vidriera y trepar a los conductos", destino: "galeria_huir_local" }
         ]
     },
 
@@ -924,13 +1051,15 @@ Object.assign(escenas, {
 
     galeria_esconderse: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: () => `Te pegás contra la persiana en la oscuridad total. De repente, una mano humana te agarra del cuello de la camisa desde las sombras y te arrastra hacia adentro de un local. Es el <b>viejo relojero</b> de la galería; trabaja hace treinta años justo enfrente del Montoya, te cruza todas las tardes en la vereda y más de una vez le llevaste tu reloj a cambiar la pila. Te tapa la boca mientras las bestias pasan de largo corriendo.<br><br>
         —«Quedate ${p("quieto", "quieta")}, profe... no respires» —susurra con el pecho agitado. Estás a salvo, y sobre su mostrador hay herramientas pesadas.`,
-        opciones: [{ texto: "Agradecer al relojero y buscar un arma.", destino: "buscar_arma_galeria" }]
+        opciones: [{ texto: "Seguir al relojero y buscar un arma", destino: "buscar_arma_galeria" }]
     },
 
     buscar_arma_galeria: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: () => `—Gracias —lográs balbucear, respirando ${p("agitado", "agitada")}.<br><br>
         El viejo relojero de la Vía del Sol no dice nada. Pone el dedo índice sobre sus labios pidiendo silencio y te hace señas para que lo sigas. Pasan detrás de los mostradores de vidrio llenos de relojes Casio juntando polvo.<br><br>
         Llegan a la parte trasera del local. Hay una pared de durlock astillada y una puerta de servicio clausurada con un candado oxidado.<br><br>
@@ -938,7 +1067,7 @@ Object.assign(escenas, {
         Sobre la mesa de trabajo hay dos opciones claras.`,
         opciones: [
             {
-                texto: "Agarrar la Llave Inglesa de acero macizo.",
+                texto: "Agarrar la llave inglesa de acero macizo",
                 destino: "refugio_axion",
                 accion: () => {
                     aplicarUnaVez("arma_galeria", () => {
@@ -949,7 +1078,7 @@ Object.assign(escenas, {
                 }
             },
             {
-                texto: "Agarrar el Destornillador Phillips largo.",
+                texto: "Agarrar el destornillador Phillips largo",
                 destino: "refugio_axion",
                 accion: () => {
                     aplicarUnaVez("arma_galeria", () => {
@@ -969,14 +1098,23 @@ Object.assign(escenas, {
                 ? `Vos vas directo a las persianas, las cerrás del todo y las trabás cruzando unos exhibidores de aceite pesados.`
                 : `Vos bajás las persianas de golpe y, haciendo palanca junto con el relojero, arrastran un par de exhibidores de aceite pesados para trabarlas por dentro.`;
 
+            return `Con un par de golpes secos y precisos sobre la cerradura y la junta del durlock, logran hacer palanca. La chapa cede con un gemido sordo. El relojero pasa primero, y vos lo seguís, cayendo directamente en el pasillo trasero del minimercado <b>Spot!</b>.<br><br>
+            El Spot! de la Axion es un escenario fantasma. Las persianas metálicas que dan a la calle La Rioja están bajas hasta la mitad, completamente abolladas por fuera. Los vidrios están estallados. Evidentemente, cuando empezó el caos, una multitud intentó entrar, pero al no encontrar nada ni a nadie adentro, la horda siguió de largo.<br><br>
+            Hay góndolas tiradas y paquetes de galletitas aplastados. El relojero se apoya contra el mostrador, agotado, agarrándose el pecho. ${cierrePersianas} El relojero se deja caer en el suelo respirando hondo. Están atrincherados.`;
+        },
+        opciones: [{ texto: "Tomar agua y pensar en tu casa", destino: "refugio_axion_plan" }]
+    },
+
+    refugio_axion_plan: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap2_manana_tensa.mp3",
+        texto: () => {
             let logicaAxion = (stats.vinculo === "familia" || stats.vinculo === "pareja")
                 ? `No podés quedarte en esta estación de servicio. Tu familia está en esa casa de madera, expuesta. Cada segundo que pasás acá es un segundo que ellos están en peligro.`
                 : `Estar acá te da tiempo para pensar. La casa de madera es tu único refugio real a largo plazo, pero necesitás fortificarla urgentemente si planeás sobrevivir al apocalipsis.`;
 
-            return `Con un par de golpes secos y precisos sobre la cerradura y la junta del durlock, logran hacer palanca. La chapa cede con un gemido sordo. El relojero pasa primero, y vos lo seguís, cayendo directamente en el pasillo trasero del minimercado <b>Spot!</b>.<br><br>
-            El Spot! de la Axion es un escenario fantasma. Las persianas metálicas que dan a la calle La Rioja están bajas hasta la mitad, completamente abolladas por fuera. Los vidrios están estallados. Evidentemente, cuando empezó el caos, una multitud intentó entrar, pero al no encontrar nada ni a nadie adentro, la horda siguió de largo.<br><br>
-            Hay góndolas tiradas y paquetes de galletitas aplastados. El relojero se apoya contra el mostrador, agotado, agarrándose el pecho. ${cierrePersianas} El relojero se deja caer en el suelo respirando hondo. Están atrincherados.<br><br>
-            Agarrás una botella de agua del piso y te la tomás de un trago, sintiendo el sudor frío en la frente. El refugio es táctico, pero tu mente viaja inmediatamente al barrio Aeroclub.<br><br>
+            return `Agarrás una botella de agua del piso y te la tomás de un trago, sintiendo el sudor frío en la frente. El refugio es táctico, pero tu mente viaja inmediatamente al barrio Aeroclub.<br><br>
             Tenés una casa prefabricada de madera allá. Una estructura vulnerable. Hace tiempo que deberías haber levantado el muro perimetral de 2 metros de alto por 30x35 de fondo, pero no tenías plata. Ahora, entendés de golpe que la plata ya no existe y que recolectar ladrillos y cemento en las próximas horas será cuestión de vida o muerte.<br><br>
             ${logicaAxion}<br><br>
             El relojero te mira desde el piso.<br>
@@ -985,17 +1123,17 @@ Object.assign(escenas, {
         },
         opciones: [
             {
-                texto: "«No puedo esperar». Salir ahora mismo por la puerta lateral hacia la noche.",
+                texto: "Salir ahora mismo hacia la noche",
                 destino: "axion_salir_noche",
                 accion: () => { stats.temerario += 1; }
             },
             {
-                texto: "«Tenés razón». Atrincherarse detrás de la caja registradora y esperar la luz.",
+                texto: "Atrincherarte y esperar la luz del día",
                 destino: "axion_esperar_dia",
                 accion: () => { stats.prudente += 1; }
             },
             {
-                texto: "Entrar al depósito a oscuras para buscar suministros o combustible.",
+                texto: "Explorar el depósito a oscuras",
                 destino: "axion_explorar_deposito"
             }
         ]
@@ -1009,19 +1147,23 @@ Object.assign(escenas, {
         Un gruñido burbujeante resuena a un metro de distancia. Un empleado de la Axion, con el uniforme manchado y la mandíbula colgando de un solo tendón, se abalanza sobre vos desde las sombras.`,
         opciones: () => {
             let botones = [];
-            if (stats.arma === "destornillador") {
+            if (stats.arma === "destornillador" || stats.arma === "llave_inglesa") {
                 botones.push({
-                    texto: "Usar tu agilidad para esquivarlo y clavarle el destornillador en la sien.",
-                    destino: "matar_empleado_destornillador"
+                    texto: "Esquivarlo y clavarle el destornillador en la sien",
+                    destino: "matar_empleado_destornillador",
+                    bloqueada: stats.arma !== "destornillador",
+                    motivoBloqueo: "Dejaste el destornillador en la relojería"
                 });
-            } else if (stats.arma === "llave_inglesa") {
                 botones.push({
-                    texto: "Usar el peso del acero para reventarle el cráneo con la llave inglesa.",
-                    destino: "matar_empleado_llave"
+                    texto: "Reventarle el cráneo con la llave inglesa",
+                    destino: "matar_empleado_llave",
+                    efecto: "golpe",
+                    bloqueada: stats.arma !== "llave_inglesa",
+                    motivoBloqueo: "Dejaste la llave inglesa en la relojería"
                 });
             } else {
                 botones.push({
-                    texto: "Pelear a puño limpio en la oscuridad.",
+                    texto: "Pelear a puño limpio en la oscuridad",
                     destino: "muerte_empleado"
                 });
             }
@@ -1051,13 +1193,14 @@ Object.assign(escenas, {
         texto: `Te hacés a un lado con una rapidez felina. El empleado choca contra una estantería. Antes de que pueda girarse, te acercás por la espalda y le hundís el destornillador Phillips directamente en la nuca, cortando su médula espinal. Cae como un peso muerto, sin hacer un solo ruido. El arma es silenciosa y letal.<br><br>
         Revisás el depósito rápidamente. Encontrás un <b>botiquín de primeros auxilios intacto</b>, un <b>bidón de nafta de 20 litros lleno</b>, y colgando de un tablero, las llaves de una moto <b>Zanella 110 de delivery</b> que está estacionada en la puerta trasera. Tu transporte está asegurado.`,
         opciones: [
-            { texto: "Volver con el relojero y decirle que salís ahora mismo en la moto.", destino: "axion_salir_noche" },
-            { texto: "Volver con el relojero y descansar hasta el amanecer.", destino: "axion_esperar_dia" }
+            { texto: "Salir ahora mismo en la Zanella 110", destino: "axion_salir_noche" },
+            { texto: "Esperar con el relojero hasta el amanecer", destino: "axion_esperar_dia" }
         ]
     },
 
     matar_empleado_llave: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         accion: () => {
             aplicarUnaVez("deposito_llave", () => {
                 stats.combate += 10;
@@ -1070,22 +1213,24 @@ Object.assign(escenas, {
         Revisás el depósito frenéticamente. Encontrás un <b>botiquín</b>, un <b>bidón de nafta de 20 litros lleno</b>, y las llaves de una moto <b>Zanella 110 de delivery</b> estacionada en la puerta trasera.<br><br>
         De repente, las persianas de la calle empiezan a sonar. El ruido del golpe atrajo a los infectados que deambulaban afuera. Están golpeando el metal. Ya no podés esperar al día.`,
         opciones: [
-            { texto: "Correr a la puerta trasera, subir a la Zanella y escapar hacia el Aeroclub.", destino: "escape_moto_zanella" }
+            { texto: "Subir a la Zanella y escapar", destino: "escape_moto_zanella" }
         ]
     },
 
     escape_moto_zanella: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         accion: () => {
             stats.vehiculo = "zanella";
             stats.llego_de_dia = false;
         },
         texto: () => `Te subís a la moto de delivery. No tiene el pique de tu Rouser, pero arranca al primer toque. Acelerás por los callejones, dejando el microcentro atrás, ${p("envuelto", "envuelta")} en la oscuridad de Posadas mientras escuchás las persianas del Spot! ceder bajo el peso de la horda.`,
-        opciones: [{ texto: "Avanzar por los callejones hacia la Avenida Las Heras.", destino: "patrulla_las_heras_axion" }]
+        opciones: [{ texto: "Avanzar hacia Avenida Las Heras", destino: "patrulla_las_heras_axion" }]
     },
 
     axion_salir_noche: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         accion: () => {
             stats.llego_de_dia = false;
             aplicarUnaVez("axion_salir_noche", () => {
@@ -1100,7 +1245,7 @@ Object.assign(escenas, {
             return `No podés esperar. Cada segundo que pasás ${p("encerrado", "encerrada")} es una agonía. Te despedís del relojero, que niega con la cabeza, y salís a pie por la puerta lateral.<br><br>
             Son cincuenta cuadras hasta el barrio Aeroclub en medio de la oscuridad. La ciudad gime. Avanzás pegándote a las paredes, cruzando las calles en cuclillas. Tardás casi dos horas de pura tensión, esquivando jaurías de perros rabiosos e infectados, pero el sigilo funciona y lográs dejar atrás el microcentro.`;
         },
-        opciones: [{ texto: "Acercarte a la zona de la Avenida Las Heras.", destino: "patrulla_las_heras_axion" }]
+        opciones: [{ texto: "Acercarte a Avenida Las Heras", destino: "patrulla_las_heras_axion" }]
     },
 
     axion_esperar_dia: {
@@ -1131,11 +1276,12 @@ Object.assign(escenas, {
             ${logicaNoche}<br><br>
             A las 6:00 AM, el sol misionero empieza a calentar las chapas. El relojero se levanta. «Afuera parece tranquilo. La luz les jode la vista, o tal vez ya se llenaron la panza», dice. Te entrega las llaves de su vieja camioneta <b>Ford F-100</b> estacionada atrás. «Llevátela, profe. Yo me quedo acá, este es mi fuerte ahora». Le agradecés con un abrazo rápido. Arrancás el motor V8 y encarás hacia la Avenida Las Heras.`;
         },
-        opciones: [{ texto: "Manejar hacia la Avenida Las Heras.", destino: "patrulla_las_heras_axion" }]
+        opciones: [{ texto: "Manejar hacia Avenida Las Heras", destino: "patrulla_las_heras_axion" }]
     },
 
     patrulla_las_heras_axion: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: () => {
             let escenaPatrulla = "";
             if (stats.llego_de_dia) {
@@ -1151,13 +1297,13 @@ Object.assign(escenas, {
         },
         opciones: [
             {
-                texto: "Frenar y acercarte rápido al oficial para agarrar la pistola 9mm y la radio policial. El riesgo vale la pena.",
+                texto: "Frenar y agarrar la 9mm y la radio",
                 destino: "saquear_policia_axion",
                 accion: () => { stats.temerario += 1; }
             },
             {
-                texto: "Pasar de largo sin detenerte. No podés perder tiempo ni arriesgarte ahora.",
-                destino: "ruta_aeroclub",
+                texto: "Pasar de largo sin arriesgarte",
+                destino: "cap4_portada",
                 accion: () => { stats.prudente += 1; }
             }
         ]
@@ -1165,6 +1311,7 @@ Object.assign(escenas, {
 
     saquear_policia_axion: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         accion: () => {
             aplicarUnaVez("saquear_policia_axion", () => {
                 stats.pistola = true;
@@ -1179,19 +1326,23 @@ Object.assign(escenas, {
                 El ronquido del V8 hace girar de golpe a las dos figuras que merodeaban a media cuadra. Subís de un brinco a la cabina, metés primera y salís arando asfalto antes de que alcancen la esquina.`;
             }
             if (stats.vehiculo === "zanella") {
-                return `Clavás los frenos y dejás la 110 regulando. Corrés hacia el oficial. El olor a sangre metálica te revuelve el estómago. Con manos temblorosas, desenganchás la radio de su cinto y tirás de la <b>pistola 9mm</b>. Pesa mucho más de lo que imaginabas en las películas.<br><br>
-                De repente, la radio cruje: <i>«...Móvil 4, retrocedan, no disparen a la masa, repito, las balas no los frenan a menos que... ¡ahhh!»</i>. Bajás el volumen al mínimo y te la colgás en el cinturón.<br><br>
+                return `Clavás los frenos y dejás la 110 regulando. Corrés hacia el oficial. El olor a sangre metálica te revuelve el estómago. Con manos temblorosas, desenganchás la radio de su cinto y tirás de la <b>pistola 9mm</b>. Pesa mucho más de lo que imaginabas en las películas.
+                <div class="widget-radio">📻 VHF POLICIAL — «...Móvil 4, retrocedan, no disparen a la masa, repito, las balas no los frenan a menos que... ¡ahhh!»</div>
+                Bajás el volumen al mínimo y te la colgás en el cinturón.<br><br>
                 El crujido en la copa del árbol se hace ensordecedor: saltás a la Zanella y acelerás a fondo justo cuando una sombra pesada cae sobre el capó de la Hilux, abollándolo por completo.`;
             }
-            return `Te deslizás ${p("agachado", "agachada")} hasta el oficial conteniendo la respiración. El olor a sangre metálica te revuelve el estómago. Desenganchás la radio con dedos helados y tirás de la <b>pistola 9mm</b> de la funda táctica. Por el parlante roto se filtra un hilo de voz entre estática: <i>«...repito, las balas al cuerpo no los frenan, apunten a la cabeza...»</i>. Bajás el volumen al instante.<br><br>
+            return `Te deslizás ${p("agachado", "agachada")} hasta el oficial conteniendo la respiración. El olor a sangre metálica te revuelve el estómago. Desenganchás la radio con dedos helados y tirás de la <b>pistola 9mm</b> de la funda táctica.
+            <div class="widget-radio">📻 VHF POLICIAL — «...repito, las balas al cuerpo no los frenan, apunten a la cabeza...»</div>
+            Bajás el volumen al instante.<br><br>
             En ese segundo, las ramas del árbol crujen arriba tuyo; rodás detrás de un auto estacionado y salís corriendo en silencio por la zanja oscura justo cuando una masa negra y peluda cae sobre el capó de la Hilux.`;
         },
-        opciones: [{ texto: "Retomar el rumbo hacia la Avenida Las Heras.", destino: "ruta_aeroclub" }]
+        opciones: [{ texto: "Encarar hacia Avenida Las Heras", destino: "cap4_portada" }]
     },
 
     // --- SUB-RAMA 1B: ESCAPE EN MOTO (ROUSER P150) ---
     sigilo_motos: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         accion: () => {
             stats.vehiculo = "rouser";
             stats.llego_de_dia = false;
@@ -1210,15 +1361,24 @@ Object.assign(escenas, {
                 ? `Tu sangre reconoce las sombras. Entendés de inmediato: <i>no son los Mitos</i>. Las figuras legendarias liberadas del sello infectan el ambiente. La rabia de esta gente adopta formas folclóricas. Un tipo se encoge, deformándose como el Pombero, lleno de furia. Otro se alarga. No son los demonios originales, son víctimas mutadas por su propia psiquis colectiva.`
                 : `Solo ves un virus rábico. La gente enloquece y ataca. No tenés idea de por qué algunos mutan sus huesos o les crece pelo, solo sabés que es una infección biológica brutal.`;
 
+            return `Te movés ${p("agachado", "agachada")} hacia la derecha, doblando en La Rioja. Tu <b>Rouser P150</b> está intacta. Pero al mirar hacia el otro lado de la calle, se te hiela la sangre.<br><br>
+            La Plaza San Martín es una carnicería. Una marea de gente corre en todas direcciones. Autos fuera de control chocan tratando de escapar. Y entre la masa, hay horrores cazando.<br><br>
+            Te subís despacio a la moto. Ponés la llave en el tambor, pero el caos te obliga a congelarte durante quince segundos. Tu cerebro de ${p("sociólogo", "socióloga")} empieza a procesar el horror.<br><br>
+            ${logicaMitos}`;
+        },
+        opciones: [{ texto: "Mirar hacia el mástil de la plaza...", destino: "sigilo_motos_regla" }]
+    },
+
+    sigilo_motos_regla: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap1_escape_posadas.mp3",
+        texto: () => {
             let notaMartillo = stats.flags.saco_martillo_moto
                 ? `<br><br>Sin soltar la vista de la esquina, te bajás una tira de la mochila, abrís el cierre de un tirón y sacás el <b>martillo casero</b> para calzártelo firme en la cintura de la campera. Si tenés que usarlo, no vas a tener tiempo de hurgar adentro.`
                 : "";
 
-            return `Te movés ${p("agachado", "agachada")} hacia la derecha, doblando en La Rioja. Tu <b>Rouser P150</b> está intacta. Pero al mirar hacia el otro lado de la calle, se te hiela la sangre.<br><br>
-            La Plaza San Martín es una carnicería. Una marea de gente corre en todas direcciones. Autos fuera de control chocan tratando de escapar. Y entre la masa, hay horrores cazando.<br><br>
-            Te subís despacio a la moto. Ponés la llave en el tambor, pero el caos te obliga a congelarte durante quince segundos. Tu cerebro de ${p("sociólogo", "socióloga")} empieza a procesar el horror.<br><br>
-            ${logicaMitos}<br><br>
-            Independientemente de su origen, la mecánica del desastre es clara. Observás a un oficinista cerca del mástil de la plaza recibir un zarpazo de un infectado. Contás mentalmente.<br>
+            return `Independientemente de su origen, la mecánica del desastre es clara. Observás a un oficinista cerca del mástil de la plaza recibir un zarpazo de un infectado. Contás mentalmente.<br>
             <i>Uno... dos... tres...</i><br>
             A los cinco segundos, el oficinista se desploma. Sus huesos crujen, se levanta con los ojos inyectados en sangre y se abalanza sobre otra persona. El contagio por rasguño es fulminante.<br>
             Pero a pocos metros, un grupo de cuatro criaturas acorrala a un policía y, en lugar de mutarlo, lo devoran por completo.<br>
@@ -1226,13 +1386,14 @@ Object.assign(escenas, {
             Un rugido te avisa que el infectado de Ayacucho te vio. Tenés que arrancar ya. El arranque eléctrico de la moto viene fallando y hace un chispazo ruidoso. La patada es silenciosa, pero requiere fuerza y técnica a la primera.`;
         },
         opciones: [
-            { texto: "Confiar en la patada de arranque (kickstart).", destino: "arranque_patada" },
-            { texto: "Apretar el embrague y darle al encendido eléctrico, rezando.", destino: "arranque_electrico" }
+            { texto: "Darle a la patada (kickstart)", destino: "arranque_patada", efecto: "patada" },
+            { texto: "Apretar el encendido eléctrico", destino: "arranque_electrico" }
         ]
     },
 
     arranque_patada: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: () => {
             if (stats.linaje === "Miliciano" || stats.linaje === "Renegado") {
                 return `Desplegás el pedal de arranque. Sabés que el encendido eléctrico te va a delatar, así que apostás a la fuerza bruta. Te parás sobre los pedales de la Rouser, acomodás el peso de tu cuerpo y dejás caer toda tu fuerza sobre la pierna derecha en un solo movimiento seco y letal.<br><br>
@@ -1243,7 +1404,7 @@ Object.assign(escenas, {
         },
         opciones: [
             {
-                texto: () => (stats.linaje === "Miliciano" || stats.linaje === "Renegado") ? "Acelerar a fondo y escapar." : "¡Prepararse para el impacto!",
+                texto: () => (stats.linaje === "Miliciano" || stats.linaje === "Renegado") ? "Acelerar a fondo y escapar" : "¡Prepararte para el impacto!",
                 destino: () => (stats.linaje === "Miliciano" || stats.linaje === "Renegado") ? "escape_moto" : "combate_moto"
             }
         ]
@@ -1251,6 +1412,7 @@ Object.assign(escenas, {
 
     arranque_electrico: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: () => {
             let desequilibrio = `Patear el motor lleva demasiado tiempo y te deja ${p("desequilibrado", "desequilibrada")}.`;
             if (stats.linaje === "Fe" || stats.linaje === "Superviviente" || stats.linaje === "Escéptico") {
@@ -1262,7 +1424,7 @@ Object.assign(escenas, {
         },
         opciones: [
             {
-                texto: () => (stats.linaje === "Fe" || stats.linaje === "Superviviente" || stats.linaje === "Escéptico") ? "Acelerar a fondo y escapar." : "¡Prepararse para el impacto!",
+                texto: () => (stats.linaje === "Fe" || stats.linaje === "Superviviente" || stats.linaje === "Escéptico") ? "Acelerar a fondo y escapar" : "¡Prepararte para el impacto!",
                 destino: () => (stats.linaje === "Fe" || stats.linaje === "Superviviente" || stats.linaje === "Escéptico") ? "escape_moto" : "combate_moto"
             }
         ]
@@ -1270,6 +1432,7 @@ Object.assign(escenas, {
 
     combate_moto: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: `La decisión fue equivocada. El motor no prendió a la primera. En dos saltos inhumanos, el monstruo cubre la distancia y se abalanza sobre el faro delantero de tu Rouser, tirándote la moto encima.<br><br>
         Caés de espaldas contra el asfalto. Las garras raspan tu ropa y la mandíbula babeante, llena de dientes astillados, se acerca a tu yugular. Tu única ventaja es tu propio instinto de lucha.`,
         opciones: () => {
@@ -1277,20 +1440,27 @@ Object.assign(escenas, {
             let armaCuerpo = nombreArmaEnMano();
             if (armaCuerpo) {
                 let textoAccion = stats.martillo_en_mano
-                    ? `Manotear el martillo de tu cintura y descargarlo contra la sien de la criatura con toda tu fuerza.`
-                    : `Manotear ${armaCuerpo} y descargarlo contra la sien de la criatura con toda tu fuerza.`;
+                    ? `Manotear el martillo y descargarlo en su sien`
+                    : `Manotear ${armaCuerpo} y golpearlo en la sien`;
                 botones.push({
                     texto: textoAccion,
-                    destino: "matar_bicho_moto"
+                    destino: "matar_bicho_moto",
+                    efecto: "golpe"
                 });
             } else {
                 botones.push({
-                    texto: "Usar tus piernas como escudo, encajarle una patada al pecho y hacerlo rodar.",
-                    destino: () => (stats.combate > 0 || stats.agilidad >= 15) ? "matar_bicho_moto" : "muerte_arranque"
+                    texto: "Manotear el martillo casero y golpearlo en la sien",
+                    bloqueada: true,
+                    motivoBloqueo: "Dejaste el martillo en tu casa"
+                });
+                botones.push({
+                    texto: "Encajarle una patada frontal al pecho",
+                    destino: () => (stats.combate > 0 || stats.agilidad >= 15) ? "matar_bicho_moto" : "muerte_arranque",
+                    efecto: "golpe"
                 });
             }
             botones.push({
-                texto: "Confiar en tu fuerza e intentar empujarlo solo con las manos desnudas.",
+                texto: "Intentar empujarlo a mano limpia",
                 destino: "muerte_arranque"
             });
             return botones;
@@ -1299,6 +1469,7 @@ Object.assign(escenas, {
 
     matar_bicho_moto: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: () => {
             let levantarMoto = stats.prota === "m"
                 ? `Levantás la Rouser de un tirón, ignorando el dolor en los hombros.`
@@ -1306,36 +1477,45 @@ Object.assign(escenas, {
 
             return `El impacto es seco y brutal. La criatura chilla, perdiendo el equilibrio el tiempo suficiente para que te la saques de encima a patadas. La adrenalina te inyecta una fuerza sobrehumana. ${levantarMoto} Esta vez no dudás. Pisás la patada con furia ciega y el motor ruge a la primera. Acelerás a fondo dejando a la bestia retorciéndose en el suelo.`;
         },
-        opciones: [{ texto: "Escapar hacia las avenidas.", destino: "escape_moto" }]
+        opciones: [{ texto: "Escapar hacia las avenidas", destino: "escape_moto" }]
     },
 
     muerte_arranque: {
         nuevaPagina: true,
         esMuerte: true,
         texto: `El asfalto te raspa la cara mientras la criatura se posiciona sobre tu pecho. El aliento a sangre coagulada te inunda los pulmones. Intentás empujarla, pero la fuerza de la rabia que la consume es inhumana. Tus manos resbalan por su pelaje mugriento. Sus mandíbulas se abren de par en par sobre tu rostro, y lo último que escuchás es el eco de los gritos en la plaza.`,
-        opciones: [{ texto: "«Si tan solo hubieras confiado en tu verdadero instinto y pudieras volver el tiempo atrás...»", destino: "sigilo_motos" }]
+        opciones: [{ texto: "«Si tan solo hubieras confiado en tu verdadero instinto y pudieras volver el tiempo atrás...»", destino: "sigilo_motos_regla" }]
     },
 
     escape_moto: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: () => `Salís ${p("disparado", "disparada")} por calle La Rioja, esquivando el primer auto chocado a centímetros del espejo retrovisor. El viento caliente de noviembre te golpea la cara. El microcentro es una zona de guerra. Acelerás a fondo, sorteando a peatones desesperados y perros callejeros que huyen despavoridos.<br><br>
-        Cruzás la Avenida Corrientes derrapando, dejando atrás el epicentro del caos. El paisaje cambia bruscamente. Las calles internas son un desierto oscuro. El pánico todavía no llegó masivamente a los barrios. Doblás por los callejones, usando tu memoria geográfica para evitar las avenidas principales, buscando alcanzar <b>la Avenida Las Heras</b>.<br><br>
-        A un par de cuadras de la Avenida Las Heras, los faros iluminan una escena brutal. Una patrulla Hilux de la Policía de Misiones está incrustada contra el muro de una casa, con la puerta arrancada de cuajo. Tirado a unos metros hay un oficial agonizando. Le falta la mitad del cuello. La radio de su cinturón escupe estática. En su funda táctica descansa su <b>arma reglamentaria 9mm</b>.<br><br>
+        Cruzás la Avenida Corrientes derrapando, dejando atrás el epicentro del caos. El paisaje cambia bruscamente. Las calles internas son un desierto oscuro. El pánico todavía no llegó masivamente a los barrios. Doblás por los callejones, usando tu memoria geográfica para evitar las avenidas principales, buscando alcanzar <b>la Avenida Las Heras</b>.`,
+        opciones: [{ texto: "Acercarte a Avenida Las Heras", destino: "escape_moto_patrulla" }]
+    },
+
+    escape_moto_patrulla: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap1_escape_posadas.mp3",
+        texto: `A un par de cuadras de la Avenida Las Heras, los faros iluminan una escena brutal. Una patrulla Hilux de la Policía de Misiones está incrustada contra el muro de una casa, con la puerta arrancada de cuajo. Tirado a unos metros hay un oficial agonizando. Le falta la mitad del cuello. La radio de su cinturón escupe estática. En su funda táctica descansa su <b>arma reglamentaria 9mm</b>.<br><br>
         No tenés idea de cómo usar una pistola, pero mejor tener algo que nada. El problema es que detener la moto significa perder el envión y arriesgarte a que la horda te alcance. Un crujido en la copa del árbol sobre la patrulla te advierte que la bestia que atacó al policía sigue ahí arriba, lista para saltar.`,
         opciones: [
             {
-                texto: "Frenar de golpe, bajarte y saquear al policía (arma y radio). El riesgo vale la pena.",
+                texto: "Frenar y saquear al policía (9mm y radio)",
                 destino: "saquear_policia",
                 accion: () => { stats.temerario += 1; }
             },
             {
-                texto: "Acelerar y esquivar la patrulla. No podés perder tiempo ni arriesgarte.",
-                destino: "ruta_aeroclub",
+                texto: "Acelerar y esquivar la patrulla",
+                destino: "cap4_portada",
                 accion: () => { stats.prudente += 1; }
             },
             {
-                texto: "Acelerar a fondo y usar el peso de la Rouser para embestir a la bestia cuando salte.",
+                texto: "Acelerar a fondo y embestir a la bestia",
                 destino: "embestir_bestia",
+                efecto: "golpe",
                 accion: () => { stats.temerario += 2; }
             }
         ]
@@ -1343,6 +1523,7 @@ Object.assign(escenas, {
 
     saquear_policia: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         accion: () => {
             aplicarUnaVez("saquear_policia", () => {
                 stats.pistola = true;
@@ -1351,14 +1532,16 @@ Object.assign(escenas, {
                 stats.asedio += 10;
             });
         },
-        texto: `Clavás los frenos y dejás la moto en marcha. Corrés hacia el oficial. El olor a sangre metálica te revuelve el estómago. Con manos temblorosas, desenganchás la radio de su cinto y tirás de la <b>pistola 9mm</b>. Pesa mucho más de lo que imaginabas en las películas.<br><br>
-        De repente, la radio cruje: <i>«...Móvil 4, retrocedan, no disparen a la masa, repito, las balas no los frenan a menos que... ¡ahhh!»</i>. Cortás la transmisión bajando el volumen al mínimo y te la colgás en el cinturón.<br><br>
+        texto: `Clavás los frenos y dejás la moto en marcha. Corrés hacia el oficial. El olor a sangre metálica te revuelve el estómago. Con manos temblorosas, desenganchás la radio de su cinto y tirás de la <b>pistola 9mm</b>. Pesa mucho más de lo que imaginabas en las películas.
+        <div class="widget-radio">📻 VHF POLICIAL — «...Móvil 4, retrocedan, no disparen a la masa, repito, las balas no los frenan a menos que... ¡ahhh!»</div>
+        Cortás la transmisión bajando el volumen al mínimo y te la colgás en el cinturón.<br><br>
         El crujido en la copa del árbol se hace ensordecedor. Algo enorme se está lanzando. Saltás a la Rouser justo cuando una sombra pesada cae sobre el capó de la Hilux, abollándolo por completo. Acelerás a fondo, perdiéndote en la oscuridad antes de que la criatura fije sus ojos en vos.`,
-        opciones: [{ texto: "Acelerar hacia la Avenida Las Heras para salir de ahí ya mismo.", destino: "ruta_aeroclub" }]
+        opciones: [{ texto: "Acelerar hacia Avenida Las Heras", destino: "cap4_portada" }]
     },
 
     embestir_bestia: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         esMuerte: () => !(stats.agilidad >= 15 || stats.linaje === "Miliciano" || stats.linaje === "Renegado"),
         accion: () => {
             if (stats.agilidad >= 15 || stats.linaje === "Miliciano" || stats.linaje === "Renegado") {
@@ -1378,19 +1561,43 @@ Object.assign(escenas, {
                 Agarrás el arma y su radio. La moto está dañada, pero sigue funcionando. Salvaste tu conciencia, pero la noche recién empieza.`;
             }
             return `Calculaste mal el <i>timing</i>. La bestia salta desde el árbol un segundo antes. Al intentar embestirla en el aire, la rueda delantera de la Rouser muerde el capó de la patrulla policial. Salís ${p("despedido", "despedida")} por encima del manubrio, estrellándote contra el parabrisas de la Hilux. Te rompés tres costillas en el impacto.<br><br>
-            Caés al asfalto. No podés respirar. La bestia, ilesa, abandona al policía y se gira hacia vos. Es enorme, cubierta de un pelaje negro y rígido. Antes de que puedas siquiera arrastrarte, te aplasta el cráneo de un solo pisotón.`;
+            <span class="texto-borroso">Caés al asfalto. No podés respirar.</span> La bestia, ilesa, abandona al policía y se gira hacia vos. Es enorme, cubierta de un pelaje negro y rígido. Antes de que puedas siquiera arrastrarte, te aplasta el cráneo de un solo pisotón.`;
         },
         opciones: () => {
             if (stats.agilidad >= 15 || stats.linaje === "Miliciano" || stats.linaje === "Renegado") {
-                return [{ texto: "Acelerar hacia la Avenida Las Heras antes de que lleguen más.", destino: "ruta_aeroclub" }];
+                return [{ texto: "Acelerar hacia Avenida Las Heras", destino: "cap4_portada" }];
             }
-            return [{ texto: "«El heroísmo sin precisión es suicidio. Si tan solo pudieras volver el tiempo atrás...»", destino: "escape_moto" }];
+            return [{ texto: "«El heroísmo sin precisión es suicidio. Si tan solo pudieras volver el tiempo atrás...»", destino: "escape_moto_patrulla" }];
         }
+    },
+
+    // --- CAPÍTULO IV: CAJA DE FÓSFOROS (PORTADA COMPARTIDA) ---
+    cap4_portada: {
+        nuevaPagina: true,
+        animarOpciones: true,
+        musica: "cap1_escape_posadas.mp3",
+        texto: `<div class="pantalla-capitulo">
+            <div class="cap-etiqueta">CAPÍTULO IV</div>
+            <h2 class="cap-titulo">CAJA DE FÓSFOROS</h2>
+            <div class="cap-epigrafe">
+                «El techo de chapa y dos centímetros de machimbre alcanzan para frenar la lluvia. No para frenar lo que despertó en el monte».
+            </div>
+            <div class="cap-fuente">— Rumbo al barrio Aeroclub.</div>
+        </div>`,
+        opciones: [
+            {
+                texto: "AVANZAR HACIA AEROCLUB",
+                destino: () => ((stats.origen_patio === "rama2" || stats.origen_patio === "rama3") && !stats.abandono_grupo)
+                    ? destinoRutaGrupo()
+                    : "ruta_aeroclub"
+            }
+        ]
     },
 
     // --- CIERRE DE RAMA 1: LLEGADA AL BARRIO AEROCLUB ---
     ruta_aeroclub: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: () => {
             let logicaRuta = (stats.vinculo === "familia" || stats.vinculo === "pareja")
                 ? `La urgencia por verlos te quema las venas. Pero hay un problema enorme. Tu casa no es una fortaleza de hormigón; es una vivienda prefabricada de madera. Hace meses que venís posponiendo la construcción del muro perimetral gigante que necesitás (de 2 metros de alto por 30 de frente y 35 de fondo) porque los números no te daban. Es una caja de fósforos expuesta. Ahora, mientras esquivás el fin del mundo, una epifanía cruda cruza por tu cabeza: si la civilización cayó, robar materiales de un corralón ya no es un delito, es una obligación moral para proteger a los tuyos.`
@@ -1403,15 +1610,15 @@ Object.assign(escenas, {
         opciones: [
             {
                 texto: () => stats.vehiculo === "pie"
-                    ? "Correr directo por el medio de la avenida. Llegar rápido es lo único que importa."
-                    : "Apretar más fuerte el acelerador. Llegar rápido es lo único que importa.",
+                    ? "Correr directo por la avenida"
+                    : "Acelerar a fondo para llegar ya",
                 destino: "llegada_aeroclub_rapida",
                 accion: () => { stats.temerario += 1; }
             },
             {
                 texto: () => stats.vehiculo === "pie"
-                    ? "Avanzar pegado a los tapiales y zanjas en silencio absoluto."
-                    : "Desacelerar, apagar las luces y avanzar en sigilo absoluto.",
+                    ? "Avanzar pegado a los tapiales en silencio"
+                    : "Apagar las luces y entrar en sigilo",
                 destino: "llegada_aeroclub_lento",
                 accion: () => { stats.prudente += 1; }
             }
@@ -1420,6 +1627,7 @@ Object.assign(escenas, {
 
     llegada_aeroclub_rapida: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: () => {
             let llegadaIntro = stats.vehiculo === "pie"
                 ? `La velocidad es seguridad. Encarás las últimas cuadras de tierra del barrio Aeroclub corriendo a todo lo que te dan las piernas, con la respiración ruidosa y las zapatillas golpeando el ripio hasta llegar frente a tu casa prefabricada de madera.`
@@ -1437,15 +1645,16 @@ Object.assign(escenas, {
                 return [{ texto: `Empuñar ${armaCuerpo} y frenarlos`, destino: "llegada_aeroclub_rapida_combate", efecto: "golpe" }];
             }
             if (stats.vehiculo !== "pie") {
-                return [{ texto: "Acelerar un segundo más y barrerlos de costado", destino: "llegada_aeroclub_rapida_combate", efecto: "golpe" }];
+                return [{ texto: "Acelerar un segundo más y barrerlos", destino: "llegada_aeroclub_rapida_combate", efecto: "golpe" }];
             }
-            return [{ texto: "Patear los ladrillos a su paso y ganar la galería", destino: "llegada_aeroclub_rapida_combate", efecto: "golpe" }];
+            return [{ texto: "Patear los ladrillos a su paso", destino: "llegada_aeroclub_rapida_combate", efecto: "golpe" }];
         }
     },
 
     llegada_aeroclub_rapida_combate: {
         nuevaPagina: false,
         continuacion: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: () => {
             let bajada = stats.vehiculo === "pie" ? "" : "Dejás el vehículo. ";
             let resolucion = "";
@@ -1471,7 +1680,7 @@ Object.assign(escenas, {
         },
         opciones: () => [
             {
-                texto: stats.vinculo === "soltero" ? "Meter la llave y encerrarte adentro" : "Golpear la puerta y gritar que te abran",
+                texto: stats.vinculo === "soltero" ? "Meter la llave y encerrarte adentro" : "Golpear la puerta y gritar que abran",
                 destino: "llegada_aeroclub_rapida_adentro",
                 efecto: stats.vinculo === "soltero" ? "puerta_golpe" : undefined
             }
@@ -1505,11 +1714,12 @@ Object.assign(escenas, {
             return `${escapeLlegada}<br><br>
             El problema es evidente. La casa cruje con el impacto. Es madera. Una caja de fósforos. Para sobrevivir a esta locura, vas a tener que salir ${cuandoSalir} y construir un muro perimetral masivo, cueste lo que cueste.`;
         },
-        opciones: [{ texto: "Cerrar los ojos y procesar lo que sobreviviste", destino: "reflexion_cierre_cap1" }]
+        opciones: [{ texto: "Tomarte un minuto a solas", destino: "reflexion_cierre_cap1" }]
     },
 
     llegada_aeroclub_lento: {
         nuevaPagina: true,
+        musica: "cap1_escape_posadas.mp3",
         texto: () => {
             let llegadaIntro = stats.vehiculo === "pie"
                 ? `A dos cuadras de tu casa, bajás el ritmo y te deslizás en cuclillas por la sombra de los árboles. La precaución te va a mantener con vida.`
@@ -1525,7 +1735,7 @@ Object.assign(escenas, {
         },
         opciones: [
             {
-                texto: () => stats.vinculo === "soltero" ? "Meter la llave en silencio y entrar" : "Hacer el golpe secreto en la puerta trasera",
+                texto: () => stats.vinculo === "soltero" ? "Meter la llave en silencio y entrar" : "Hacer el golpe secreto en la puerta",
                 destino: "llegada_aeroclub_lento_adentro"
             }
         ]
@@ -1558,7 +1768,7 @@ Object.assign(escenas, {
             return `${escapeLlegada}<br><br>
             Por la ventana, ves cómo la vecina infectada se levanta y empieza a olfatear el aire. Mirás las frágiles paredes de machimbre de tu casa prefabricada. El refugio no va a aguantar un asedio. ${cuandoSalir} vas a tener que salir, buscar un corralón y robar los materiales para construir el muro perimetral definitivo. Cueste lo que cueste.`;
         },
-        opciones: [{ texto: "Tomarte un minuto para procesar lo que sobreviviste", destino: "reflexion_cierre_cap1" }]
+        opciones: [{ texto: "Tomarte un minuto a solas", destino: "reflexion_cierre_cap1" }]
     }
 });
 
@@ -1596,7 +1806,7 @@ Object.assign(escenas, {
             El entrenamiento físico responde antes que tu mente. La respiración enfocada que aprendiste sudando en el tatami para rendir ese <b>cinturón azul de karate</b> te devuelve el centro. ${trabajoBancos}<br><br>
             En menos de un minuto, el aula 504 es un búnker. Apagan los celulares. Se tiran todos al suelo, debajo del nivel de los ventiluces del pasillo. Y entonces, los escuchan llegar.`;
         },
-        opciones: [{ texto: "Aguantar la respiración detrás de los bancos...", destino: "barricada_aula_golpe", efecto: "puerta_golpe" }]
+        opciones: [{ texto: "Aguantar la respiración...", destino: "barricada_aula_golpe", efecto: "puerta_golpe" }]
     },
 
     barricada_aula_golpe: {
@@ -1605,8 +1815,8 @@ Object.assign(escenas, {
         musica: "cap1_caos_montoya.mp3",
         texto: `Garras rayando las baldosas. Respiraciones húmedas y silbantes que huelen a perro mojado y sangre. Algo pesado se estrella contra la puerta de tu aula. La madera cruje, pero los pupitres aguantan. Están a salvo por ahora, pero acabás de convertir el aula en una jaula a veinte metros de altura.`,
         opciones: [
-            { texto: "Buscar desesperadamente en el aula algo que sirva como arma.", destino: "buscar_armas_aula" },
-            { texto: "Asomarse despacio por la ventana que da a la calle Ayacucho para ver si hay salida.", destino: "mirar_ventana" }
+            { texto: "Buscar algo que sirva como arma", destino: "buscar_armas_aula" },
+            { texto: "Asomarte a la ventana de Ayacucho", destino: "mirar_ventana" }
         ]
     },
 
@@ -1621,55 +1831,60 @@ Object.assign(escenas, {
         Detrás tuyo, <b>Damián</b> niega con la cabeza mirando la puerta, haciendo girar todavía su encendedor descartable entre los dedos.<br><br>
         —Encerrarnos acá arriba fue una locura, che —murmura entre dientes—. No vamos a poder frenar lo que sea que esté afuera con útiles escolares.<br><br>
         Tenés segundos para decidir qué equipamiento tomás antes de asomarte a evaluar la calle.`,
-        opciones: () => {
-            let botones = [
-                {
-                    texto: "Agarrar el caño de hierro que sacó Enzo y guardar el alcohol en gel de Sofía.",
-                    destino: "ventana_post_armas",
-                    accion: () => {
-                        aplicarUnaVez("armas_aula_elegidas", () => {
-                            stats.arma_aula = "cano";
-                            stats.alcohol = true;
-                            stats.linterna = false;
-                            stats.combate += 10;
-                        });
-                    }
-                },
-                {
-                    texto: "Tomar la trincheta y la linterna de Sofía, y dejarle el caño pesado a Enzo.",
-                    destino: "ventana_post_armas",
-                    accion: () => {
-                        aplicarUnaVez("armas_aula_elegidas", () => {
-                            stats.arma_aula = "trincheta";
-                            stats.linterna = true;
-                            stats.alcohol = false;
-                            stats.agilidad += 10;
-                        });
-                    }
+        opciones: () => [
+            {
+                texto: "Caño de hierro + alcohol en gel",
+                destino: "ventana_post_armas",
+                accion: () => {
+                    aplicarUnaVez("armas_aula_elegidas", () => {
+                        stats.arma_aula = "cano";
+                        stats.alcohol = true;
+                        stats.linterna = false;
+                        stats.combate += 10;
+                    });
                 }
-            ];
-
-            if (stats.martillo_en_mochila) {
-                botones.push({
-                    texto: "Abrir tu mochila, sacar el martillo casero para tenerlo a mano, dejarle el caño a Enzo y guardar el alcohol en gel de Sofía.",
-                    destino: "ventana_post_armas",
-                    accion: () => {
-                        aplicarUnaVez("armas_aula_elegidas", () => {
-                            sacarMartilloDeMochila();
-                            stats.alcohol = true;
-                            stats.linterna = false;
-                            stats.moral += 10;
-                        });
-                    }
-                });
+            },
+            {
+                texto: "Trincheta + linterna (dejar el caño a Enzo)",
+                destino: "ventana_post_armas",
+                accion: () => {
+                    aplicarUnaVez("armas_aula_elegidas", () => {
+                        stats.arma_aula = "trincheta";
+                        stats.linterna = true;
+                        stats.alcohol = false;
+                        stats.agilidad += 10;
+                    });
+                }
+            },
+            {
+                texto: "Sacar tu martillo casero + alcohol en gel",
+                destino: "ventana_post_armas",
+                bloqueada: !stats.martillo_en_mochila,
+                motivoBloqueo: "Dejaste el martillo en tu casa",
+                accion: () => {
+                    aplicarUnaVez("armas_aula_elegidas", () => {
+                        sacarMartilloDeMochila();
+                        stats.alcohol = true;
+                        stats.linterna = false;
+                        stats.moral += 10;
+                    });
+                }
             }
-
-            return botones;
-        }
+        ]
     },
 
     ventana_post_armas: {
         nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
+        texto: `Antes de que puedas responderle a Damián, <b>Milagros</b> te tira suavemente de la manga desde el costado de las ventanas que dan a calle Ayacucho. Tiene la cara blanca del horror.<br><br>
+        —Profe... mirá abajo. ¿Qué es eso? —susurra con un hilo de voz.<br><br>
+        Te arrastrás hasta el marco y asomás apenas los ojos sobre el alféizar, veinte metros por encima del asfalto. La calle Ayacucho es un caos de autos atravesados y bocinas trabadas. Los faros de una camioneta chocada iluminan de lleno la esquina hacia el mural del Buffet y la Plaza San Martín.`,
+        opciones: [{ texto: "Mirar hacia la esquina iluminada...", destino: "ventana_post_armas_cuenta" }]
+    },
+
+    ventana_post_armas_cuenta: {
+        nuevaPagina: false,
+        continuacion: true,
         musica: "cap2_manana_tensa.mp3",
         accion: () => {
             aplicarUnaVez("conocimiento_oculto", () => {
@@ -1683,21 +1898,27 @@ Object.assign(escenas, {
                 ? `Tu sangre reconoce lo que tus ojos se niegan a aceptar. No es un virus común: mientras el muchacho se incorpora, su postura se achica y se deforma con la silueta torcida de un Pombero rabioso. Los mitos liberados en San Ignacio corrompen el aire y moldean la rabia colectiva.`
                 : `Tu cerebro procesa los datos en frío. Un contagio rábico fulminante de cinco segundos por rasguño; si te acorralan en manada, sos carne.`;
 
-            return `Antes de que puedas responderle a Damián, <b>Milagros</b> te tira suavemente de la manga desde el costado de las ventanas que dan a calle Ayacucho. Tiene la cara blanca del horror.<br><br>
-            —Profe... mirá abajo. ¿Qué es eso? —susurra con un hilo de voz.<br><br>
-            Te arrastrás hasta el marco y asomás apenas los ojos sobre el alféizar, veinte metros por encima del asfalto. La calle Ayacucho es un caos de autos atravesados y bocinas trabadas. Los faros de una camioneta chocada iluminan de lleno la esquina hacia el mural del Buffet y la Plaza San Martín.<br><br>
-            Ahí lo ves con una claridad brutal. Un muchacho corre desesperado hacia la vereda del instituto, pero una figura rabiosa y encorvada lo cruza en diagonal y le lanza un zarpazo limpio en el hombro. El muchacho logra zafar y da tres pasos más. Vos contás por puro reflejo.<br><br>
+            return `Ahí lo ves con una claridad brutal. Un muchacho corre desesperado hacia la vereda del instituto, pero una figura rabiosa y encorvada lo cruza en diagonal y le lanza un zarpazo limpio en el hombro. El muchacho logra zafar y da tres pasos más. Vos contás por puro reflejo.<br><br>
             <i>Uno... dos... tres... cuatro... cinco.</i><br><br>
             Al quinto segundo, el cuerpo del chico se quiebra hacia atrás con un espasmo violento. Se desploma sobre el cordón, sus huesos crujen de una forma antinatural y se levanta de golpe con los ojos inyectados en sangre, abalanzándose sobre una mujer que intentaba ayudarlo. A pocos metros, en cambio, tres criaturas acorralan a un hombre contra una persiana y, en lugar de dejarlo levantarse, se tiran encima para devorarlo vivo.<br><br>
             ${lecturaLinaje}<br><br>
             <i>Si te rasguñan, mutás en cinco segundos. Si te acorralan, te comen.</i><br><br>
             Bajar por la fachada desde un quinto piso es suicidio, y sabés de memoria que el edificio no tiene terraza ni salidas traseras. Si salen de esta aula, la única forma de escapar del Montoya va a ser bajando al Patio Central.`;
         },
-        opciones: [{ texto: "Bajar la cabeza y volver al centro del aula para mantener el silencio.", destino: "silencio_y_error" }]
+        opciones: [{ texto: "Volver al centro del aula en silencio", destino: "silencio_y_error" }]
     },
 
     mirar_ventana: {
         nuevaPagina: true,
+        musica: "cap1_caos_montoya.mp3",
+        texto: () => `Ignorás por un segundo el ruido de los bancos y te arrastrás ${p("agachado", "agachada")} hasta los ventanales que dan a calle Ayacucho. <b>Milagros</b> ya está pegada a la pared, mirando hacia afuera con las manos sobre la boca. Asomás apenas la frente por encima del alféizar, a veinte metros del asfalto.<br><br>
+        El microcentro de Posadas es un infierno. Los faros de un auto incrustado contra un árbol iluminan la esquina del Buffet hacia Plaza San Martín como un escenario teatral. Justo ahí ves a un hombre de traje correr hacia la vereda del Montoya. Una sombra encorvada le salta desde un coche estacionado y le clava las uñas en el cuello antes de seguir de largo.`,
+        opciones: [{ texto: "No apartar la vista...", destino: "mirar_ventana_cuenta" }]
+    },
+
+    mirar_ventana_cuenta: {
+        nuevaPagina: false,
+        continuacion: true,
         musica: "cap1_caos_montoya.mp3",
         accion: () => {
             aplicarUnaVez("mirar_ventana", () => { stats.estrategia += 5; });
@@ -1712,16 +1933,14 @@ Object.assign(escenas, {
                 ? `Sentís un frío helado en la columna. La silueta del atacante que corrió hacia la plaza tiene la joroba y la furia antinatural del Pombero; otro que cruza en cuatro patas alarga la mandíbula como un perro gigante. No son los demonios originales: es la maldición del sello mutando a la gente a imagen de las leyendas.`
                 : `Anotás la regla con frialdad quirúrgica: cinco segundos de incubación por rasguño; muerte instantánea si te rodean.`;
 
-            return `Ignorás por un segundo el ruido de los bancos y te arrastrás ${p("agachado", "agachada")} hasta los ventanales que dan a calle Ayacucho. <b>Milagros</b> ya está pegada a la pared, mirando hacia afuera con las manos sobre la boca. Asomás apenas la frente por encima del alféizar, a veinte metros del asfalto.<br><br>
-            El microcentro de Posadas es un infierno. Los faros de un auto incrustado contra un árbol iluminan la esquina del Buffet hacia Plaza San Martín como un escenario teatral. Justo ahí ves a un hombre de traje correr hacia la vereda del Montoya. Una sombra encorvada le salta desde un coche estacionado y le clava las uñas en el cuello antes de seguir de largo.<br><br>
-            El hombre se lleva la mano a la herida, tambalea y cae de rodillas. Contás mentalmente por inercia.<br><br>
+            return `El hombre se lleva la mano a la herida, tambalea y cae de rodillas. Contás mentalmente por inercia.<br><br>
             <i>Uno... dos... tres... cuatro... cinco.</i><br><br>
             Al quinto segundo, se arquea con una convulsión espantosa. Sus dedos se tuercen como garras y se incorpora de un salto, con los ojos desorbitados y la boca llena de espuma negra, lanzándose directo sobre otro peatón. A unos metros, cuatro atacantes tumban a un motociclista y, en vez de soltarlo, empiezan a desgarrarlo entre todos.<br><br>
             ${lecturaLinaje}<br><br>
             —De acá arriba no bajamos vivos, profe —susurra <b>Damián</b> pegado a tu hombro, con una calma casi helada, haciendo girar el encendedor entre los dedos—. Y si uno solo de esos bichos toca a alguien acá adentro, en cinco segundos nos matamos entre todos.<br><br>
             Volvés la vista hacia el salón. Los golpes en la puerta acaban de detenerse, dejando un silencio denso. Tenés apenas un momento para armarte antes de decidir qué hacer.`;
         },
-        opciones: [{ texto: "Retroceder rápido y buscar herramientas útiles entre los alumnos.", destino: "armarse_post_ventana" }]
+        opciones: [{ texto: "Buscar herramientas entre los alumnos", destino: "armarse_post_ventana" }]
     },
 
     armarse_post_ventana: {
@@ -1730,51 +1949,46 @@ Object.assign(escenas, {
         texto: () => `Te movés ${p("agachado", "agachada")} hacia el centro del aula. <b>Enzo</b> ya arrancó sin hacer ruido la pata de caño de un pupitre desoldado y sostiene el fierro con firmeza. A su lado, un gurí nervioso aprieta un <b>termo de acero inoxidable</b> hirviendo contra el pecho.<br><br>
         <b>Sofía</b>, desde el fondo, te hace una seña y abre su mochila con sumo cuidado. Adentro ves una <b>trincheta industrial</b>, una <b>linterna chica</b> y una botella grande de <b>alcohol en gel</b>.<br><br>
         —Agarrá lo que te sirva, profe —susurra.`,
-        opciones: () => {
-            let botones = [
-                {
-                    texto: "Agarrar el caño de hierro de Enzo y guardar el alcohol en gel de Sofía.",
-                    destino: "silencio_y_error",
-                    accion: () => {
-                        aplicarUnaVez("armas_aula_elegidas", () => {
-                            stats.arma_aula = "cano";
-                            stats.alcohol = true;
-                            stats.linterna = false;
-                            stats.combate += 10;
-                        });
-                    }
-                },
-                {
-                    texto: "Agarrar la trincheta y la linterna de Sofía, dejando que Enzo use el caño.",
-                    destino: "silencio_y_error",
-                    accion: () => {
-                        aplicarUnaVez("armas_aula_elegidas", () => {
-                            stats.arma_aula = "trincheta";
-                            stats.linterna = true;
-                            stats.alcohol = false;
-                            stats.agilidad += 10;
-                        });
-                    }
+        opciones: () => [
+            {
+                texto: "Caño de hierro + alcohol en gel",
+                destino: "silencio_y_error",
+                accion: () => {
+                    aplicarUnaVez("armas_aula_elegidas", () => {
+                        stats.arma_aula = "cano";
+                        stats.alcohol = true;
+                        stats.linterna = false;
+                        stats.combate += 10;
+                    });
                 }
-            ];
-
-            if (stats.martillo_en_mochila) {
-                botones.push({
-                    texto: "Abrir tu mochila, sacar el martillo casero para tenerlo a mano, dejarle el caño a Enzo y guardar el alcohol en gel de Sofía.",
-                    destino: "silencio_y_error",
-                    accion: () => {
-                        aplicarUnaVez("armas_aula_elegidas", () => {
-                            sacarMartilloDeMochila();
-                            stats.alcohol = true;
-                            stats.linterna = false;
-                            stats.moral += 10;
-                        });
-                    }
-                });
+            },
+            {
+                texto: "Trincheta + linterna (dejar el caño a Enzo)",
+                destino: "silencio_y_error",
+                accion: () => {
+                    aplicarUnaVez("armas_aula_elegidas", () => {
+                        stats.arma_aula = "trincheta";
+                        stats.linterna = true;
+                        stats.alcohol = false;
+                        stats.agilidad += 10;
+                    });
+                }
+            },
+            {
+                texto: "Sacar tu martillo casero + alcohol en gel",
+                destino: "silencio_y_error",
+                bloqueada: !stats.martillo_en_mochila,
+                motivoBloqueo: "Dejaste el martillo en tu casa",
+                accion: () => {
+                    aplicarUnaVez("armas_aula_elegidas", () => {
+                        sacarMartilloDeMochila();
+                        stats.alcohol = true;
+                        stats.linterna = false;
+                        stats.moral += 10;
+                    });
+                }
             }
-
-            return botones;
-        }
+        ]
     },
 
     silencio_y_error: {
@@ -1808,31 +2022,25 @@ Object.assign(escenas, {
         texto: `<i>¡CRACK!</i><br><br>
         El <b>ventiluz de 45×60 cm</b> más cercano a la puerta estalla hacia adentro en una lluvia de esquirlas. Sin una pizca de instinto de conservación, una criatura demacrada y rabiosa mete la cabeza y los hombros por el hueco diminuto. Los filos irregulares del vidrio roto le abren tajos profundos en la cara, las costillas y los antebrazos, salpicando sangre oscura sobre los pupitres de adelante. No frena. No grita de dolor. Se retuerce y se desgarra la propia carne para forzar el torso hacia adentro del aula mientras otra mano ya se agarra del marco de al lado.<br><br>
         Al mismo tiempo, la hoja de la puerta se raja al medio con un chasquido seco. No hay puertas que conecten con otros cursos: salir de acá implica despejar el pasillo por la puerta o jugarse la vida por el ventiluz del fondo. Tenés tres segundos antes de que el aula se vuelva una carnicería.`,
-        opciones: () => {
-            let botones = [
-                {
-                    texto: "Agarrar el termo hirviendo y lanzarte junto a Enzo contra la bestia que se desgarra en el ventiluz delantero para frenar la brecha y abrir paso por la puerta.",
-                    destino: "defensa_ventiluz",
-                    efecto: "golpe",
-                    accion: () => { stats.temerario += 1; }
-                }
-            ];
-
-            if (stats.alcohol === true) {
-                botones.push({
-                    texto: "Rociar el alcohol en gel de Sofía sobre el ventiluz roto y la grieta de la puerta, gritarle a Damián que tire su encendedor y generar una distracción de fuego para salir por la puerta.",
-                    destino: "brecha_fuego",
-                    efecto: "fuego"
-                });
-            }
-
-            botones.push({
-                texto: "Correr hacia el ventiluz intacto del fondo del aula, romper el vidrio con una mochila y pasar al pasillo por arriba mientras Enzo contiene el colapso de la puerta.",
+        opciones: () => [
+            {
+                texto: "Frenar la brecha con el termo hirviendo y tu arma",
+                destino: "defensa_ventiluz",
+                efecto: "golpe",
+                accion: () => { stats.temerario += 1; }
+            },
+            {
+                texto: "Rociar alcohol en gel y prender fuego con Damián",
+                destino: "brecha_fuego",
+                efecto: "fuego",
+                bloqueada: stats.alcohol !== true,
+                motivoBloqueo: "No agarraste el alcohol en gel de Sofía"
+            },
+            {
+                texto: "Escapar por el ventiluz del fondo mientras Enzo aguanta",
                 destino: "escape_ventiluz_fondo"
-            });
-
-            return botones;
-        }
+            }
+        ]
     },
 
     defensa_ventiluz: {
@@ -1846,18 +2054,25 @@ Object.assign(escenas, {
             return `No dudás un segundo. Levantás el termo del piso, desenroscás la tapa de un tirón y te subís de un salto sobre el primer pupitre justo cuando el torso ensangrentado de la criatura asoma medio cuerpo por el ventiluz de 45×60.<br><br>
             Le arrojás el chorro de agua hirviendo directo a la cara y descargás tu ${armaUsada} contra su cráneo. El vapor le abrasa los ojos; la bestia aúlla y se sacude con una violencia animal, trabada entre los vidrios rotos. <b>Enzo</b> salta a tu lado y le parte la clavícula de un golpe seco, empujándola de vuelta hacia el pasillo.<br><br>
             Pero en el espasmo final antes de caer, las uñas negras y partidas de la criatura alcanzan a abrirle un surco sangrante en el antebrazo al chico del termo, que se había acercado a ayudar.<br><br>
-            El chico cae de espaldas mirando su propio brazo. Nadie entiende todavía por qué te congelás. Vos sí sabés.<br><br>
-            <i>Uno... dos...</i><br><br>
-            —¡Atrás! ¡Aléjense de él YA! —gritás, sintiendo que se te desgarra la garganta.<br><br>
-            <i>Tres... cuatro...</i><br><br>
-            El chico levanta la vista hacia Milagros con terror puro. —Profe, me arde... me arde mucho...<br><br>
-            <i>Cinco.</i><br><br>
-            Sus pupilas se dilatan hasta tragarse el iris. Se lanza a cuatro patas sobre los bancos justo cuando la puerta principal finalmente se parte al medio y la barricada se derrumba en una avalancha de madera y metal.<br><br>
-            El pánico borra cualquier resto de orden. Más de veinte alumnos corren ciegos en todas direcciones; la confusión y los gritos adentro del salón atraen a los infectados hacia el centro del aula, dejando un segundo de hueco mortal en el corredor hacia las escaleras. <b>Damián</b> ya se abrió paso a codazos hacia el pasillo despejado. <b>Enzo</b> y <b>Sofía</b> te cubren la espalda, pero <b>Milagros</b> se quedó paralizada mirando al compañero mutado lanzarse sobre otro alumno.`;
+            El chico cae de espaldas mirando su propio brazo. Nadie entiende todavía por qué te congelás. Vos sí sabés.`;
         },
+        opciones: [{ texto: "¡Atrás! ¡Aléjense de él YA!", destino: "defensa_ventiluz_contagio" }]
+    },
+
+    defensa_ventiluz_contagio: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap1_caos_montoya.mp3",
+        texto: `<i>Uno... dos...</i><br><br>
+        —¡Atrás! ¡Aléjense de él YA! —gritás, sintiendo que se te desgarra la garganta.<br><br>
+        <i>Tres... cuatro...</i><br><br>
+        El chico levanta la vista hacia Milagros con terror puro. —Profe, me arde... me arde mucho...<br><br>
+        <i>Cinco.</i><br><br>
+        Sus pupilas se dilatan hasta tragarse el iris. Se lanza a cuatro patas sobre los bancos justo cuando la puerta principal finalmente se parte al medio y la barricada se derrumba en una avalancha de madera y metal.<br><br>
+        El pánico borra cualquier resto de orden. Más de veinte alumnos corren ciegos en todas direcciones; la confusión y los gritos adentro del salón atraen a los infectados hacia el centro del aula, dejando un segundo de hueco mortal en el corredor hacia las escaleras. <b>Damián</b> ya se abrió paso a codazos hacia el pasillo despejado. <b>Enzo</b> y <b>Sofía</b> te cubren la espalda, pero <b>Milagros</b> se quedó paralizada mirando al compañero mutado lanzarse sobre otro alumno.`,
         opciones: [
             {
-                texto: "Volver dos pasos, agarrar a Milagros del brazo y arrastrarla al pasillo junto con Enzo y Sofía.",
+                texto: "Volver dos pasos y arrastrar a Milagros",
                 destino: "patio_central_montoya",
                 accion: () => {
                     stats.aliados.damian = false;
@@ -1865,7 +2080,7 @@ Object.assign(escenas, {
                 }
             },
             {
-                texto: "Aprovechar el hueco que abrió Damián y rajar de inmediato con Enzo y Sofía antes de que se cierre el pasillo.",
+                texto: "Rajar ya por el hueco que abrió Damián",
                 destino: "patio_central_montoya",
                 accion: () => {
                     aplicarUnaVez("defensa_ventiluz_decision", () => {
@@ -1896,10 +2111,10 @@ Object.assign(escenas, {
         Apretás el envase con toda tu fuerza, rociando un chorro espeso y transparente sobre los hombros desgarrados de la bestia trabada en el ventiluz de 45×60 y dejando una línea húmeda sobre la madera astillada de la puerta. <b>Damián</b>, sin dudar un segundo, enciende su encendedor descartable y lo arroja contra el vidrio roto.<br><br>
         <i>¡WHOOSH!</i><br><br>
         Una llamarada azul y naranja estalla de golpe en la oscuridad. El olor a alcohol y pelo quemado inunda el aula. La criatura atrapada en el ventiluz se prende fuego como una antorcha viva, chillando con un sonido agudo y espantoso mientras se desploma hacia atrás sobre los otros infectados que se amontonaban en el pasillo.<br><br>
-        El fuego los hace retroceder en confusión hacia el ala contraria, despejando el acceso hacia la escalera. Pero el humo denso empieza a ahogar el aula 504 y las cortinas prenden rápido.<br><br>
+        El fuego los hace retroceder en confusión hacia el ala contraria, despejando el acceso hacia la escalera. <span class="texto-borroso">Pero el humo denso empieza a ahogar el aula 504 y las cortinas prenden rápido.</span><br><br>
         —¡Corran los bancos, hay que rajar por la escalera! ¡Pegados a la pared! —ordenás.<br><br>
         En la estampida a través del humo, la masa de treinta estudiantes se desarma por completo: muchos corren ciegos hacia el baño o los pisos equivocados por puro terror. Solo el núcleo que te siguió el ritmo desde el principio —<b>Enzo, Milagros, Sofía y Damián</b>— se cierra detrás tuyo en bloque y atraviesa el umbral humeante detrás de tu espalda.`,
-        opciones: [{ texto: "Liderar al grupo escaleras abajo hacia el Patio Central.", destino: "patio_central_montoya" }]
+        opciones: [{ texto: "Bajar hacia el Patio Central", destino: "patio_central_montoya" }]
     },
 
     escape_ventiluz_fondo: {
@@ -1907,7 +2122,7 @@ Object.assign(escenas, {
         musica: "cap1_caos_montoya.mp3",
         texto: `La madera de la puerta cruje como un hueso seco y se parte en dos mitades mientras la criatura del ventiluz delantero cae pesadamente sobre los pupitres de adelante. El aula entera estalla en gritos; salir por la puerta ahora es tirarse directo a sus fauces.<br><br>
         Te girás hacia el fondo del salón. El último <b>ventiluz de 45×60 cm</b>, alejado del amontonamiento de la entrada, da al tramo despejado del pasillo que lleva a la escalera.`,
-        opciones: [{ texto: "Envolver tu brazo y reventar el vidrio del ventiluz", destino: "escape_ventiluz_fondo_salto", efecto: "vidrio" }]
+        opciones: [{ texto: "Reventar el vidrio del ventiluz", destino: "escape_ventiluz_fondo_salto", efecto: "vidrio" }]
     },
 
     escape_ventiluz_fondo_salto: {
@@ -1915,13 +2130,20 @@ Object.assign(escenas, {
         continuacion: true,
         musica: "cap1_caos_montoya.mp3",
         texto: `—¡Todos al fondo! ¡Suban a los bancos! —ordenás mientras envolvés tu brazo con una campera y reventás el vidrio del ventiluz de un golpe limpio, barriendo los bordes filosos del marco con una silla para que nadie se corte al pasar.<br><br>
-        El espacio es angosto, apenas entran los hombros de costado. <b>Damián</b> sube de un salto, se desliza cabeza primero y cae al pasillo. Vos y <b>Sofía</b> empujan a <b>Milagros</b> hacia arriba para que pase por el hueco, mientras los demás alumnos se atropellan entre gritos detrás de ustedes.<br><br>
-        Pero en la puerta, la pila de escritorios empieza a venirse abajo. Si cae ahora, la horda barre el salón entero antes de que puedan terminar de salir. De golpe, <b>Enzo</b> mete todo su cuerpo cruzado entre dos escritorios dobles y el marco roto, usando su espalda y sus piernas de albañil para trabar la avalancha. Las venas del cuello le sobresalen; las uñas de los infectados rasguñan el aire a centímetros de su nuca.<br><br>
+        El espacio es angosto, apenas entran los hombros de costado. <b>Damián</b> sube de un salto, se desliza cabeza primero y cae al pasillo. Vos y <b>Sofía</b> empujan a <b>Milagros</b> hacia arriba para que pase por el hueco, mientras los demás alumnos se atropellan entre gritos detrás de ustedes.`,
+        opciones: [{ texto: "Mirar hacia la puerta...", destino: "escape_ventiluz_fondo_enzo" }]
+    },
+
+    escape_ventiluz_fondo_enzo: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap1_caos_montoya.mp3",
+        texto: `Pero en la puerta, la pila de escritorios empieza a venirse abajo. Si cae ahora, la horda barre el salón entero antes de que puedan terminar de salir. De golpe, <b>Enzo</b> mete todo su cuerpo cruzado entre dos escritorios dobles y el marco roto, usando su espalda y sus piernas de albañil para trabar la avalancha. Las venas del cuello le sobresalen; las uñas de los infectados rasguñan el aire a centímetros de su nuca.<br><br>
         —¡Sacalos de acá, profe! ¡No aguanto más de diez segundos! —ruge con los dientes apretados—. ¡Llevate a las gurisas, carajo!<br><br>
         <b>Sofía</b> ya pasó el torso por el ventiluz y te estira la mano desde el pasillo, con <b>Milagros</b> llorando abajo y <b>Damián</b> mirando hacia las escaleras. Vos todavía estás arriba del pupitre, a cinco metros de Enzo.`,
         opciones: [
             {
-                texto: "Apretar los dientes, pasar por el ventiluz del fondo y rajar hacia las escaleras con Milagros, Sofía y Damián mientras Enzo sostiene la barricada.",
+                texto: "Pasar por el ventiluz y salvar a las chicas",
                 destino: "patio_central_montoya",
                 accion: () => {
                     stats.aliados.enzo = false;
@@ -1933,7 +2155,7 @@ Object.assign(escenas, {
                 }
             },
             {
-                texto: "Negarte a dejarlo atrás: bajar del pupitre, correr hacia la puerta y lanzarte contra la brecha con tu arma para despejar el marco y sacar a Enzo hacia el pasillo.",
+                texto: "Bajar del pupitre y lanzarte a sacar a Enzo",
                 destino: "rescate_enzo",
                 efecto: "golpe",
                 accion: () => { stats.temerario += 2; }
@@ -1977,7 +2199,7 @@ Object.assign(escenas, {
         opciones: () => {
             let exito = stats.combate >= 15 || stats.agilidad >= 20 || stats.linaje === "Miliciano" || stats.martillo_en_mano;
             if (exito) {
-                return [{ texto: "Bajar corriendo hacia el Patio Central.", destino: "patio_central_montoya" }];
+                return [{ texto: "Bajar corriendo hacia el Patio Central", destino: "patio_central_montoya" }];
             }
             return [{ texto: "«Si tan solo hubieras encontrado otra forma de frenarlos... o pudieras volver el tiempo atrás...»", destino: "silencio_y_error" }];
         }
@@ -2015,19 +2237,26 @@ Object.assign(escenas, {
 
             return `Tu mente sociológica sabe que la masa en pánico es estúpida y predecible, pero tu instinto docente te prohíbe dejarlos atrás. Las películas de terror te enseñaron una regla de oro: quedarse encerrado es una sentencia de muerte. Moverse es vivir.<br><br>
             —¡Dejen los apuntes en los bancos! ¡Agarren solo lo indispensable y salimos hacia la escalera antes de que suban! —ordenás en un susurro violento—. Si alguien grita o se separa, nos matan a todos. ¿Entendido?<br><br>
-            ${notaMochila} El pasillo del quinto piso está a oscuras, iluminado solo por las luces rojas titilantes de las salidas de emergencia. El grupo avanza pegado a la pared, temblando. Liderás la marcha, sintiendo el peso muerto de treinta vidas en tus hombros. La agilidad no sirve de nada cuando tenés que frenar a cada paso para que una alumna que llora en silencio no se tropiece.<br><br>
-            Llegan al descanso del tercer piso. Abajo, el sonido de huesos partiéndose y los gruñidos guturales son ensordecedores. Y entonces ocurre lo inevitable. Alguien pisa su propio cordón y rueda tres escalones. El golpe reverbera por todo el hueco de la escalera.<br><br>
-            El ruido de abajo se detiene. Un par de ojos amarillos, brillantes en la oscuridad, gira hacia arriba para mirarlos, y el edificio no tiene terraza a la que escapar. Tenés dos segundos para actuar.`;
+            ${notaMochila} El pasillo del quinto piso está a oscuras, iluminado solo por las luces rojas titilantes de las salidas de emergencia. El grupo avanza pegado a la pared, temblando. Liderás la marcha, sintiendo el peso muerto de treinta vidas en tus hombros. La agilidad no sirve de nada cuando tenés que frenar a cada paso para que una alumna que llora en silencio no se tropiece.`;
         },
+        opciones: [{ texto: "Bajar hacia el descanso del tercer piso", destino: "huida_grupo_escalera" }]
+    },
+
+    huida_grupo_escalera: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap1_caos_montoya.mp3",
+        texto: `Llegan al descanso del tercer piso. Abajo, el sonido de huesos partiéndose y los gruñidos guturales son ensordecedores. Y entonces ocurre lo inevitable. Alguien pisa su propio cordón y rueda tres escalones. El golpe reverbera por todo el hueco de la escalera.<br><br>
+        El ruido de abajo se detiene. Un par de ojos amarillos, brillantes en la oscuridad, gira hacia arriba para mirarlos, y el edificio no tiene terraza a la que escapar. Tenés dos segundos para actuar.`,
         opciones: [
             {
-                texto: "Arrancar el extintor de incendios de la pared, abrir la válvula y bajar abriendo brecha con una cortina de polvo químico.",
+                texto: "Arrancar el extintor y abrir brecha",
                 destino: "combate_escalera",
                 efecto: "golpe",
                 accion: () => { stats.temerario += 1; }
             },
             {
-                texto: "Desviar al grupo por el pasillo del tercer piso hacia la escalera interna trasera para rodear a las criaturas sin chocar de frente.",
+                texto: "Desviar al pasillo del 3° hacia la otra escalera",
                 destino: "rodeo_tercer_piso",
                 accion: () => { stats.prudente += 1; }
             }
@@ -2046,10 +2275,10 @@ Object.assign(escenas, {
         texto: `Arrancás el matafuegos rojo del soporte de un tirón, sacás el seguro de metal y te plantás delante de los chicos justo cuando dos figuras rabiosas saltan escalones arriba en cuatro patas.<br><br>
         Apretás la palanca a fondo.<br><br>
         <i>¡PSSSSSSSHHHHH!</i><br><br>
-        Un chorro violento de polvo químico blanco inunda todo el hueco de la escalera, convirtiendo el aire en una nube densa e irrespirable. Las criaturas chillan cegadas, resbalando sobre el polvo fino y cayendo pesadamente contra el descanso del segundo piso. Cuando la primera intenta trepar a tientas por la baranda, aprovechás el envión y le descargás el cilindro de acero directo en la mandíbula con un golpe seco que la hace rodar hacia abajo.<br><br>
+        Un chorro violento de polvo químico blanco inunda todo el hueco de la escalera, <span class="texto-borroso">convirtiendo el aire en una nube densa e irrespirable.</span> Las criaturas chillan cegadas, resbalando sobre el polvo fino y cayendo pesadamente contra el descanso del segundo piso. Cuando la primera intenta trepar a tientas por la baranda, aprovechás el envión y le descargás el cilindro de acero directo en la mandíbula con un golpe seco que la hace rodar hacia abajo.<br><br>
         —¡Bajen ahora, tapándose la boca! ¡Metele, carajo! —rugís.<br><br>
         La nube blanca desata el caos total en el grupo: entre toses y gritos, más de veinte alumnos se dispersan por el segundo y primer piso buscando aulas vacías donde meterse, y <b>Damián</b> aprovecha el desbande para cortarse solo escaleras abajo entre la polvareda sin mirar atrás. Aferrando todavía el extintor pesado como maza, bajás de a tres escalones hasta planta baja con el único grupo que no te perdió el rastro: <b>Enzo</b>, <b>Milagros</b> y <b>Sofía</b>.`,
-        opciones: [{ texto: "Avanzar hacia el Pasillo Principal de Ingreso en planta baja.", destino: "encuentro_fernando_grupo" }]
+        opciones: [{ texto: "Bajar al Pasillo Principal de Ingreso", destino: "encuentro_fernando_grupo" }]
     },
 
     rodeo_tercer_piso: {
@@ -2064,7 +2293,7 @@ Object.assign(escenas, {
         texto: `—¡Atrás! ¡Al pasillo del tercero, vamos por la otra escalera! —ordenás en un susurro quebrado.<br><br>
         Giran en seco justo cuando el primer alarido sube por el hueco. Corren a ciegas por el corredor oscuro del tercer piso. El pánico rompe la fila en pedazos: varios alumnos se meten desesperados en los baños y en aulas vacías cerrando con llave desde adentro; <b>Damián</b> te pasa por el costado a toda velocidad y desaparece escaleras abajo por su cuenta sin mirar atrás.<br><br>
         Vos te frenás medio segundo en la esquina para reagrupar a los que todavía te miran esperando una señal: <b>Enzo</b> sostiene el ritmo atrás para que nadie quede rezagado, <b>Sofía</b> lleva su mochila bien aferrada y <b>Milagros</b> corre pegada a tu codo. Bajan por la escalera interna en absoluto silencio hasta desembocar en el pasillo de planta baja, justo frente a la entrada principal.`,
-        opciones: [{ texto: "Asomarte al Pasillo Principal de Ingreso.", destino: "encuentro_fernando_grupo" }]
+        opciones: [{ texto: "Asomarte al Pasillo Principal", destino: "encuentro_fernando_grupo" }]
     },
 
     encuentro_fernando_grupo: {
@@ -2086,14 +2315,23 @@ Object.assign(escenas, {
                 ? `Tu sangre te lo grita antes que tu mente: no es solo rabia, la deformación torcida de sus cuerpos copia las siluetas de las viejas leyendas de la selva.<br><br>`
                 : "";
 
+            return `El <b>Pasillo Principal de Ingreso</b> está bañado en luz roja de emergencia. A diez metros, los molinetes eléctricos están trabados y las puertas de blindex que dan a <b>calle Ayacucho</b> vibran con golpes secos desde afuera. Del otro lado del vidrio, en la vereda iluminada por autos chocados, alcanzás a ver cómo una figura encorvada rasguña a un muchacho; en exactamente <b>cinco segundos</b>, el chico se desploma, sus huesos crujen y se levanta rabioso para atacar a otro peatón.<br><br>
+            ${notaOculta}—¡Profe! ¡Por acá, bajen la cabeza! —susurra una voz temblorosa desde la penumbra de la garita.<br><br>
+            Es <b>Fernando</b>, el histórico recepcionista del Montoya. Está agazapado detrás del mostrador aferrando su Biblia gastada, con los ojos desorbitados pero firmes.`;
+        },
+        opciones: [{ texto: "Agacharte junto a la garita", destino: "encuentro_fernando_decision" }]
+    },
+
+    encuentro_fernando_decision: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap1_caos_montoya.mp3",
+        texto: () => {
             let notaMartillo = stats.flags.saco_martillo_garita
                 ? `<br><br>${p("Agachado", "Agachada")} junto al mostrador, aprovechás dos segundos para bajar el cierre de tu mochila, sacar el <b>martillo casero</b> y empuñarlo con firmeza. Ya no es momento de andar con las manos vacías.`
                 : "";
 
-            return `El <b>Pasillo Principal de Ingreso</b> está bañado en luz roja de emergencia. A diez metros, los molinetes eléctricos están trabados y las puertas de blindex que dan a <b>calle Ayacucho</b> vibran con golpes secos desde afuera. Del otro lado del vidrio, en la vereda iluminada por autos chocados, alcanzás a ver cómo una figura encorvada rasguña a un muchacho; en exactamente <b>cinco segundos</b>, el chico se desploma, sus huesos crujen y se levanta rabioso para atacar a otro peatón.<br><br>
-            ${notaOculta}—¡Profe! ¡Por acá, bajen la cabeza! —susurra una voz temblorosa desde la penumbra de la garita.<br><br>
-            Es <b>Fernando</b>, el histórico recepcionista del Montoya. Está agazapado detrás del mostrador aferrando su Biblia gastada, con los ojos desorbitados pero firmes.<br><br>
-            —«Caerán a tu lado mil, y diez mil a tu diestra...» —musita rápido mientras los frena con la mano—. No salgan por los molinetes, profe, están por reventar el blindex y con tantos gurises no pasan ni a palos. Y ya vienen bajando por el hueco de la escalera.${notaMartillo}<br><br>
+            return `—«Caerán a tu lado mil, y diez mil a tu diestra...» —musita rápido mientras los frena con la mano—. No salgan por los molinetes, profe, están por reventar el blindex y con tantos gurises no pasan ni a palos. Y ya vienen bajando por el hueco de la escalera.${notaMartillo}<br><br>
             Escuchás garras raspando el granito desde el primer piso y el primer cristal del blindex rajándose frente a ustedes. El acceso directo al Patio Central quedó cortado por dos sombras que acaban de cruzar desde el costado. Acá mismo, a pocos pasos de la garita de Fernando, solo tienen <b>dos puertas inmediatas</b>:<br>
             • A la derecha, bajando las escaleras hacia el subsuelo, la puerta de madera del <b>Oratorio</b>.<br>
             • A la izquierda, las puertas dobles del <b>Salón Auditórium</b>, que cruza todo el ala oeste y tiene salida trasera hacia el <b>Pasillo del Aula Magna</b> y el <b>Patio Central</b>.<br><br>
@@ -2101,11 +2339,11 @@ Object.assign(escenas, {
         },
         opciones: [
             {
-                texto: "Bajar con Fernando y los gurises al Oratorio del subsuelo para encerrarse bajo llave y pedir misericordia.",
+                texto: "Bajar al Oratorio y encerrarse bajo llave",
                 destino: "refugio_oratorio"
             },
             {
-                texto: "Agarrar a Fernando del brazo y meterlos a todos adentro del Salón Auditórium para buscar salida hacia el Patio Central.",
+                texto: "Meter a Fernando y a todos al Auditórium",
                 destino: "salon_auditorium",
                 accion: () => {
                     stats.aliados.fernando = true;
@@ -2113,7 +2351,7 @@ Object.assign(escenas, {
                 }
             },
             {
-                texto: "Entrar de golpe al Salón Auditórium con los chicos mientras Fernando se queda trabando la puerta del pasillo desde afuera para darles ventaja.",
+                texto: "Entrar al Auditórium (Fernando traba afuera)",
                 destino: "salon_auditorium",
                 accion: () => {
                     stats.aliados.fernando = false;
@@ -2129,7 +2367,7 @@ Object.assign(escenas, {
         musica: "cap1_calma_refugio.mp3",
         texto: `El pánico y el agotamiento te doblan las rodillas. Empujás a <b>Milagros</b>, <b>Sofía</b> y <b>Enzo</b> escaleras abajo hacia el subsuelo, con <b>Fernando</b> cerrando la marcha y pasando la traba de la puerta de madera maciza del <b>Oratorio</b>.<br><br>
         Al instante, el ruido del fin del mundo parece amortiguarse detrás del hormigón. Adentro reina un silencio distinto, profundo, casi tibio. La tenue luz roja de la salida de emergencia apenas alcanza a recortar el perfil del sagrario y el crucifijo sobre el altar. No hay ventanas. No hay salidas traseras. Es una caja de cemento bajo tierra.`,
-        opciones: [{ texto: "Aferrarse a la oscuridad detrás de la puerta...", destino: "refugio_oratorio_golpe", efecto: "puerta_golpe" }]
+        opciones: [{ texto: "Aferrarte a la oscuridad detrás de la puerta...", destino: "refugio_oratorio_golpe", efecto: "puerta_golpe" }]
     },
 
     refugio_oratorio_golpe: {
@@ -2139,12 +2377,12 @@ Object.assign(escenas, {
         texto: `A los diez segundos, el blindex de arriba estalla en mil pedazos y una estampida de pasos rabiosos baja golpeando los escalones hacia el subsuelo. Un impacto brutal sacude la puerta. Las bisagras gimen.`,
         opciones: () => {
             if (stats.linaje === "Fe") {
-                return [{ texto: "Acercarte al altar junto a Fernando y tomar las manos de los gurises", destino: "refugio_oratorio_desenlace" }];
+                return [{ texto: "Acercarte al altar junto a Fernando", destino: "refugio_oratorio_desenlace" }];
             }
             if (stats.linaje === "Superviviente") {
-                return [{ texto: "Encarar a Fernando a los gritos y buscar otra salida", destino: "refugio_oratorio_desenlace" }];
+                return [{ texto: "Encarar a Fernando y buscar otra salida", destino: "refugio_oratorio_desenlace" }];
             }
-            return [{ texto: "Cerrar los ojos y acompañar la oración frente al altar", destino: "refugio_oratorio_desenlace" }];
+            return [{ texto: "Acompañar la oración frente al altar", destino: "refugio_oratorio_desenlace" }];
         }
     },
 
@@ -2169,9 +2407,9 @@ Object.assign(escenas, {
                 return [{ texto: "Sostener la oración mientras cruje la madera...", destino: "refugio_oratorio_milagro", efecto: "bocina_camion" }];
             }
             if (stats.linaje === "Superviviente") {
-                return [{ texto: "«El orgullo no sirve de nada bajo tierra... Si tan solo pudieras volver el tiempo atrás...»", destino: "encuentro_fernando_grupo" }];
+                return [{ texto: "«El orgullo no sirve de nada bajo tierra... Si tan solo pudieras volver el tiempo atrás...»", destino: "encuentro_fernando_decision" }];
             }
-            return [{ texto: "«El espíritu está en paz, pero todavía no es tu hora... Si tan solo pudieras volver el tiempo atrás...»", destino: "encuentro_fernando_grupo" }];
+            return [{ texto: "«El espíritu está en paz, pero todavía no es tu hora... Si tan solo pudieras volver el tiempo atrás...»", destino: "encuentro_fernando_decision" }];
         }
     },
 
@@ -2189,7 +2427,7 @@ Object.assign(escenas, {
         },
         texto: `De golpe, una quietud inexplicable envuelve el subsuelo. Justo en ese instante, afuera —del lado de la <b>Plaza San Martín</b>— estalla de la nada el bramido grave, continuo y ensordecedor de la <b>bocina de un camión</b> que queda trabada a fondo en medio de la noche, como si una mano invisible hubiera apoyado todo su peso sobre el volante para desviar la tormenta. El estruendo rebota contra las fachadas de Ayacucho y La Rioja. Las criaturas que arañaban la puerta del Oratorio se frenan en seco, chillan atraídas por el alarido de aire comprimido y salen disparadas escaleras arriba rumbo a la plaza, vaciando el edificio.<br><br>
         El pasillo principal queda en silencio absoluto, salvo por esa bocina lejana que les regala tiempo. Fernando te mira con los ojos llenos de lágrimas, se persigna y aferra su manojo de llaves. Suben en puntas de pie hasta el hall vacío. Sin hacer un solo ruido, Fernando gira la llave en la puerta manual de la <b>entrada principal</b> sobre calle Ayacucho, destrabándola en silencio y sigilo para que salgan todos a la vereda despejada.`,
-        opciones: [{ texto: "Salir en silencio a calle Ayacucho con Fernando y los gurises.", destino: "calle_con_grupo" }]
+        opciones: [{ texto: "Salir en silencio a calle Ayacucho", destino: "cap3_portada" }]
     },
 
     salon_auditorium: {
@@ -2217,37 +2455,36 @@ Object.assign(escenas, {
             return `${llegada}<br><br>
             La oscuridad del Auditórium es una trampa si te quedás ${p("quieto", "quieta")}. Las dos sombras rabiosas olfatean el aire entre las filas y avanzan hacia ustedes. Tenés que abrirte paso hacia las puertas del fondo ya mismo.`;
         },
-        opciones: () => {
-            let botones = [];
-            if (stats.arma_aula === "extintor") {
-                botones.push({
-                    texto: "Vaciar el último resto de polvo químico a la cara de la primera bestia y partirle la cabeza con el cilindro metálico mientras Enzo bloquea el pasillo de butacas.",
-                    destino: "auditorium_victoria",
-                    efecto: "golpe",
-                    accion: () => {
-                        aplicarUnaVez("auditorium_accion", () => {
-                            stats.combate += 10;
-                            stats.temerario += 1;
-                        });
-                    }
-                });
-            }
-            if (stats.martillo_en_mano || stats.linaje === "Miliciano") {
-                botones.push({
-                    texto: "Subirte de un salto sobre los respaldos de las butacas para ganar altura y descargar el golpe desde arriba junto con Enzo mientras Sofía guía a los demás hacia el fondo.",
-                    destino: "auditorium_victoria",
-                    efecto: "golpe",
-                    accion: () => {
-                        aplicarUnaVez("auditorium_accion", () => {
-                            stats.combate += 5;
-                            stats.agilidad += 5;
-                            stats.temerario += 1;
-                        });
-                    }
-                });
-            }
-            botones.push({
-                texto: "Arrojar tu celular con la alarma al máximo hacia el escenario iluminado por las luces de emergencia para desviar a las criaturas hacia el frente y escabullirse agachados por las últimas filas hacia la salida trasera.",
+        opciones: () => [
+            {
+                texto: "Vaciar el extintor y partirle la cabeza",
+                destino: "auditorium_victoria",
+                efecto: "golpe",
+                bloqueada: stats.arma_aula !== "extintor",
+                motivoBloqueo: "No bajaste con el extintor",
+                accion: () => {
+                    aplicarUnaVez("auditorium_accion", () => {
+                        stats.combate += 10;
+                        stats.temerario += 1;
+                    });
+                }
+            },
+            {
+                texto: "Saltar sobre las butacas y golpear desde arriba",
+                destino: "auditorium_victoria",
+                efecto: "golpe",
+                bloqueada: !(stats.martillo_en_mano || stats.linaje === "Miliciano"),
+                motivoBloqueo: "Sin martillo ni linaje Miliciano",
+                accion: () => {
+                    aplicarUnaVez("auditorium_accion", () => {
+                        stats.combate += 5;
+                        stats.agilidad += 5;
+                        stats.temerario += 1;
+                    });
+                }
+            },
+            {
+                texto: "Tirar tu celular con la alarma al escenario",
                 destino: "auditorium_escape_sigilo",
                 accion: () => {
                     aplicarUnaVez("auditorium_accion", () => {
@@ -2260,9 +2497,8 @@ Object.assign(escenas, {
                         }
                     });
                 }
-            });
-            return botones;
-        }
+            }
+        ]
     },
 
     auditorium_victoria: {
@@ -2285,7 +2521,7 @@ Object.assign(escenas, {
             —¡Ahora, al fondo! ¡Al Pasillo del Aula Magna! —gritás.<br><br>
             Cruzan corriendo entre las últimas filas, empujan la barra de la puerta trasera del Auditórium y salen al <b>Pasillo del Aula Magna</b>, cerrando con llave desde afuera justo cuando el resto de la horda irrumpe en el salón.`;
         },
-        opciones: [{ texto: "Cruzar el Pasillo del Aula Magna hacia el Patio Central.", destino: "patio_central_montoya" }]
+        opciones: [{ texto: "Cruzar hacia el Patio Central", destino: "patio_central_montoya" }]
     },
 
     auditorium_escape_sigilo: {
@@ -2300,7 +2536,7 @@ Object.assign(escenas, {
             Las dos criaturas frenan en seco, giran las cabezas hacia el ruido y se lanzan a toda velocidad pasillo abajo, desgarrando el telón buscando la fuente del sonido.<br><br>
             Aprovechan esos cinco segundos de oro para arrastrarse agachados por detrás de la última fila hacia las puertas laterales que dan al <b>Pasillo del Aula Magna</b>.${golpe} Empujan la salida trasera y logran cerrarla sin que las bestias alcancen a volver.`;
         },
-        opciones: [{ texto: "Cruzar el Pasillo del Aula Magna hacia el Patio Central.", destino: "patio_central_montoya" }]
+        opciones: [{ texto: "Cruzar hacia el Patio Central", destino: "patio_central_montoya" }]
     }
 });
 
@@ -2347,25 +2583,32 @@ Object.assign(escenas, {
             El cielo nocturno de Posadas se abre arriba de los canteros verdes, pero el patio está encerrado por los muros de hormigón del instituto y las medianeras que dan a Canal 12. Hacia el pasillo principal de ingreso sobre Ayacucho se escuchan gruñidos y cristales crujiendo bajo patas rápidas: la entrada de los molinetes está tomada.<br><br>
             Están agazapados detrás de uno de los canteros, respirando agitados. ${obsCasa}<br><br>
             —Yo tengo que salir del centro ya mismo y llegar a mi casa en el barrio Aeroclub —les decís en voz baja, midiendo la cara de cada uno—. ¿Hacia dónde van ustedes?<br><br>
-            ${dialogos.join("<br><br>")}<br><br>
-            Desde donde estás ${p("agachado", "agachada")}, escaneás las <b>tres salidas reales</b> que te separan de la calle:<br>
-            • A la izquierda, junto al estacionamiento interno, el <b>portón enrejado de autos</b> bajo el techo en zigzag que da directo a <b>calle Ayacucho</b> (cerrado con cadena y candado; te deja a una cuadra de Córdoba y frente a la Galería Vía del Sol).<br>
-            • En la esquina del frente, pasando el <b>Buffet</b>, el muro del mural coronado por la <b>reja metálica</b> (se puede trepar y saltar en silencio para caer justo en la esquina de Ayacucho y La Rioja).<br>
-            • A la derecha, junto a la <b>Librería del Montoya</b>, las puertas de madera de las <b>oficinas de planta baja</b> (Coordinación de Servicios): si forzás la puerta y reventás uno de los <b>ventanales grandes de vidrio</b>, caés directo sobre la vereda de <b>calle La Rioja</b>, frente a la Plaza San Martín y justo donde estacionaste tu Rouser P150.`;
+            ${dialogos.join("<br><br>")}`;
         },
+        opciones: [{ texto: "Escanear las salidas del patio", destino: "patio_central_salidas" }]
+    },
+
+    patio_central_salidas: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap1_caos_montoya.mp3",
+        texto: () => `Desde donde estás ${p("agachado", "agachada")}, escaneás las <b>tres salidas reales</b> que te separan de la calle:<br><br>
+        • A la izquierda, junto al estacionamiento interno, el <b>portón enrejado de autos</b> bajo el techo en zigzag que da directo a <b>calle Ayacucho</b> (cerrado con cadena y candado; te deja a una cuadra de Córdoba y frente a la Galería Vía del Sol).<br><br>
+        • En la esquina del frente, pasando el <b>Buffet</b>, el muro del mural coronado por la <b>reja metálica</b> (se puede trepar y saltar en silencio para caer justo en la esquina de Ayacucho y La Rioja).<br><br>
+        • A la derecha, junto a la <b>Librería del Montoya</b>, las puertas de madera de las <b>oficinas de planta baja</b> (Coordinación de Servicios): si forzás la puerta y reventás uno de los <b>ventanales grandes de vidrio</b>, caés directo sobre la vereda de <b>calle La Rioja</b>, frente a la Plaza San Martín y justo donde estacionaste tu Rouser P150.`,
         opciones: [
             {
                 texto: () => stats.aliados.fernando
-                    ? "Ir al portón de autos sobre Ayacucho para que Fernando abra el candado con su llave en silencio."
-                    : "Ir al portón de autos sobre Ayacucho y forzar el candado para salir hacia Córdoba o la Galería.",
+                    ? "Portón de autos (Fernando abre en silencio)"
+                    : "Portón de autos (forzar el candado)",
                 destino: "salida_porton_autos"
             },
             {
-                texto: "Trepar por el Buffet y saltar por arriba de la reja del mural en silencio hacia la esquina de Ayacucho y La Rioja.",
+                texto: "Trepar la reja del Buffet en silencio",
                 destino: "salida_reja_buffet"
             },
             {
-                texto: "Forzar la puerta de las oficinas junto a la Librería y reventar el ventanal de vidrio para caer directo en calle La Rioja, frente a las motos del SEM.",
+                texto: "Oficinas de planta baja (reventar ventanal)",
                 destino: "salida_ventanales_rioja"
             }
         ]
@@ -2428,12 +2671,12 @@ Object.assign(escenas, {
         opciones: () => {
             const tieneFuerza = stats.martillo_en_mano || stats.martillo_en_mochila || stats.arma_aula === "cano" || stats.arma_aula === "extintor" || stats.aliados.enzo;
             if (stats.aliados.fernando) {
-                return [{ texto: "Reagruparse en la vereda y decidir el rumbo.", destino: "calle_con_grupo" }];
+                return [{ texto: "Salir a calle Ayacucho", destino: "cap3_portada" }];
             }
             if (tieneFuerza) {
                 return [{ texto: "Forzar el candado con toda tu fuerza", destino: "salida_porton_autos_roto", efecto: "golpe" }];
             }
-            return [{ texto: "«Si tan solo hubieras tenido algo pesado para romper esa cadena... o pudieras volver el tiempo atrás...»", destino: "patio_central_montoya" }];
+            return [{ texto: "«Si tan solo hubieras tenido algo pesado para romper esa cadena... o pudieras volver el tiempo atrás...»", destino: "patio_central_salidas" }];
         }
     },
 
@@ -2450,7 +2693,7 @@ Object.assign(escenas, {
             El perno oxidado salta por el aire con un estallido metálico. La cadena cae al pavimento haciendo un ruido que se escucha hasta la esquina. Del lado del pasillo principal estallan dos alaridos rabiosos: los infectados del hall acaban de localizarlos.<br><br>
             —¡Corran, rajemos ya! —ordenás empujando la hoja del portón.${pasoDamian} Salen todos a la vereda de <b>calle Ayacucho</b> a toda velocidad antes de que las sombras doblen desde la puerta principal.`;
         },
-        opciones: [{ texto: "Reagruparse en la vereda y decidir el rumbo.", destino: "calle_con_grupo" }]
+        opciones: [{ texto: "Salir a calle Ayacucho", destino: "cap3_portada" }]
     },
 
     salida_reja_buffet: {
@@ -2477,7 +2720,7 @@ Object.assign(escenas, {
             Pasás las piernas por encima de la reja y caés amortiguando el golpe sobre la vereda. Desde abajo hacés seña para que crucen de a uno. ${cruces}${milagrosResbalon}<br><br>
             Lograron salir del Montoya sin levantar una sola sospecha. Están agachados contra el mural, en la esquina exacta de Ayacucho y La Rioja.`;
         },
-        opciones: [{ texto: "Evaluar la calle y decidir cómo salir del microcentro.", destino: "calle_con_grupo" }]
+        opciones: [{ texto: "Salir a la esquina de Ayacucho y La Rioja", destino: "cap3_portada" }]
     },
 
     salida_ventanales_rioja: {
@@ -2505,8 +2748,8 @@ Object.assign(escenas, {
         opciones: [
             {
                 texto: () => stats.prota === "m"
-                    ? "Revolear una silla giratoria contra el ventanal"
-                    : "Estrellar una silla giratoria contra el ventanal",
+                    ? "Revolear una silla contra el ventanal"
+                    : "Estrellar una silla contra el ventanal",
                 destino: "salida_ventanales_rioja_roto",
                 efecto: "vidrio"
             }
@@ -2530,7 +2773,7 @@ Object.assign(escenas, {
             —¡Salten por los vidrios, metele que vienen! —gritás cubriéndote la cara.<br><br>
             Cruzan el marco roto pisando esquirlas${saltoDamian} y caen directo sobre la vereda de La Rioja. No tienen más de diez segundos antes de que las criaturas lleguen al cordón.`;
         },
-        opciones: [{ texto: "Decidir al instante hacia dónde escapar con el grupo.", destino: "calle_con_grupo" }]
+        opciones: [{ texto: "Saltar a calle La Rioja", destino: "cap3_portada" }]
     },
 
     calle_con_grupo: {
@@ -2551,6 +2794,17 @@ Object.assign(escenas, {
 
             let listaRestante = listarAliados(true, false);
 
+            return `${estadoRuido}${bloqueDamian}<br><br>
+            Te quedás ${p("parado", "parada")} con los que siguen pegados a vos: ${listaRestante}. La ciudad se está viniendo abajo.`;
+        },
+        opciones: [{ texto: "Definir cómo salir del microcentro", destino: "calle_con_grupo_decision" }]
+    },
+
+    calle_con_grupo_decision: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap1_escape_posadas.mp3",
+        texto: () => {
             let dialogos = [];
             if (stats.aliados.enzo) {
                 dialogos.push(`—¡Es ahora, profe! Mi Fiorino está acá nomás, a cuadra y media sobre Córdoba pasando el súper California. Corremos pegados a la pared y rajamos todos juntos para la Avenida Las Heras —te apura <b>Enzo</b>.`);
@@ -2573,27 +2827,24 @@ Object.assign(escenas, {
                 reflexionGaleria = `<br><br>Mirás de reojo hacia el frente: ${vistaGaleria} se abre la boca oscura de la <b>Galería Vía del Sol</b>. También está esa opción: cruzar por adentro de la galería hasta la estación Axion de San Lorenzo y La Rioja para conseguir refugio bajo techo, combustible o algún vehículo sin arriesgar la corrida abierta por calle Córdoba.`;
             }
 
-            return `${estadoRuido}${bloqueDamian}<br><br>
-            Te quedás ${p("parado", "parada")} con los que siguen pegados a vos: ${listaRestante}. La ciudad se está viniendo abajo.<br><br>
-            ${dialogos.join("<br><br>")}${reflexionGaleria}<br><br>
+            return `${dialogos.join("<br><br>")}${reflexionGaleria}<br><br>
             Y a pocos metros sobre La Rioja también sabés que está estacionada tu <b>Rouser P150</b>. En una moto chica no entran todos; ir hacia ella significa dejar al resto a su suerte.`;
         },
-        opciones: () => {
-            let botones = [];
-            if (stats.aliados.enzo) {
-                botones.push({
-                    texto: "«¡Vamos todos a tu Fiorino, Enzo! ¡A las chapas por Córdoba!»",
-                    destino: "grupo_fiorino_cordoba",
-                    accion: () => { cerrarDespedidaDamian(); }
-                });
-            }
-            botones.push({
-                texto: "«¡Crucemos juntos por la Galería Vía del Sol hasta la Axion! Nadie se suelta».",
+        opciones: () => [
+            {
+                texto: "Correr todos a la Fiorino de Enzo por Córdoba",
+                destino: "grupo_fiorino_cordoba",
+                bloqueada: !stats.aliados.enzo,
+                motivoBloqueo: "Enzo quedó atrás en el Aula 504",
+                accion: () => { cerrarDespedidaDamian(); }
+            },
+            {
+                texto: "Cruzar juntos por Galería Vía del Sol a la Axion",
                 destino: "grupo_axion",
                 accion: () => { cerrarDespedidaDamian(); }
-            });
-            botones.push({
-                texto: () => `«Escuchen: juntos no sobrevivimos ni dos cuadras. Sepárense y escóndanse». Soltarlos y correr ${p("solo", "sola")} hacia tu Rouser P150 sobre La Rioja.`,
+            },
+            {
+                texto: () => `Soltarlos y correr ${p("solo", "sola")} a tu Rouser P150`,
                 destino: "sigilo_motos",
                 accion: () => {
                     cerrarDespedidaDamian();
@@ -2602,9 +2853,8 @@ Object.assign(escenas, {
                     if (stats.aliados.fernando) stats.fernando_estado = "desconocido";
                     stats.aliados = { enzo: false, milagros: false, damian: false, sofia: false, fernando: false };
                 }
-            });
-            return botones;
-        }
+            }
+        ]
     },
 
     // --- SUB-RAMA 2A: LA FIORINO DE ENZO (CÓRDOBA -> AVENIDA LAS HERAS) ---
@@ -2644,7 +2894,7 @@ Object.assign(escenas, {
         Un cuerpo rabioso cae desde el techo de un auto estacionado directamente sobre el parabrisas de la Fiorino, astillando el vidrio como una telaraña. Sus ojos amarillos te miran a centímetros de la cara mientras araña el limpiaparabrisas.<br><br>
         El motor ruge de golpe. Enzo mete primera, suelta el embrague y acelera a fondo contra la vereda. La camioneta pega un tirón brutal y el golpe contra un tacho de metal hace volar a la bestia por el costado.<br><br>
         Salen disparados por calle Córdoba hacia <b>Avenida Corrientes</b>, esquivando autos abandonados y gente corriendo a ciegas. Al cruzar Corrientes, Enzo dobla hacia el sur buscando los callejones internos para caer limpio sobre <b>la Avenida Las Heras</b>.`,
-        opciones: [{ texto: "Agarrarte fuerte del tablero mientras encaran hacia la Avenida Las Heras.", destino: "fiorino_patrulla" }]
+        opciones: [{ texto: "Encarar hacia Avenida Las Heras", destino: "fiorino_patrulla" }]
     },
 
     fiorino_patrulla: {
@@ -2657,13 +2907,13 @@ Object.assign(escenas, {
         Desde atrás, <b>Sofía</b> asoma la cabeza entre los asientos. —Si frenás cinco segundos yo bajo con vos, profe. Pero tiene que ser ya.`,
         opciones: [
             {
-                texto: "«¡Frená en seco, Enzo, y dejala en marcha!» Bajar corriendo con cobertura de Sofía para agarrar la pistola 9mm y la radio policial.",
+                texto: "Frenar y bajar con Sofía por la 9mm y la radio",
                 destino: "fiorino_saqueo_policia",
                 accion: () => { stats.temerario += 1; }
             },
             {
-                texto: "«¡No frenes, Enzo, pisale por el costado!» Esquivar la patrulla y seguir directo hacia la Avenida Las Heras sin arriesgar a los chicos.",
-                destino: () => destinoRutaGrupo(),
+                texto: "Esquivar la patrulla y seguir sin arriesgar",
+                destino: "cap4_portada",
                 accion: () => {
                     aplicarUnaVez("fiorino_esquivar", () => {
                         stats.estrategia += 5;
@@ -2688,10 +2938,11 @@ Object.assign(escenas, {
         texto: () => {
             let fuenteLuz = stats.linterna ? "de su celular" : "de su linterna";
             return `Enzo clava los frenos a tres metros de la Hilux. Saltás del asiento con la puerta todavía abierta y corrés hacia el oficial mientras <b>Sofía</b> apunta el haz de luz ${fuenteLuz} hacia la copa del árbol para encandilar a lo que sea que esté arriba.<br><br>
-            El olor a pólvora y sangre te revuelve el estómago. Arrancás la radio del cinturón y sacás la 9mm de la funda con manos temblorosas. Por el parlante roto se escucha una voz quebrada: <i>«...repito, las balas al cuerpo no los frenan, apunten a la cabeza... ¡se metieron en la comisaría!»</i>.<br><br>
+            El olor a pólvora y sangre te revuelve el estómago. Arrancás la radio del cinturón y sacás la 9mm de la funda con manos temblorosas.
+            <div class="widget-radio">📻 VHF POLICIAL — «...repito, las balas al cuerpo no los frenan, apunten a la cabeza... ¡se metieron en la comisaría!»</div>
             —¡Profe, salta! —grita Sofía.`;
         },
-        opciones: [{ texto: "¡Tirarse de cabeza adentro de la Fiorino!", destino: "fiorino_saqueo_policia_salto", efecto: "golpe" }]
+        opciones: [{ texto: "¡Tirarte de cabeza adentro de la Fiorino!", destino: "fiorino_saqueo_policia_salto", efecto: "golpe" }]
     },
 
     fiorino_saqueo_policia_salto: {
@@ -2699,12 +2950,12 @@ Object.assign(escenas, {
         continuacion: true,
         musica: "cap1_escape_posadas.mp3",
         texto: `Una masa oscura y peluda se desploma desde el lapacho sobre el capó de la Hilux, hundiendo la chapa de golpe. Te tirás de cabeza adentro de la Fiorino justo cuando Enzo acelera quemando cubiertas. Las uñas de la bestia rayan el lateral metálico de la camioneta con un chirrido espeluznante antes de quedar atrás en la oscuridad.`,
-        opciones: [{ texto: "Retomar la marcha hacia la Avenida Las Heras.", destino: () => destinoRutaGrupo() }]
+        opciones: [{ texto: "Retomar hacia Avenida Las Heras", destino: "cap4_portada" }]
     }
 });
 
 // ============================================================================
-// BLOQUE 6B: AXION GRUPAL, QUARANTA, AEROCLUB, REFLEXIÓN FINAL Y PUENTE CAP II
+// BLOQUE 6B: AXION GRUPAL, QUARANTA, AEROCLUB, REFLEXIÓN FINAL Y PUENTE CAP V
 // ============================================================================
 Object.assign(escenas, {
     // --- SUB-RAMA 2B: GALERÍA Y AXION EN GRUPO ---
@@ -2726,6 +2977,20 @@ Object.assign(escenas, {
                 ? ` y al ver a Fernando detrás tuyo`
                 : "";
 
+            return `Cruzan Ayacucho en bloque compacto y se meten en la boca oscura de la <b>Galería Vía del Sol</b>. Adentro el silencio es espeso; los locales tienen las persianas bajas y el piso cruje con vidrios rotos.<br><br>
+            Cuando avanzan veinte metros, sombras rabiosas aparecen corriendo desde el extremo de San Lorenzo.<br><br>
+            —¡Profe, vienen de allá! —susurra Sofía, frenando en seco.<br><br>
+            Antes de que las criaturas los alcancen, una puerta lateral se entreabre en la oscuridad y un brazo flaco les hace señas desesperadas. Es el <b>viejo relojero</b> de la galería; trabaja hace treinta años justo enfrente del Montoya, te cruza todas las tardes en la vereda y más de una vez le llevaste tu reloj a cambiar la pila. Apenas escucha a los chicos decirte «profe»${notaFernandoRelojero}, entiende todo de golpe.<br><br>
+            —¡Qué hacés trayendo a todos estos gurises, profe! ¡Métanse adentro ya, sin hacer ruido! —susurra pálido, empujándolos detrás del mostrador de los relojes mientras la jauría pasa de largo corriendo hacia Ayacucho.`;
+        },
+        opciones: [{ texto: "Seguir al relojero al fondo", destino: "grupo_axion_spot" }]
+    },
+
+    grupo_axion_spot: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap2_manana_tensa.mp3",
+        texto: () => {
             let fuerzaChapa = "";
             if (stats.aliados.enzo) {
                 fuerzaChapa = `Entre vos y <b>Enzo</b> hacen palanca sobre la chapa de servicio hasta vencer la bisagra oxidada.`;
@@ -2748,12 +3013,7 @@ Object.assign(escenas, {
                 urgencia = `Esperar a la luz es más seguro, pero salir ahora te evita quedar ${p("atrapado", "atrapada")} si la horda vuelve a probar las persianas.`;
             }
 
-            return `Cruzan Ayacucho en bloque compacto y se meten en la boca oscura de la <b>Galería Vía del Sol</b>. Adentro el silencio es espeso; los locales tienen las persianas bajas y el piso cruje con vidrios rotos.<br><br>
-            Cuando avanzan veinte metros, sombras rabiosas aparecen corriendo desde el extremo de San Lorenzo.<br><br>
-            —¡Profe, vienen de allá! —susurra Sofía, frenando en seco.<br><br>
-            Antes de que las criaturas los alcancen, una puerta lateral se entreabre en la oscuridad y un brazo flaco les hace señas desesperadas. Es el <b>viejo relojero</b> de la galería; trabaja hace treinta años justo enfrente del Montoya, te cruza todas las tardes en la vereda y más de una vez le llevaste tu reloj a cambiar la pila. Apenas escucha a los chicos decirte «profe»${notaFernandoRelojero}, entiende todo de golpe.<br><br>
-            —¡Qué hacés trayendo a todos estos gurises, profe! ¡Métanse adentro ya, sin hacer ruido! —susurra pálido, empujándolos detrás del mostrador de los relojes mientras la jauría pasa de largo corriendo hacia Ayacucho.<br><br>
-            Sin perder un segundo, el viejo señala la pared astillada de durlock del fondo y abre su caja de herramientas para pasarte una llave inglesa pesada. ${fuerzaChapa} Caen todos dentro del pasillo trasero del <b>Spot! de la Axion</b>.<br><br>
+            return `Sin perder un segundo, el viejo señala la pared astillada de durlock del fondo y abre su caja de herramientas para pasarte una llave inglesa pesada. ${fuerzaChapa} Caen todos dentro del pasillo trasero del <b>Spot! de la Axion</b>.<br><br>
             El minimercado es un pueblo fantasma: las persianas metálicas sobre La Rioja están abolladas y a medio bajar, y los vidrios estallaron cuando la primera oleada intentó saquearlo sin encontrar a nadie. Entre todos cierran las persianas del todo y las traban cruzando los exhibidores de aceite.<br><br>
             Mientras reparten botellas de agua del piso, Sofía alumbra con ${luzSofia} y revisa rápido el depósito con vos cubriéndole la espalda. Detrás de unos cajones de bebidas encuentran a un <b>playero del turno noche</b> aplastado bajo una estantería pesada que cedió durante el primer saqueo, ya sin vida. La escena les hiela la sangre y les revuelve el estómago, pero les ahorra otra pelea. En silencio, rescatan un <b>botiquín completo</b> y un <b>bidón de nafta de 20 litros</b>.<br><br>
             El relojero se deja caer contra la caja registradora, respirando agitado.${notaFernandoViaje}<br>
@@ -2762,12 +3022,12 @@ Object.assign(escenas, {
         },
         opciones: [
             {
-                texto: "«No podemos esperar al sol, maestro. Prestame las llaves de la F-100 ahora mismo y salimos a los pedos por el playón».",
+                texto: "Salir ahora mismo en la Ford F-100",
                 destino: "axion_grupo_noche",
                 accion: () => { stats.temerario += 1; }
             },
             {
-                texto: "«Tenés razón. Nos turnamos para hacer guardia y salimos en la F-100 con la primera luz del día».",
+                texto: "Hacer guardia y salir al amanecer",
                 destino: "axion_grupo_amanecer",
                 accion: () => { stats.prudente += 1; }
             }
@@ -2796,7 +3056,7 @@ Object.assign(escenas, {
         continuacion: true,
         musica: "cap1_escape_posadas.mp3",
         texto: `Metés primera a fondo y soltás el embrague. El paragolpes de hierro macizo de la F-100 parte en dos a la primera criatura y barre a la segunda contra un surtidor. Salís a calle La Rioja arando asfalto, cruzás Avenida Corrientes sin soltar el acelerador y tomás los callejones internos hacia <b>la Avenida Las Heras</b> con las manos aferradas al volante.`,
-        opciones: [{ texto: "Mantener el rumbo hacia la Avenida Las Heras.", destino: "axion_grupo_patrulla" }]
+        opciones: [{ texto: "Mantener el rumbo a Las Heras", destino: "axion_grupo_patrulla" }]
     },
 
     axion_grupo_amanecer: {
@@ -2827,7 +3087,7 @@ Object.assign(escenas, {
             —Llevátela, profe. Yo me atrinchero acá arriba, no estoy para correr.<br><br>
             Arrancan el motor V8 con la primera luz del día. Cruzan una Avenida Corrientes cubierta de autos abandonados y avanzan por las calles internas hacia <b>la Avenida Las Heras</b> esquivando cuerpos inmóviles sobre el asfalto.`;
         },
-        opciones: [{ texto: "Seguir avanzando hacia la Avenida Las Heras.", destino: "axion_grupo_patrulla" }]
+        opciones: [{ texto: "Avanzar hacia Avenida Las Heras", destino: "axion_grupo_patrulla" }]
     },
 
     axion_grupo_patrulla: {
@@ -2844,13 +3104,13 @@ Object.assign(escenas, {
         },
         opciones: [
             {
-                texto: "Clavar los frenos dejando el V8 en marcha y bajar rápido con Sofía a agarrar la pistola 9mm y la radio policial.",
+                texto: "Frenar y bajar con Sofía por la 9mm y la radio",
                 destino: "axion_grupo_saqueo_policia",
                 accion: () => { stats.temerario += 1; }
             },
             {
-                texto: "No frenar y pasar de largo bordeando la patrulla. No vas a arriesgar al grupo por un arma.",
-                destino: () => destinoRutaGrupo(),
+                texto: "Pasar de largo sin arriesgar al grupo",
+                destino: "cap4_portada",
                 accion: () => {
                     aplicarUnaVez("axion_grupo_esquivar", () => {
                         stats.estrategia += 5;
@@ -2874,18 +3134,20 @@ Object.assign(escenas, {
         },
         texto: () => {
             if (stats.llego_de_dia) {
-                return `Clavás los frenos con la F-100 regulando y bajás de un salto mientras <b>Sofía</b> se planta junto a la puerta abierta vigilando la cuadra con la vista fija en los autos estacionados. Arrancás la radio —que repite en bucle una alerta grabada advirtiendo disparar solo a la cabeza— y sacás la <b>9mm</b> de la funda.<br><br>
+                return `Clavás los frenos con la F-100 regulando y bajás de un salto mientras <b>Sofía</b> se planta junto a la puerta abierta vigilando la cuadra con la vista fija en los autos estacionados. Arrancás la radio —que repite en bucle una alerta grabada advirtiendo disparar solo a la cabeza— y sacás la <b>9mm</b> de la funda.
+                <div class="widget-radio">📻 VHF POLICIAL — «...alerta de emergencia: las balas al cuerpo no los frenan, disparen solo a la cabeza...»</div>
                 El ronquido del V8 hace girar de golpe a las dos figuras que merodeaban a media cuadra y arrancan a correr hacia ustedes. —¡Subí, profe, vienen! —grita Sofía.`;
             }
 
             let fuenteLuz = stats.linterna ? "de su celular" : "de su linterna";
             return `Clavás los frenos a tres metros de la Hilux dejando el motor rugiendo. Saltás de la cabina y corrés hacia el oficial mientras <b>Sofía</b> apunta el haz de luz ${fuenteLuz} hacia la copa del lapacho para encandilar a lo que sea que esté arriba.<br><br>
-            El olor a pólvora y sangre te revuelve el estómago. Arrancás la radio del cinturón y sacás la <b>9mm</b> de la funda con manos temblorosas. Por el parlante roto se escucha una voz quebrada: <i>«...repito, las balas al cuerpo no los frenan, apunten a la cabeza... ¡se metieron en la comisaría!»</i>.<br><br>
+            El olor a pólvora y sangre te revuelve el estómago. Arrancás la radio del cinturón y sacás la <b>9mm</b> de la funda con manos temblorosas.
+            <div class="widget-radio">📻 VHF POLICIAL — «...repito, las balas al cuerpo no los frenan, apunten a la cabeza... ¡se metieron en la comisaría!»</div>
             —¡Profe, salta! —grita Sofía.`;
         },
         opciones: () => [
             {
-                texto: stats.llego_de_dia ? "Saltar a la cabina y salir arando asfalto" : "¡Tirarse de cabeza adentro de la F-100!",
+                texto: stats.llego_de_dia ? "Saltar a la cabina y acelerar" : "¡Tirarte de cabeza a la F-100!",
                 destino: "axion_grupo_saqueo_policia_escape",
                 efecto: stats.llego_de_dia ? undefined : "golpe"
             }
@@ -2902,7 +3164,7 @@ Object.assign(escenas, {
             }
             return `Una masa oscura y peluda se desploma sobre el capó de la Hilux hundiendo la chapa. Se tiran de cabeza adentro de la F-100 y salís quemando cubiertas antes de que las garras alcancen el estribo.`;
         },
-        opciones: [{ texto: "Retomar la marcha hacia la Avenida Las Heras.", destino: () => destinoRutaGrupo() }]
+        opciones: [{ texto: "Retomar hacia Avenida Las Heras", destino: "cap4_portada" }]
     },
 
     // --- CIERRE GRUPAL: QUARANTA, DESPEDIDA DE FERNANDO Y AEROCLUB ---
@@ -2925,20 +3187,16 @@ Object.assign(escenas, {
         },
         opciones: [
             {
-                texto: () => {
-                    let orden = stats.vehiculo === "fiorino" ? "Doblá para Itaembé Miní ahora." : "Vamos para Itaembé Miní ahora.";
-                    return `«${orden} No la vamos a dejar tirada». Desviarse diez minutos para acercar a Milagros hasta la puerta de su casa.`;
-                },
+                texto: "Desviarse a Itaembé Miní por Milagros",
                 destino: "desvio_milagros",
                 accion: () => {
                     stats.milagros_llevada_jueves = true;
                 }
             },
             {
-                texto: () => {
-                    let cuando = stats.llego_de_dia ? "más tarde cuando nos organicemos" : "mañana";
-                    return `«Milagros, mirá Quaranta: está toda cortada, por la avenida no pasamos ni en pedo. Vení con nosotros a Aeroclub; ${cuando} cortamos por las calles internas de tierra hasta Itaembé Miní».`;
-                },
+                texto: () => stats.llego_de_dia
+                    ? "Seguir a Aeroclub (ir más tarde por tierra)"
+                    : "Seguir a Aeroclub (ir mañana por tierra)",
                 destino: () => destinoPostQuaranta(),
                 accion: () => {
                     stats.milagros_llevada_jueves = false;
@@ -2968,7 +3226,7 @@ Object.assign(escenas, {
         Frenan frente a un portón de rejas bajas. La luz de una linterna parpadea desde la ventana y el hermano mayor de Milagros sale corriendo con un machete en la mano, con la madre y el hermano más chico asomando ilesos detrás de la puerta. <b>Milagros</b> abre la puerta, te mira un segundo con los ojos húmedos y te agarra el antebrazo con fuerza.<br><br>
         —Gracias, profe... no me voy a olvidar nunca de esto —dice antes de correr hacia el portón, que se cierra con llave detrás de ella. Están todos vivos.<br><br>
         Antes de arrancar de nuevo, el hermano te tira por la ventanilla una bolsa pesada con <b>latas de conserva y una botella de alcohol puro</b>. Pegan la vuelta en U quemando goma y encaran de regreso por Las Heras directo al barrio <b>Aeroclub</b>.`,
-        opciones: [{ texto: "Acelerar rumbo a tu casa en el Aeroclub.", destino: () => destinoPostQuaranta() }]
+        opciones: [{ texto: "Acelerar rumbo a Aeroclub", destino: () => destinoPostQuaranta() }]
     },
 
     despedida_fernando_aeroclub: {
@@ -2987,7 +3245,7 @@ Object.assign(escenas, {
             let oferta = obtenerArmaParaFernando();
             if (oferta.tiene) {
                 botones.push({
-                    texto: `Estirarle ${oferta.nombre} por la ventanilla: «Llevate esto, Fernando. La fe salva el alma, pero un fierro ayuda a llegar a la puerta».`,
+                    texto: `Darle ${oferta.nombre} a Fernando`,
                     destino: "llegada_aeroclub_grupo",
                     accion: () => {
                         oferta.quitar();
@@ -2996,18 +3254,30 @@ Object.assign(escenas, {
                         stats.aliados.fernando = false;
                     }
                 });
+                botones.push({
+                    texto: "Despedirlo sin entregar armas",
+                    destino: "llegada_aeroclub_grupo",
+                    accion: () => {
+                        stats.culpa += 10;
+                        stats.fernando_estado = "aeroclub_desarmado";
+                        stats.aliados.fernando = false;
+                    }
+                });
+            } else {
+                botones.push({
+                    texto: "Estirarle un arma a Fernando",
+                    bloqueada: true,
+                    motivoBloqueo: "No llevás ningún arma encima"
+                });
+                botones.push({
+                    texto: "Despedirlo con un apretón de manos",
+                    destino: "llegada_aeroclub_grupo",
+                    accion: () => {
+                        stats.fernando_estado = "aeroclub_desarmado";
+                        stats.aliados.fernando = false;
+                    }
+                });
             }
-            botones.push({
-                texto: oferta.tiene
-                    ? "Despedirlo con un apretón de manos firme, sin entregar armas: «Cuidate mucho, Fernando, andá pegado a los muros. Necesito todo lo que tengo para defender mi casa»."
-                    : "Despedirlo con un apretón de manos firme: «Cuidate mucho, Fernando, andá pegado a los muros».",
-                destino: "llegada_aeroclub_grupo",
-                accion: () => {
-                    if (oferta.tiene) stats.culpa += 10;
-                    stats.fernando_estado = "aeroclub_desarmado";
-                    stats.aliados.fernando = false;
-                }
-            });
             return botones;
         }
     },
@@ -3025,17 +3295,17 @@ Object.assign(escenas, {
             let armaCuerpo = nombreArmaEnMano();
             if (stats.aliados.enzo) {
                 if (stats.pistola) {
-                    return [{ texto: "Sacar la pistola 9mm y cubrir a Enzo", destino: "llegada_aeroclub_grupo_combate", efecto: "disparo" }];
+                    return [{ texto: "Sacar la 9mm y cubrir a Enzo", destino: "llegada_aeroclub_grupo_combate", efecto: "disparo" }];
                 }
                 if (armaCuerpo) {
-                    return [{ texto: `Bajar con Enzo empuñando ${armaCuerpo}`, destino: "llegada_aeroclub_grupo_combate", efecto: "golpe" }];
+                    return [{ texto: `Bajar con Enzo (${armaCuerpo})`, destino: "llegada_aeroclub_grupo_combate", efecto: "golpe" }];
                 }
-                return [{ texto: "Cubrir a Enzo desde la camioneta y frenar al segundo", destino: "llegada_aeroclub_grupo_combate", efecto: "golpe" }];
+                return [{ texto: "Cubrir a Enzo desde la camioneta", destino: "llegada_aeroclub_grupo_combate", efecto: "golpe" }];
             }
             if (stats.pistola) {
-                return [{ texto: "Barrer al primero con la F-100 y disparar la 9mm", destino: "llegada_aeroclub_grupo_combate", efecto: "disparo" }];
+                return [{ texto: "Barrer con la F-100 y disparar la 9mm", destino: "llegada_aeroclub_grupo_combate", efecto: "disparo" }];
             }
-            return [{ texto: "Barrer al primero con la F-100 y frenar al segundo con Sofía", destino: "llegada_aeroclub_grupo_combate", efecto: "golpe" }];
+            return [{ texto: "Barrer con la F-100 junto a Sofía", destino: "llegada_aeroclub_grupo_combate", efecto: "golpe" }];
         }
     },
 
@@ -3073,7 +3343,7 @@ Object.assign(escenas, {
         },
         opciones: () => [
             {
-                texto: stats.vinculo === "soltero" ? "Abrir la puerta rápido y meter a los gurises adentro" : "Golpear la puerta y gritar que te abran",
+                texto: stats.vinculo === "soltero" ? "Abrir rápido y meter a los gurises" : "Golpear la puerta y gritar que abran",
                 destino: "llegada_aeroclub_grupo_adentro"
             }
         ]
@@ -3084,8 +3354,6 @@ Object.assign(escenas, {
         continuacion: true,
         musica: "SILENCIO",
         texto: () => {
-            let unVehiculo = stats.vehiculo === "fiorino" ? "una Fiat Fiorino" : "una Ford F-100";
-
             let reencuentro = "";
             if (stats.vinculo === "familia") {
                 if (stats.pareja_gen === "f") {
@@ -3103,6 +3371,18 @@ Object.assign(escenas, {
                 reencuentro = `Metés la llave en la cerradura con manos temblorosas, abrís de par en par y hacés entrar rápido a los gurises antes de pasar todos los cerrojos y apoyar un mueble contra la hoja.`;
             }
 
+            return `${reencuentro}<br><br>
+            Adentro, el silencio cae de golpe. Todos respiran agitados alrededor de la mesa.`;
+        },
+        opciones: [{ texto: "Mirar por la ventana hacia el patio", destino: "llegada_aeroclub_grupo_muro" }]
+    },
+
+    llegada_aeroclub_grupo_muro: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "SILENCIO",
+        texto: () => {
+            let unVehiculo = stats.vehiculo === "fiorino" ? "una Fiat Fiorino" : "una Ford F-100";
             let cuandoCorralon = stats.llego_de_dia ? "hoy mismo apenas juntemos aire" : "mañana temprano";
             let cuandoBatalla = stats.llego_de_dia ? "En unas horas" : "Mañana";
 
@@ -3117,18 +3397,17 @@ Object.assign(escenas, {
                 ventajas.push(`• <b>Milagros</b> se sienta cerca de la ventana, mirando con angustia hacia los caminos de tierra que cortan rumbo a Itaembé Miní; promete dar una mano con lo que haga falta, esperando la primera oportunidad segura que le prometiste para ir a buscar a los suyos.`);
             }
 
-            return `${reencuentro}<br><br>
-            Adentro, el silencio cae de golpe. Todos respiran agitados alrededor de la mesa. Vos caminás hasta la ventana, corrés apenas la cortina y mirás el patio abierto y las paredes finitas de machimbre de tu casa prefabricada.<br><br>
+            return `Vos caminás hasta la ventana, corrés apenas la cortina y mirás el patio abierto y las paredes finitas de machimbre de tu casa prefabricada.<br><br>
             —Esto es una caja de fósforos —decís en voz baja, más para vos que para ellos—. Hace meses vengo pateando levantar un muro perimetral alrededor del terreno —son treinta de frente por treinta y cinco de fondo— porque nunca me alcanzaba la plata. Sin un paredón de dos metros, si vienen en manada nos pasan por arriba.<br><br>
             El silencio dura un segundo, hasta que el grupo reacciona a tus palabras. Ahora el dinero ya no existe, pero tenés algo que no habrías tenido escapando ${p("solo", "sola")}:<br><br>
             ${ventajas.join("<br><br>")}<br><br>
             Sobrevivieron al estallido del Montoya. ${cuandoBatalla} empieza la verdadera batalla por fortificar el refugio.`;
         },
-        opciones: [{ texto: "Tomarte un minuto a solas antes de cerrar el día", destino: "reflexion_cierre_cap1" }]
+        opciones: [{ texto: "Tomarte un minuto a solas", destino: "reflexion_cierre_cap1" }]
     },
 
     // ========================================================================
-    // CIERRE REFLEXIVO DEL CAPÍTULO I (COMPARTIDO POR TODAS LAS RAMAS)
+    // CIERRE REFLEXIVO DEL CAPÍTULO IV (COMPARTIDO POR TODAS LAS RAMAS)
     // ========================================================================
     reflexion_cierre_cap1: {
         nuevaPagina: true,
@@ -3136,6 +3415,17 @@ Object.assign(escenas, {
         texto: () => {
             let luzBano = stats.linterna ? "la luz baja de la linterna" : "una vela";
 
+            return `Media hora después, cuando el temblor de las manos empieza a ceder, entrás al baño chico de la casa. La canilla escupe apenas un hilo de aire y agua turbia antes de cortarse: la presión de red también empezó a caer. Usás el agua fría que quedó cargada en un balde junto a la ducha para lavarte la cara, el cuello y los antebrazos cubiertos de sudor, polvo colorado y manchas secas que preferís no mirar de cerca.<br><br>
+            Te apoyás en el borde de la pileta, frente al espejo borroso iluminado apenas por ${luzBano}, y por primera vez en toda la jornada dejás que el cuerpo y la cabeza hagan balance de lo que acaba de pasar.`;
+        },
+        opciones: [{ texto: "Mirarte al espejo...", destino: "reflexion_cierre_cap1_balance" }]
+    },
+
+    reflexion_cierre_cap1_balance: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap1_calma_refugio.mp3",
+        texto: () => {
             // 1. Reflejo de Salud
             let reflejoSalud = stats.salud >= 100
                 ? `Te revisás los brazos, los hombros y las piernas con alivio incrédulo. Más allá del agotamiento brutal, saliste ${p("entero", "entera")}: ni un rasguño, ni un hueso fisurado. En un mundo donde una uña mal esquivada te mata en cinco segundos, seguir ${p("intacto", "intacta")} es casi un milagro.`
@@ -3192,9 +3482,7 @@ Object.assign(escenas, {
                 ecosExtra.push(`Antes de apagar la luz pensás en <b>Fernando</b> caminando desarmado aquellas dos cuadras hacia su casa con solo su Biblia en el pecho.`);
             }
 
-            return `Media hora después, cuando el temblor de las manos empieza a ceder, entrás al baño chico de la casa. La canilla escupe apenas un hilo de aire y agua turbia antes de cortarse: la presión de red también empezó a caer. Usás el agua fría que quedó cargada en un balde junto a la ducha para lavarte la cara, el cuello y los antebrazos cubiertos de sudor, polvo colorado y manchas secas que preferís no mirar de cerca.<br><br>
-            Te apoyás en el borde de la pileta, frente al espejo borroso iluminado apenas por ${luzBano}, y por primera vez en toda la jornada dejás que el cuerpo y la cabeza hagan balance de lo que acaba de pasar.<br><br>
-            ${reflejoSalud}<br><br>
+            return `${reflejoSalud}<br><br>
             ${reflejoAccion}<br><br>
             ${reflejoMoral}<br><br>
             ${ecoLinaje}${ecosExtra.length ? "<br><br>" + ecosExtra.join(" ") : ""}`;
@@ -3222,14 +3510,15 @@ Object.assign(escenas, {
             return `Salís del baño hacia el silencio tenso de la casa, ${destinoSalida}. Afuera, en algún punto oscuro del barrio Aeroclub, un aullido lejano corta la calma.<br><br>
             El estallido ya pasó. Ahora empieza la verdadera pelea.`;
         },
-        opciones: [{ texto: "GUARDAR PARTIDA Y CONTINUAR AL CAPÍTULO II", destino: "fase_2_muro" }]
+        opciones: [{ texto: "GUARDAR Y CONTINUAR AL CAPÍTULO V", destino: "fase_2_muro" }]
     },
 
     // ========================================================================
-    // PUENTE AL CAPÍTULO II (CRÓNICA LIMPIA SIN NÚMEROS CRUDOS DE STATS)
+    // PUENTE AL CAPÍTULO V (CRÓNICA LIMPIA SIN NÚMEROS CRUDOS DE STATS)
     // ========================================================================
     fase_2_muro: {
         nuevaPagina: true,
+        musica: "cap1_calma_refugio.mp3",
         texto: () => {
             const mapaVehiculos = {
                 rouser: "Moto Rouser P150",
@@ -3276,10 +3565,10 @@ Object.assign(escenas, {
             if (stats.linterna) equipo.push("Linterna");
             if (stats.suministros_axion) equipo.push("Botiquín y bidón de nafta");
 
-            return `<h2 style='text-align:center; font-family:Cinzel, serif; color:#c4995c;'>FIN DEL CAPÍTULO I<br><span style='font-size:1.1rem; color:#a36b6b;'>EL ESTALLIDO</span></h2>
-            <p style='text-align:center; font-style:italic;'>Próxima fase en desarrollo: Capítulo II — El Muro de Aeroclub.</p>
+            return `<h2 style='text-align:center; font-family:Cinzel, serif; color:#c4995c;'>FIN DEL CAPÍTULO IV<br><span style='font-size:1.1rem; color:#a36b6b;'>CAJA DE FÓSFOROS</span></h2>
+            <p style='text-align:center; font-style:italic;'>Próxima fase: Capítulo V — El Cuaderno.</p>
             <div style="margin: 20px 0; padding: 15px; border: 1px solid #733c3c; background-color: rgba(0,0,0,0.25); font-size: 1.05rem; line-height: 1.7;">
-                <b>CRÓNICA DE TU SUPERVIVENCIA (ESTADO PARA EL CAPÍTULO II)</b><br>
+                <b>CRÓNICA DE TU SUPERVIVENCIA (ESTADO PARA EL CAPÍTULO V)</b><br>
                 • <b>Protagonista:</b> ${nombreProta()} ${apellidoProta()}<br>
                 • <b>Transporte disponible:</b> ${mapaVehiculos[stats.vehiculo] || "Sin vehículo"}<br>
                 • <b>En tu refugio de Aeroclub:</b> ${refugio.length ? refugio.join(", ") : p("Solo", "Sola")}<br>
