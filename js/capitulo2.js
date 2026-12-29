@@ -1211,15 +1211,32 @@ Object.assign(escenas, {
 
     cap2_corralon_encuentro: {
         nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
         texto: () => {
             const notaCompa = hayAliadosSalidaCap2()
                 ? `, mientras detrás tuyo se frenan en silencio siguiendo tu señal`
                 : "";
 
-            const apertura = stats.flags.corralon_aviso
+            return stats.flags.corralon_aviso
                 ? `Das tres pasos adentro del playón con las manos abiertas a la vista${notaCompa}. Durante cinco segundos eternos solo se escucha el zumbido de una mosca contra una chapa caliente.`
                 : `Apenas apoyás las manos sobre el primer rollo de alambre de púa y dos chapas de zinc, el chirrido seco del metal corta el silencio del playón.`;
+        },
+        opciones: () => [
+            {
+                texto: stats.flags.corralon_aviso
+                    ? "Levantar la vista hacia la oficina de arriba..."
+                    : "Quedarte quieto y mirar hacia la oficina de arriba...",
+                destino: "cap2_corralon_encuentro_escopeta",
+                efecto: "escopeta_montar"
+            }
+        ]
+    },
 
+    cap2_corralon_encuentro_escopeta: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap2_manana_tensa.mp3",
+        texto: () => {
             const gritoQuietos = sSal(`—¡${p("Quieto", "Quieta")} ahí! ¡No des un paso más hacia el galpón!`, `—¡Quietos ahí! ¡No den un paso más hacia el galpón!`);
 
             const reaccionEncargado = stats.flags.corralon_aviso
@@ -1228,8 +1245,7 @@ Object.assign(escenas, {
 
             const necesitoMat = sCasa("solo necesito materiales", "solo necesitamos materiales");
 
-            return `${apertura}<br><br>
-            <i>¡CLACK-CLACK!</i><br><br>
+            return `<i>¡CLACK-CLACK!</i><br><br>
             El sonido inconfundible de una <b>escopeta de dos caños</b> montándose resuena justo arriba de ${sSal("tu cabeza", "sus cabezas")}. La ventana corrediza de la oficina superior se abre de golpe y el cañón oxidado de un arma larga asoma apuntando directo hacia el playón. Detrás de la culata aparece un hombre de unos sesenta años, de bigote canoso, remera transpirada y ojos enrojecidos de no haber pegado un ojo en toda la noche. A su lado asoma un muchacho flaco de unos dieciocho años empuñando una barreta de hierro.<br><br>
             ${gritoQuietos} —grita el hombre con la voz ronca, temblándole apenas los dedos sobre el guardamonte—. ¡Yo soy el encargado de esto y anoche ya tuve que correr a tres locos que quisieron meterse!<br><br>
             ${reaccionEncargado}<br><br>
@@ -1296,6 +1312,7 @@ Object.assign(escenas, {
 
     cap2_corralon_trato: {
         nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
         accion: () => {
             if (stats.vecinos_contacto && (stats.vehiculo === "rouser" || stats.vehiculo === "zanella" || stats.vehiculo === "pie")) {
                 stats.flags.vehiculo_previo_corralon = stats.vehiculo;
@@ -1361,10 +1378,23 @@ Object.assign(escenas, {
                 : `contra el hormigón del playón`;
 
             return `${bloqueTrato}<br><br>
-            ${sSal("Empezás", "Empiezan")} a cargar a contrarreloj bajo el sol quemante.${ayudaCarga} El problema es inevitable: las chapas de zinc golpean ${dondeGolpea} con un estruendo hueco que reverbera tres cuadras hacia la avenida.<br><br>
-            <i>¡CLAAANG!</i><br><br>
-            Apenas termina de rebotar el eco de la tercera chapa, desde el costado de Quaranta suben cuatro chillidos agudos, rasgados y feroces. Por el hueco del portón entreabierto aparecen corriendo <b>cuatro figuras humanas</b> con las ropas desgarradas, los ojos completamente inyectados en sangre, espuma oscura en la boca y las venas negras hinchadas como cables en el cuello.`;
+            ${sSal("Empezás", "Empiezan")} a cargar a contrarreloj bajo el sol quemante.${ayudaCarga} El problema es inevitable: las chapas de zinc golpean ${dondeGolpea} con un estruendo hueco que reverbera tres cuadras hacia la avenida.`;
         },
+        opciones: [
+            {
+                texto: "Cargar la tercera chapa de zinc a toda velocidad",
+                destino: "cap2_corralon_trato_ruido",
+                efecto: "chapa_metal"
+            }
+        ]
+    },
+
+    cap2_corralon_trato_ruido: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap2_manana_tensa.mp3",
+        texto: `<i>¡CLAAANG!</i><br><br>
+        Apenas termina de rebotar el eco de la tercera chapa, desde el costado de Quaranta suben cuatro chillidos agudos, rasgados y feroces. Por el hueco del portón entreabierto aparecen corriendo <b>cuatro figuras humanas</b> con las ropas desgarradas, los ojos completamente inyectados en sangre, espuma oscura en la boca y las venas negras hinchadas como cables en el cuello.`,
         opciones: [
             {
                 texto: "¡Prepararse para el choque en el playón!",
@@ -1375,6 +1405,7 @@ Object.assign(escenas, {
 
     cap2_corralon_ataque: {
         nuevaPagina: true,
+        musica: "cap2_combate_qte.mp3",
         accion: () => {
             stats.pista_rabia_mortal = true;
         },
@@ -1571,7 +1602,7 @@ Object.assign(escenas, {
 
     cap2_corralon_post_impacto: {
         nuevaPagina: true,
-        musica: "cap2_manana_tensa.mp3",
+        musica: "cap2_combate_qte.mp3",
         accion: () => {
             if (stats.metodo_corralon === "pala" && stats.uso_segunda_oportunidad) {
                 aplicarUnaVez("cap2_dano_corralon_pala", () => {
@@ -1586,21 +1617,39 @@ Object.assign(escenas, {
         },
         texto: () => {
             const arma = obtenerArmaCuerpoCap2();
-            let miGolpe = "";
-
             if (stats.metodo_corralon === "pistola") {
-                miGolpe = `El estampido de la <b>9mm</b> retumba entre las paredes del corralón. El retroceso te sacude las muñecas, pero el tiro entra seco y frena al infectado en el aire, desplomándolo a un metro de tus zapatillas.`;
-            } else if (stats.metodo_corralon === "melee" && stats.prota === "m") {
-                miGolpe = `La postura de karate te afirma los pies sobre el hormigón. Girás la cadera y descargás <b>${arma.texto}</b> con un golpe seco y brutal que le revienta el cráneo en el aire, tirándolo contra la pila de ladrillos.`;
-            } else if (stats.metodo_corralon === "melee" && stats.prota === "f") {
-                miGolpe = `Tu entrenamiento de <b>cinturón azul de karate</b> entra en automático: no vas al choque de fuerza bruta, apostás al juego de piernas y la precisión. Te deslizás medio paso en diagonal para dejar pasar sus garras, aprovechás su propio envión para descargar <b>${arma.texto}</b> directo en su sien y lo mandás de boca contra las estibas.`;
-            } else {
-                const raspadura = stats.uso_segunda_oportunidad
-                    ? ` En el apuro, un raspón fuerte contra el borde de una chapa te deja ${p("golpeado", "golpeada")} en el antebrazo, pero aguantás de pie.`
-                    : "";
-                miGolpe = `Manoteás la <b>pala de punta</b> apoyada contra la arena y usás la distancia de guardia de karate para frenarlo de lleno con el filo metálico en la cara, mandándolo hacia atrás sobre el cemento.${raspadura}`;
+                return `El estampido de la <b>9mm</b> retumba entre las paredes del corralón. El retroceso te sacude las muñecas, pero el tiro entra seco y frena al infectado en el aire, desplomándolo a un metro de tus zapatillas.`;
             }
+            if (stats.metodo_corralon === "melee" && stats.prota === "m") {
+                return `La postura de karate te afirma los pies sobre el hormigón. Girás la cadera y descargás <b>${arma.texto}</b> con un golpe seco y brutal que le revienta el cráneo en el aire, tirándolo contra la pila de ladrillos.`;
+            }
+            if (stats.metodo_corralon === "melee" && stats.prota === "f") {
+                return `Tu entrenamiento de <b>cinturón azul de karate</b> entra en automático: no vas al choque de fuerza bruta, apostás al juego de piernas y la precisión. Te deslizás medio paso en diagonal para dejar pasar sus garras, aprovechás su propio envión para descargar <b>${arma.texto}</b> directo en su sien y lo mandás de boca contra las estibas.`;
+            }
+            const raspadura = stats.uso_segunda_oportunidad
+                ? ` En el apuro, un raspón fuerte contra el borde de una chapa te deja ${p("golpeado", "golpeada")} en el antebrazo, pero aguantás de pie.`
+                : "";
+            return `Manoteás la <b>pala de punta</b> apoyada contra la arena y usás la distancia de guardia de karate para frenarlo de lleno con el filo metálico en la cara, mandándolo hacia atrás sobre el cemento.${raspadura}`;
+        },
+        opciones: () => {
+            const disparaRaul = stats.vecinos_contacto && !(stats.uso_segunda_oportunidad && stats.aliados.enzo);
+            return [
+                {
+                    texto: disparaRaul
+                        ? "¡Agacharse, el resto ya se te viene encima!"
+                        : "¡Frenar al resto antes de que te cierren el paso!",
+                    destino: "cap2_corralon_post_impacto_resto",
+                    efecto: disparaRaul ? "escopeta" : "golpe"
+                }
+            ];
+        }
+    },
 
+    cap2_corralon_post_impacto_resto: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap2_combate_qte.mp3",
+        texto: () => {
             let resto = "";
             if (stats.vecinos_contacto && stats.uso_segunda_oportunidad) {
                 resto = stats.aliados.enzo
@@ -1621,15 +1670,14 @@ Object.assign(escenas, {
                 resto = `La ventana de la oficina de arriba sigue cerrada a cal y canto; el encargado no dispara un solo tiro. ${apoyo}`;
             }
 
-            return `${miGolpe}<br><br>
-            ${resto}<br><br>
-            El silencio vuelve de golpe, cortado solo por el pitido en tus oídos y la respiración agitada. Pero el estruendo del combate acaba de encender un faro sobre Quaranta: a tres cuadras ya se escuchan nuevos chillidos subiendo hacia la 213.<br><br>
+            return `${resto}<br><br>
+            El pitido en tus oídos y la respiración agitada te martillan las sienes. El estruendo del combate acaba de encender un faro sobre Quaranta: a tres cuadras ya se escuchan nuevos chillidos subiendo hacia la 213.<br><br>
             Tenés <b>diez segundos reales</b> antes de que lleguen más. La mitad de los bloques, el alambre y las chapas ya están arriba de la camioneta; al costado quedaron las bolsas de cemento y las herramientas pesadas.`;
         },
         opciones: () => [
             {
                 texto: "Aguantar esos diez segundos al límite, subir las bolsas de cemento y las herramientas completas y recién ahí salir arando cemento por el portón.",
-                destino: "cap2_corralon_regreso_kurupi",
+                destino: "cap2_corralon_escape",
                 accion: () => {
                     stats.materiales_corralon = "completo";
                     aplicarUnaVez("cap2_carga_corralon_dec", () => {
@@ -1641,7 +1689,7 @@ Object.assign(escenas, {
             },
             {
                 texto: `No tentar la suerte: cerrar la caja ahora mismo y salir ${p("disparado", "disparada")} del corralón con los bloques, el alambre y las chapas que ya ${sSal("juntaste", "juntaron")}.`,
-                destino: "cap2_corralon_regreso_kurupi",
+                destino: "cap2_corralon_escape",
                 accion: () => {
                     stats.materiales_corralon = "parcial";
                     aplicarUnaVez("cap2_carga_corralon_dec", () => {
@@ -1653,12 +1701,9 @@ Object.assign(escenas, {
         ]
     },
 
-    cap2_corralon_regreso_kurupi: {
+    cap2_corralon_escape: {
         nuevaPagina: true,
-        musica: "cap2_siesta_chicharras.mp3",
-        accion: () => {
-            stats.cuaderno_entradas.kurupi = true;
-        },
+        musica: "cap2_combate_qte.mp3",
         texto: () => {
             let salida = "";
             if (stats.materiales_corralon === "completo") {
@@ -1677,12 +1722,28 @@ Object.assign(escenas, {
                 ? `Por el espejo retrovisor alcanzás a ver a <b>Don Raúl</b> levantando la mano desde la ventana de arriba en señal de despedida antes de volver a bajar la cortina metálica.`
                 : `Por el espejo retrovisor solo ves la cortina cerrada del corralón en un silencio rencoroso.`;
 
+            return `${salida} ${espejo}`;
+        },
+        opciones: [
+            {
+                texto: "Dejar atrás la 213 y meterse por los caminos internos rumbo a Aeroclub",
+                destino: "cap2_corralon_regreso_kurupi"
+            }
+        ]
+    },
+
+    cap2_corralon_regreso_kurupi: {
+        nuevaPagina: true,
+        musica: "cap2_siesta_chicharras.mp3",
+        accion: () => {
+            stats.cuaderno_entradas.kurupi = true;
+        },
+        texto: () => {
             const vistaBarro = stats.aliados.enzo
                 ? `<b>Enzo</b> saca la cabeza por la ventanilla para chequear si la rueda pasa limpia por el borde del barro... y se queda helado de golpe. —Pará, profe... frená un segundo. Mirá el barro al costado de la zanja.`
                 : `Al inclinar la cabeza para calcular el borde de la zanja y esquivar la rama caída, tu vista se clava en la tierra colorada blanda junto al pastizal.`;
 
-            return `${salida} ${espejo}<br><br>
-            <b>Viernes, 13:50 hs. Caminos internos de tierra rumbo a Aeroclub.</b><br><br>
+            return `<b>Viernes, 13:50 hs. Caminos internos de tierra rumbo a Aeroclub.</b><br><br>
             El regreso ${sSal("te", "los")} agarra arrancando la <b>siesta misionera</b>. El cielo está blanco de tanto calor, el aire vibra sobre la tierra colorada y las chicharras zumban sin parar desde los mangos y los bananales que bordean la zanja del arroyo, a cuatro cuadras de tu casa.<br><br>
             Tenés que bajar la velocidad casi a paso de hombre en una curva donde un gajo grueso de paraíso cayó cruzando media calle de tierra, justo al lado de un barrial húmedo que todavía no terminó de secar de la lluvia del miércoles.<br><br>
             ${vistaBarro}<br><br>
@@ -1783,6 +1844,7 @@ Object.assign(escenas, {
 
     cap2_mayorista_encuentro: {
         nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
         accion: () => {
             stats.pista_rabia_mortal = true;
         },
@@ -1856,8 +1918,8 @@ Object.assign(escenas, {
 
     cap2_mayorista_carga: {
         nuevaPagina: true,
+        musica: "cap2_manana_tensa.mp3",
         texto: () => {
-            const hayGrupoEnPasillo = stats.vecinos_contacto || hayAliadosSalidaCap2();
             let resolucion = "";
 
             if (stats.vecinos_contacto) {
@@ -1877,8 +1939,24 @@ Object.assign(escenas, {
 
             return `${resolucion}<br><br>
             El salón del ChangoMás está en una penumbra espesa, cortada apenas por los chorros de luz blanca que entran desde las vidrieras rotas del frente. El olor a carne podrida te cierra la garganta.<br><br>
-            Justo cuando levantás dos packs de botellas de agua y latas de conserva del estante inferior, una góndola torcida de enfrente cede con un chirrido metálico seco y vuelca una docena de frascos de vidrio y latas contra las baldosas.<br><br>
-            <i>¡CRAAASH! ¡CLING-CLING-CLING!</i><br><br>
+            Justo cuando levantás dos packs de botellas de agua y latas de conserva del estante inferior, una góndola torcida de enfrente cede con un chirrido metálico seco y vuelca una docena de frascos de vidrio y latas contra las baldosas.`;
+        },
+        opciones: [
+            {
+                texto: "¡Intentar frenar los frascos antes de que caigan!",
+                destino: "cap2_mayorista_carga_ruido",
+                efecto: "vidrio"
+            }
+        ]
+    },
+
+    cap2_mayorista_carga_ruido: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap2_combate_qte.mp3",
+        texto: () => {
+            const hayGrupoEnPasillo = stats.vecinos_contacto || hayAliadosSalidaCap2();
+            return `<i>¡CRAAASH! ¡CLING-CLING-CLING!</i><br><br>
             El estruendo rebota contra el techo altísimo del galpón como un disparo.<br><br>
             Al segundo siguiente, desde la boca negra del fondo de la carnicería y los depósitos llegan tres chillidos húmedos y rabiosos. Pasos frenéticos raspan el piso cerámico deslizándose entre los frascos rotos. <b>Tres infectados</b> salen disparados por el pasillo estrecho de las góndolas directo hacia donde ${hayGrupoEnPasillo ? "están" : "estás"} cargando.`;
         },
@@ -2063,7 +2141,7 @@ Object.assign(escenas, {
 
     cap2_mayorista_post_impacto: {
         nuevaPagina: true,
-        musica: "cap2_manana_tensa.mp3",
+        musica: "cap2_combate_qte.mp3",
         accion: () => {
             if (stats.metodo_mayorista === "barra" && stats.uso_segunda_oportunidad_may) {
                 aplicarUnaVez("cap2_dano_mayorista_barra", () => {
@@ -2122,7 +2200,7 @@ Object.assign(escenas, {
         opciones: () => [
             {
                 texto: "Aguantar diez segundos más para barrer la góndola de latas, velas y pilas y salir con las provisiones completas.",
-                destino: "cap2_mayorista_malavision",
+                destino: "cap2_mayorista_escape",
                 accion: () => {
                     stats.provisiones_mayorista = "completo";
                     stats.agua_asegurada = true;
@@ -2135,7 +2213,7 @@ Object.assign(escenas, {
             },
             {
                 texto: `No tentar a la oscuridad del fondo: agarrar el agua, los remedios y lo que ya ${sSal("tenés", "tienen")} cargado y rajar hacia las cajas ya mismo.`,
-                destino: "cap2_mayorista_malavision",
+                destino: "cap2_mayorista_escape",
                 accion: () => {
                     stats.provisiones_mayorista = "parcial";
                     stats.agua_asegurada = true;
@@ -2149,13 +2227,9 @@ Object.assign(escenas, {
         ]
     },
 
-    cap2_mayorista_malavision: {
+    cap2_mayorista_escape: {
         nuevaPagina: true,
-        musica: "cap2_malavision_frio.mp3",
-        accion: () => {
-            stats.pista_bestias_hablan = true;
-            stats.cuaderno_entradas.malavision = true;
-        },
+        musica: "cap2_combate_qte.mp3",
         texto: () => {
             const hayGrupoEnSalon = stats.vecinos_contacto || hayAliadosSalidaCap2();
             let salida = "";
@@ -2176,6 +2250,24 @@ Object.assign(escenas, {
                 despedidaSilvina = `<br><br>Justo antes de cruzar las puertas rotas de salida, <b>Silvina</b> y <b>Martín</b> se desvían hacia su auto estacionado sobre Cabo de Hornos. Silvina te mira un segundo con los ojos húmedos: —Si nos pasa algo allá, caminamos para el Aeroclub, <b>${nombreProta()}</b>. ${cuidarQuien}`;
             }
 
+            return `${salida}${despedidaSilvina}`;
+        },
+        opciones: [
+            {
+                texto: "Salir a la playa de estacionamiento techada",
+                destino: "cap2_mayorista_malavision"
+            }
+        ]
+    },
+
+    cap2_mayorista_malavision: {
+        nuevaPagina: true,
+        musica: "cap2_malavision_frio.mp3",
+        accion: () => {
+            stats.pista_bestias_hablan = true;
+            stats.cuaderno_entradas.malavision = true;
+        },
+        texto: () => {
             const reaccionCompa = hayAliadosSalidaCap2()
                 ? ` ${listarAliadosSalidaCap2()} se frena en seco con la piel de gallina y los ojos desorbitados.`
                 : "";
@@ -2184,8 +2276,7 @@ Object.assign(escenas, {
                 ? `sobre las manijas del carro cargado`
                 : `sobre las llaves`;
 
-            return `${salida}${despedidaSilvina}<br><br>
-            ${sSal("Salís", "Salen")} a la <b>playa de estacionamiento techada</b> del ChangoMás, donde el techo bajo de chapa corta el sol del mediodía y deja todo envuelto en una penumbra gris.<br><br>
+            return `${sSal("Salís", "Salen")} a la <b>playa de estacionamiento techada</b> del ChangoMás, donde el techo bajo de chapa corta el sol del mediodía y deja todo envuelto en una penumbra gris.<br><br>
             Y entonces, en pleno mediodía húmedo de noviembre, <b>el calor desaparece de golpe</b>.<br><br>
             No es una brisa fresca. Es un <b>frío seco, antinatural</b>, que te corta el sudor en la espalda y te hace ver un hilito blanco de tu propia respiración saliendo de la boca.${reaccionCompa}<br><br>
             Desde el fondo oscuro de la playa techada —junto a las columnas de hormigón que dan hacia la calle lateral— nace un <b>lamento largo, agudo y desgarrador</b>. Empieza como el llanto de una mujer perdida y termina quebrándose en un alarido que te perfora los oídos.<br><br>
@@ -2326,12 +2417,14 @@ Object.assign(escenas, {
             if (stats.milagros_destino === "espera_siesta") {
                 return [{
                     texto: "Quedarte inmóvil escuchando el borde del monte...",
-                    destino: "cap2_siesta_yasi"
+                    destino: "cap2_siesta_yasi",
+                    efecto: "silbido_yasi"
                 }];
             }
             return [{
                 texto: "Frenarte en seco y prestar atención al silencio de la siesta...",
-                destino: "cap2_siesta_yasi"
+                destino: "cap2_siesta_yasi",
+                efecto: "silbido_yasi"
             }];
         }
     },
@@ -2377,7 +2470,8 @@ Object.assign(escenas, {
             if (stats.vinculo === "familia") {
                 botones.push({
                     texto: `Tirar todo al piso, correr a levantar en brazos a ${stats.nom_hijo} antes de que cruce el umbral, taparle suavemente los oídos contra tu pecho y ${hijoTexto("arrastrarlo", "arrastrarla")} adentro con ${stats.nom_pareja} para trabar puertas y ventanas sin mirar atrás.`,
-                    destino: "cap2_tarde_balance",
+                    destino: "cap2_siesta_yasi_bordeo",
+                    mantenerEfectos: true,
                     accion: () => {
                         stats.flags.yasi_asomo = false;
                         aplicarUnaVez("cap2_reaccion_yasi", () => {
@@ -2399,7 +2493,8 @@ Object.assign(escenas, {
 
                 botones.push({
                     texto: `No mirar hacia los bananales ni contestar un solo sonido: ${sCasa("meterte", "meterse")} de golpe adentro de la casa${extraArrastre} y trabar instintivamente todas las puertas, pasadores y persianas hasta que pase la siesta.`,
-                    destino: "cap2_tarde_balance",
+                    destino: "cap2_siesta_yasi_bordeo",
+                    mantenerEfectos: true,
                     accion: () => {
                         stats.flags.yasi_asomo = false;
                         aplicarUnaVez("cap2_reaccion_yasi", () => {
@@ -2416,7 +2511,8 @@ Object.assign(escenas, {
 
             botones.push({
                 texto: `${prefijoAsomo}, asomarte un segundo por la rendija del marco hacia los bananales para confirmar con tus propios ojos qué forma tiene y anotarlo sin dudas en el cuaderno.`,
-                destino: "cap2_tarde_balance",
+                destino: "cap2_siesta_yasi_bordeo",
+                mantenerEfectos: true,
                 accion: () => {
                     stats.flags.yasi_asomo = true;
                     aplicarUnaVez("cap2_reaccion_yasi", () => {
@@ -2429,6 +2525,31 @@ Object.assign(escenas, {
 
             return botones;
         }
+    },
+
+    cap2_siesta_yasi_bordeo: {
+        nuevaPagina: true,
+        musica: "cap2_yasi_silbido.mp3",
+        texto: () => {
+            let resolucionYasi = "";
+            if (stats.flags.yasi_asomo) {
+                resolucionYasi = `Por la rendija de la madera alcanzás a ver, entre dos troncos de banana a quince metros, la silueta quieta de un <b>chico rubio, descalzo, con un sombrero de paja raído</b>, mirándote fijo sin parpadear mientras sostiene en la mano derecha un <b>bastón fino de oro</b> que brilla bajo el sol blanco. Cerrás el pasador de un golpe con las manos heladas y un pitido agudo zumbándote detrás de las sienes durante media hora.`;
+            } else {
+                const contencionFamilia = stats.vinculo === "familia"
+                    ? `, con <b>${stats.nom_hijo}</b> ${hijoTexto("apretado", "apretada")} entre vos y <b>${stats.nom_pareja}</b>, tapándole suavemente las orejas mientras le tararean despacio hasta que su respiración vuelve a bajar`
+                    : "";
+                resolucionYasi = `${sCasa("Trabás", "Traban")} los cerrojos altos, ${sCasa("bajás", "bajan")} las persianas y ${sCasa(`te quedás ${p("inmóvil", "inmóvil")}`, "se quedan inmóviles")} en el pasillo interno, lejos de las aberturas${contencionFamilia}.`;
+            }
+
+            return `${resolucionYasi}<br><br>
+            El silbido da una vuelta lenta por el costado del terreno, rozando la galería sin golpear ninguna puerta.`;
+        },
+        opciones: [
+            {
+                texto: "Esperar inmóvil detrás de la madera hasta que el silbido se aleje...",
+                destino: "cap2_tarde_balance"
+            }
+        ]
     },
 
     cap2_tarde_balance: {
@@ -2447,16 +2568,6 @@ Object.assign(escenas, {
             }
         },
         texto: () => {
-            let resolucionYasi = "";
-            if (stats.flags.yasi_asomo) {
-                resolucionYasi = `Por la rendija de la madera alcanzás a ver, entre dos troncos de banana a quince metros, la silueta quieta de un <b>chico rubio, descalzo, con un sombrero de paja raído</b>, mirándote fijo sin parpadear mientras sostiene en la mano derecha un <b>bastón fino de oro</b> que brilla bajo el sol blanco. Cerrás el pasador de un golpe con las manos heladas y un pitido agudo zumbándote detrás de las sienes durante media hora.`;
-            } else {
-                const contencionFamilia = stats.vinculo === "familia"
-                    ? `, con <b>${stats.nom_hijo}</b> ${hijoTexto("apretado", "apretada")} entre vos y <b>${stats.nom_pareja}</b>, tapándole suavemente las orejas mientras le tararean despacio hasta que su respiración vuelve a bajar`
-                    : "";
-                resolucionYasi = `${sCasa("Trabás", "Traban")} los cerrojos altos, ${sCasa("bajás", "bajan")} las persianas y ${sCasa(`te quedás ${p("inmóvil", "inmóvil")}`, "se quedan inmóviles")} en el pasillo interno, lejos de las aberturas${contencionFamilia}.`;
-            }
-
             const notaMilagros = stats.milagros_destino === "yasi_yatere"
                 ? `<br><br>Cuando por fin ${sCasa("te animás", "se animan")} a entreabrir la persiana trasera, el yuyal está vacío. Milagros desapareció tragada por la siesta. El silencio que queda en la sala pesa como una lápida.`
                 : "";
@@ -2507,8 +2618,7 @@ Object.assign(escenas, {
                 cierrePersianas = `Cerrás las últimas persianas mientras el cielo afuera vira del naranja al violeta oscuro. La noche del viernes cae sobre el barrio y tenés que decidir cómo vas a sostener la vigilia.`;
             }
 
-            return `${resolucionYasi}<br><br>
-            El silbido da una vuelta lenta por el costado del terreno, rozando la galería sin golpear ninguna puerta. Diez minutos después se aleja hacia el arroyo... y de golpe las chicharras vuelven a zumbar todas juntas como si nada hubiera pasado.${notaMilagros}<br><br>
+            return `Diez minutos después el silbido se aleja hacia el arroyo... y de golpe las chicharras vuelven a zumbar todas juntas como si nada hubiera pasado.${notaMilagros}<br><br>
             <b>Viernes, 18:10 hs. Atardecer en tu casa, Barrio Aeroclub.</b><br><br>
             Recién cuando afloja el sol blanco de la siesta ${sCasa("volvés a moverte", "vuelven a moverse")} a contrarreloj para aprovechar las últimas tres horas de luz natural.<br><br>
             ${balanceFisico}<br><br>
@@ -2553,7 +2663,6 @@ Object.assign(escenas, {
     cap2_noche_calma: {
         nuevaPagina: true,
         musica: "cap2_noche_silencio.mp3",
-        efectoEntrada: "aullido",
         texto: () => {
             let distribucion = "";
             const notaAliadosSala = hayAliadosSalidaCap2()
@@ -2574,6 +2683,28 @@ Object.assign(escenas, {
                 ? `La casa es una boca cerrada de sombra; apenas distinguís los contornos de los muebles por memoria.`
                 : `La llama diminuta de la vela escondida debajo de la mesada apenas recorta sombras largas y quietas contra el machimbre.`;
 
+            return `<b>Viernes, 22:50 hs. Noche cerrada en Barrio Aeroclub.</b><br><br>
+            Sin alumbrado público en toda Posadas, la noche cae con un peso antiguo que nadie de esta generación conocía. Por las rendijas de la persiana no entra el resplandor naranja de la ciudad: solo el negro absoluto del monte y un cielo lleno de estrellas frías sobre los techos apagados del Aeroclub.<br><br>
+            ${distribucion}<br><br>
+            ${luzAmbiente}<br><br>
+            El barrio entero está mudo. Ni un motor. Ni un televisor. Ni una sirena.<br><br>
+            A las once menos cinco pasa lo primero. A dos cuadras, hacia el lado del descampado, <b>los pocos perros que quedaban vivos en el barrio dejan de ladrar todos a la vez</b>. No salen corriendo ni gruñen. Empiezan a soltar un <b>llanto finito, quebrado y lastimero</b>, gimiendo bajito como si intentaran cavar un pozo debajo de las camas.<br><br>
+            Recordás de golpe lo que anotaste esta mañana sobre los <b>martes y los viernes</b>.`;
+        },
+        opciones: [
+            {
+                texto: "Contener el aire en la oscuridad...",
+                destino: "cap2_noche_calma_aullido",
+                efecto: "aullido_medio"
+            }
+        ]
+    },
+
+    cap2_noche_calma_aullido: {
+        nuevaPagina: false,
+        continuacion: true,
+        musica: "cap2_noche_silencio.mp3",
+        texto: () => {
             const gestoPareja = (stats.vinculo === "familia" || stats.vinculo === "pareja")
                 ? ` —<b>${stats.nom_pareja}</b> te agarra la muñeca sin hacer un solo ruido, conteniendo el aire—`
                 : "";
@@ -2582,14 +2713,7 @@ Object.assign(escenas, {
                 ? `las chapas y bloques del frente`
                 : `la madera desnuda de la puerta`;
 
-            return `<b>Viernes, 22:50 hs. Noche cerrada en Barrio Aeroclub.</b><br><br>
-            Sin alumbrado público en toda Posadas, la noche cae con un peso antiguo que nadie de esta generación conocía. Por las rendijas de la persiana no entra el resplandor naranja de la ciudad: solo el negro absoluto del monte y un cielo lleno de estrellas frías sobre los techos apagados del Aeroclub.<br><br>
-            ${distribucion}<br><br>
-            ${luzAmbiente}<br><br>
-            El barrio entero está mudo. Ni un motor. Ni un televisor. Ni una sirena.<br><br>
-            A las once menos cinco pasa lo primero. A dos cuadras, hacia el lado del descampado, <b>los pocos perros que quedaban vivos en el barrio dejan de ladrar todos a la vez</b>. No salen corriendo ni gruñen. Empiezan a soltar un <b>llanto finito, quebrado y lastimero</b>, gimiendo bajito como si intentaran cavar un pozo debajo de las camas.<br><br>
-            Recordás de golpe lo que anotaste esta mañana sobre los <b>martes y los viernes</b>.<br><br>
-            Dos segundos después, el aire húmedo de la noche vibra entero. Desde el borde sur de Aeroclub —mucho más cerca que anoche— sube un <b>aullido grave, largo y brutal</b> que hace temblar suavemente el vidrio de la ventana de tu sala y te afloja el estómago. No es un perro. No es el chillido agudo de un vecino infectado. Es el llamado profundo del que comanda la purga.<br><br>
+            return `Dos segundos después, el aire húmedo de la noche vibra entero. Desde el borde sur de Aeroclub —mucho más cerca que anoche— sube un <b>aullido grave, largo y brutal</b> que hace temblar suavemente el vidrio de la ventana de tu sala y te afloja el estómago. No es un perro. No es el chillido agudo de un vecino infectado. Es el llamado profundo del que comanda la purga.<br><br>
             El aullido se apaga.<br><br>
             Y detrás cae un <b>silencio total, espeso, insoportable</b>.<br><br>
             Apretás los dedos alrededor de tu arma hasta que te duelen los nudillos${gestoPareja}. Contás mentalmente esperando el golpe seco contra <b>${barreraFrente}</b>. Esperás pasos en el ripio. Esperás el chirrido del alambre.<br><br>
@@ -2795,4 +2919,3 @@ Object.assign(escenas, {
         ]
     }
 });
-

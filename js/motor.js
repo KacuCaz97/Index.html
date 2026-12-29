@@ -188,12 +188,8 @@ const MAPA_MUSICA_CAP1 = {
     fase_2_muro: "cap1_calma_refugio.mp3"
 };
 
-// Efectos de entrada (se quitaron los del Cap. I para dispararlos con botones de acción)
-const MAPA_EFECTOS_ENTRADA = {
-    cap2_corralon_encuentro: "escopeta_montar",
-    cap2_mayorista_carga: "vidrio",
-    cap2_siesta_yasi: "silbido_yasi"
-};
+// Efectos de entrada (vacío: todos los SFX ahora se activan desde botones de acción o QTE)
+const MAPA_EFECTOS_ENTRADA = {};
 
 // ============================================================================
 // SISTEMA DE AUDIO CON LOOP CONTINUO POR CROSSFADE + SFX CON GANANCIA REAL
@@ -1268,7 +1264,7 @@ function cargarEscena(id, desdeGuardado = false) {
                 if (opcion.guardarDatos) opcion.guardarDatos();
                 if (opcion.accion) opcion.accion();
 
-                AudioMotor.detenerEfectosDeEscena();
+                if (!opcion.mantenerEfectos) AudioMotor.detenerEfectosDeEscena();
 
                 const destinoFinal = typeof opcion.destino === "function" ? opcion.destino() : opcion.destino;
                 const efecto = opcion.efecto || detectarEfectoAutoCap1(idReal, destinoFinal);
