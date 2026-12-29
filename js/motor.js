@@ -74,7 +74,7 @@ const ConfigJuego = {
 };
 
 // ============================================================================
-// MAPAS CENTRALES DE AUDIO (CAPÍTULO I Y CAPÍTULO II SIN TOCAR script.js)
+// MAPAS CENTRALES DE AUDIO (CAPÍTULO I Y CAPÍTULO II)
 // ============================================================================
 const MAPA_MUSICA_CAP1 = {
     // Portada y creación
@@ -86,22 +86,28 @@ const MAPA_MUSICA_CAP1 = {
     creacion_4_hijo: "tema_portada.mp3",
     nombres_input: "tema_portada.mp3",
 
-    // Prólogo Martes y Miércoles (tensión y tormenta)
-    inicio: "cap1_lluvia_tension.mp3",
-    capitan: "cap1_lluvia_tension.mp3",
-    padre: "cap1_lluvia_tension.mp3",
-    arai: "cap1_lluvia_tension.mp3",
-    comerciante: "cap1_lluvia_tension.mp3",
-    esceptico: "cap1_lluvia_tension.mp3",
-    la_transformacion: "cap1_lluvia_tension.mp3",
-    puente_martes_tarde: "cap1_lluvia_tension.mp3",
+    // Prólogo Martes a la siesta (sol pesado, todavía NO llueve)
+    inicio: "cap2_siesta_chicharras.mp3",
+    capitan: "cap2_siesta_chicharras.mp3",
+    padre: "cap2_siesta_chicharras.mp3",
+    arai: "cap2_siesta_chicharras.mp3",
+    comerciante: "cap2_siesta_chicharras.mp3",
+    esceptico: "cap2_siesta_chicharras.mp3",
+
+    // Transmisión en vivo y caída de la tarde (tensión sin lluvia)
+    la_transformacion: "cap2_manana_tensa.mp3",
+    puente_martes_tarde: "cap2_manana_tensa.mp3",
+
+    // Martes a la noche y Miércoles (recién acá arranca la lluvia/tormenta)
     noche_martes_soltero: "cap1_lluvia_tension.mp3",
     noche_martes_pareja: "cap1_lluvia_tension.mp3",
     miercoles_viaje: "cap1_lluvia_tension.mp3",
     miercoles_reaccion_gendarme: "cap1_lluvia_tension.mp3",
     miercoles_reaccion_monte: "cap1_lluvia_tension.mp3",
     miercoles_reaccion_mensaje: "cap1_lluvia_tension.mp3",
-    jueves_antesala: "cap1_lluvia_tension.mp3",
+
+    // Jueves a la mañana en Posadas (ya no llueve)
+    jueves_antesala: "cap2_manana_tensa.mp3",
 
     // Estallido en el Montoya
     prologo2_clase: "cap1_caos_montoya.mp3",
@@ -175,119 +181,393 @@ const MAPA_MUSICA_CAP1 = {
     fase_2_muro: "cap1_calma_refugio.mp3"
 };
 
-// Efectos puntuales que se disparan automáticamente al entrar a escenas clave
+// Efectos de entrada (se quitaron los del Cap. I para dispararlos con botones de acción)
 const MAPA_EFECTOS_ENTRADA = {
-    la_transformacion: "aullido",
-    barricada_aula: "puerta_golpe",
-    silencio_y_error: "termo_metal",
     cap2_corralon_encuentro: "escopeta_montar",
     cap2_mayorista_carga: "vidrio",
     cap2_siesta_yasi: "silbido_yasi"
 };
 
 // ============================================================================
-// SISTEMA DE AUDIO (CON FADE SUAVE, DESBLOQUEO MÓVIL Y PAUSA EN SEGUNDO PLANO)
+// SISTEMA DE AUDIO CON LOOP CONTINUO POR CROSSFADE (WEB AUDIO + FALLBACK)
 // ============================================================================
 const AudioMotor = {
     pistaActual: "",
     pistaPendiente: "",
-    musicaObj: null,
-    fadeInterval: null,
+    ctx: null,
+    masterGain: null,
+    cacheBuffers: new Map(),
+    canalActivo: null,
+    tokenActual: 0,
 
-    detenerFade() {
-        if (this.fadeInterval) {
-            clearInterval(this.fadeInterval);
-            this.fadeInterval = null;
+    // Respaldo HTML5 (por si se abre local con file://)
+    usandoFallback: false,
+    fallbackAudio: null,
+    fallbackFadeInterval: null,
+
+    obtenerContexto() {
+        if (this.ctx) return this.ctx;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        try {
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = ConfigJuego.musicaActiva ? ConfigJuego.volumenMusica : 0;
+            this.masterGain.connect(this.ctx.destination);
+            return this.ctx;
+        } catch (e) {
+            return null;
         }
+    },
+
+    // Detecta y recorta silencios de relleno al inicio y final del MP3
+    calcularRecorteUtil(buffer) {
+        const umbral = 0.004;
+        const canales = buffer.numberOfChannels;
+        const largo = buffer.length;
+        const paso = 256;
+
+        let primerSample = largo;
+        let ultimoSample = 0;
+
+        for (let c = 0; c < canales; c++) {
+            const datos = buffer.getChannelData(c);
+            for (let i = 0; i < largo; i += paso) {
+                if (Math.abs(datos[i]) > umbral) {
+                    if (i < primerSample) primerSample = i;
+                    break;
+                }
+            }
+            for (let i = largo - 1; i >= 0; i -= paso) {
+                if (Math.abs(datos[i]) > umbral) {
+                    if (i > ultimoSample) ultimoSample = i;
+                    break;
+                }
+            }
+        }
+
+        const inicioRaw = primerSample / buffer.sampleRate;
+        const finRaw = ultimoSample / buffer.sampleRate;
+
+        // Si la pista es demasiado suave (ej. grillos nocturnos), no recortar
+        if (primerSample >= ultimoSample || (finRaw - inicioRaw) < 1.2) {
+            return { inicio: 0, duracion: buffer.duration };
+        }
+
+        const inicio = Math.max(0, inicioRaw - 0.015);
+        const fin = Math.min(buffer.duration, finRaw + 0.015);
+        return { inicio, duracion: fin - inicio };
+    },
+
+    async cargarBuffer(nombreArchivo) {
+        if (this.cacheBuffers.has(nombreArchivo)) {
+            const buf = this.cacheBuffers.get(nombreArchivo);
+            this.cacheBuffers.delete(nombreArchivo);
+            this.cacheBuffers.set(nombreArchivo, buf);
+            return buf;
+        }
+
+        const resp = await fetch(`audio/${nombreArchivo}`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const arrayBuf = await resp.arrayBuffer();
+        const audioBuf = await this.ctx.decodeAudioData(arrayBuf);
+
+        this.cacheBuffers.set(nombreArchivo, audioBuf);
+        if (this.cacheBuffers.size > 4) {
+            const claveVieja = this.cacheBuffers.keys().next().value;
+            this.cacheBuffers.delete(claveVieja);
+        }
+        return audioBuf;
+    },
+
+    detenerCanalActivo(duracionFade = 0.85) {
+        if (!this.canalActivo || !this.ctx) return;
+        const canal = this.canalActivo;
+        this.canalActivo = null;
+
+        if (canal.timerId) {
+            clearTimeout(canal.timerId);
+            canal.timerId = null;
+        }
+
+        const ahora = this.ctx.currentTime;
+        try {
+            const valorActual = Math.max(0.0001, canal.trackGain.gain.value);
+            canal.trackGain.gain.cancelScheduledValues(ahora);
+            canal.trackGain.gain.setValueAtTime(valorActual, ahora);
+            canal.trackGain.gain.linearRampToValueAtTime(0.0001, ahora + duracionFade);
+        } catch (e) {}
+
+        setTimeout(() => {
+            canal.sources.forEach(src => {
+                try { src.stop(); } catch (e) {}
+                try { src.disconnect(); } catch (e) {}
+            });
+            canal.sources.clear();
+            try { canal.trackGain.disconnect(); } catch (e) {}
+        }, Math.round(duracionFade * 1000) + 120);
     },
 
     aplicarConfigMusica() {
-        if (!this.musicaObj) return;
-        this.musicaObj.muted = !ConfigJuego.musicaActiva;
+        if (this.usandoFallback) {
+            if (!this.fallbackAudio) return;
+            this.fallbackAudio.muted = !ConfigJuego.musicaActiva;
+            if (ConfigJuego.musicaActiva) {
+                this.fallbackAudio.volume = ConfigJuego.volumenMusica;
+                if (this.fallbackAudio.paused && this.pistaActual && this.pistaActual !== "SILENCIO") {
+                    this.fallbackAudio.play().catch(() => {});
+                }
+            } else {
+                this.fallbackAudio.pause();
+            }
+            return;
+        }
+
+        if (!this.ctx || !this.masterGain) return;
+        const ahora = this.ctx.currentTime;
+
         if (ConfigJuego.musicaActiva) {
-            this.musicaObj.volume = ConfigJuego.volumenMusica;
-            if (this.musicaObj.paused && this.pistaActual) {
-                this.musicaObj.play().catch(() => {});
+            this.masterGain.gain.cancelScheduledValues(ahora);
+            this.masterGain.gain.setTargetAtTime(ConfigJuego.volumenMusica, ahora, 0.06);
+            if (this.ctx.state === "suspended") {
+                this.ctx.resume().catch(() => {});
+            }
+            if (!this.canalActivo && this.pistaPendiente && this.pistaPendiente !== "SILENCIO") {
+                this.reproducirMusica(this.pistaPendiente);
             }
         } else {
-            this.musicaObj.pause();
+            this.masterGain.gain.cancelScheduledValues(ahora);
+            this.masterGain.gain.setTargetAtTime(0, ahora, 0.06);
+            this.tokenActual++;
+            this.pistaActual = "";
+            this.detenerCanalActivo(0.35);
         }
     },
 
-    reproducirMusica(nombreArchivo) {
+    async reproducirMusica(nombreArchivo) {
         if (!nombreArchivo) return;
         this.pistaPendiente = nombreArchivo;
 
+        // Apagar música suavemente si la escena pide silencio
+        if (nombreArchivo === "SILENCIO") {
+            this.tokenActual++;
+            this.pistaActual = "SILENCIO";
+            this.detenerCanalActivo(1.0);
+            this.detenerFallback(1.0);
+            return;
+        }
+
         if (!ConfigJuego.musicaActiva) {
-            this.pistaActual = nombreArchivo;
-            if (this.musicaObj) this.musicaObj.pause();
+            this.tokenActual++;
+            this.pistaActual = "";
+            this.detenerCanalActivo(0.35);
+            this.detenerFallback(0.35);
             return;
         }
 
-        if (nombreArchivo === this.pistaActual && this.musicaObj) {
-            if (this.musicaObj.paused) {
-                this.musicaObj.play().catch(() => {});
+        if (nombreArchivo === this.pistaActual) {
+            if (!this.usandoFallback && this.canalActivo) return;
+            if (this.usandoFallback && this.fallbackAudio && !this.fallbackAudio.paused) return;
+        }
+
+        if (this.usandoFallback) {
+            this.reproducirMusicaFallback(nombreArchivo);
+            return;
+        }
+
+        const ctx = this.obtenerContexto();
+        if (!ctx) {
+            this.usandoFallback = true;
+            this.reproducirMusicaFallback(nombreArchivo);
+            return;
+        }
+
+        const miToken = ++this.tokenActual;
+
+        let buffer;
+        try {
+            buffer = await this.cargarBuffer(nombreArchivo);
+        } catch (e) {
+            if (miToken !== this.tokenActual) return;
+            this.usandoFallback = true;
+            this.reproducirMusicaFallback(nombreArchivo);
+            return;
+        }
+
+        if (miToken !== this.tokenActual || !ConfigJuego.musicaActiva) return;
+
+        // Si el navegador aún bloquea autoplay antes del primer toque, queda precargada
+        if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+            if (ctx.state !== "running") return;
+        }
+
+        this.detenerCanalActivo(0.85);
+        this.pistaActual = nombreArchivo;
+
+        const { inicio, duracion } = this.calcularRecorteUtil(buffer);
+        // Duración del crossfade adaptada al largo de la pista
+        let fade = duracion >= 12
+            ? 2.5
+            : (duracion >= 4 ? Math.min(1.6, duracion * 0.28) : Math.max(0.15, duracion * 0.22));
+        fade = Math.min(fade, duracion * 0.4);
+
+        const trackGain = ctx.createGain();
+        const ahora = ctx.currentTime;
+        trackGain.gain.setValueAtTime(0.0001, ahora);
+        trackGain.gain.linearRampToValueAtTime(1, ahora + 0.9);
+        trackGain.connect(this.masterGain);
+
+        const canal = {
+            trackGain,
+            sources: new Set(),
+            timerId: null,
+            proximoInicio: 0,
+            reprogramarAlVolver: null
+        };
+        this.canalActivo = canal;
+
+        const margenAnticipacion = Math.min(1.2, Math.max(0.25, (duracion - fade) * 0.4));
+
+        const programarCiclo = (tiempoInicio, esPrimero) => {
+            if (miToken !== this.tokenActual || this.canalActivo !== canal) return;
+
+            const t0 = Math.max(tiempoInicio, ctx.currentTime + 0.03);
+            const tFadeInFin = t0 + fade;
+            const tFadeOutInicio = t0 + duracion - fade;
+            const tFin = t0 + duracion;
+
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+
+            const cycleGain = ctx.createGain();
+            if (esPrimero) {
+                cycleGain.gain.setValueAtTime(1, t0);
+            } else {
+                cycleGain.gain.setValueAtTime(0.0001, t0);
+                cycleGain.gain.linearRampToValueAtTime(1, tFadeInFin);
             }
-            return;
-        }
+            cycleGain.gain.setValueAtTime(1, tFadeOutInicio);
+            cycleGain.gain.linearRampToValueAtTime(0.0001, tFin);
 
-        const iniciarNueva = () => {
-            this.detenerFade();
-            this.pistaActual = nombreArchivo;
-            try {
-                const audio = new Audio(`audio/${nombreArchivo}`);
-                audio.loop = true;
-                audio.volume = 0;
-                audio.muted = !ConfigJuego.musicaActiva;
-                this.musicaObj = audio;
+            source.connect(cycleGain);
+            cycleGain.connect(trackGain);
 
-                audio.play().then(() => {
-                    const objetivo = ConfigJuego.volumenMusica;
-                    const paso = Math.max(0.02, objetivo / 12);
-                    this.fadeInterval = setInterval(() => {
-                        if (!this.musicaObj || this.musicaObj !== audio) {
-                            this.detenerFade();
-                            return;
-                        }
-                        if (audio.volume + paso >= objetivo) {
-                            audio.volume = objetivo;
-                            this.detenerFade();
-                        } else {
-                            audio.volume = Math.min(1, audio.volume + paso);
-                        }
-                    }, 35);
-                }).catch(() => {
-                    // Si el navegador bloqueó el autoplay, queda lista para el primer toque
-                });
-            } catch (e) {}
+            canal.sources.add(source);
+            source.onended = () => {
+                canal.sources.delete(source);
+                try { source.disconnect(); } catch (e) {}
+                try { cycleGain.disconnect(); } catch (e) {}
+            };
+
+            source.start(t0, inicio, duracion);
+
+            canal.proximoInicio = tFadeOutInicio;
+            const esperaMs = Math.max(50, (tFadeOutInicio - ctx.currentTime - margenAnticipacion) * 1000);
+            canal.timerId = setTimeout(() => {
+                if (!document.hidden) {
+                    programarCiclo(tFadeOutInicio, false);
+                }
+            }, esperaMs);
         };
 
-        if (this.musicaObj && !this.musicaObj.paused) {
-            const vieja = this.musicaObj;
-            this.detenerFade();
-            const paso = Math.max(0.03, vieja.volume / 8);
-            this.fadeInterval = setInterval(() => {
-                if (vieja.volume - paso <= 0.01) {
-                    vieja.pause();
-                    vieja.volume = 0;
-                    this.detenerFade();
-                    iniciarNueva();
-                } else {
-                    vieja.volume = Math.max(0, vieja.volume - paso);
-                }
-            }, 30);
-        } else {
-            iniciarNueva();
+        canal.reprogramarAlVolver = () => {
+            if (miToken !== this.tokenActual || this.canalActivo !== canal) return;
+            if (canal.timerId) clearTimeout(canal.timerId);
+            const restante = canal.proximoInicio - ctx.currentTime;
+            if (restante <= 0.08) {
+                programarCiclo(ctx.currentTime + 0.04, false);
+            } else {
+                const esperaMs = Math.max(50, (restante - margenAnticipacion) * 1000);
+                canal.timerId = setTimeout(() => {
+                    if (!document.hidden) {
+                        programarCiclo(canal.proximoInicio, false);
+                    }
+                }, esperaMs);
+            }
+        };
+
+        programarCiclo(ahora + 0.04, true);
+    },
+
+    detenerFallback(duracionSeg = 0.5) {
+        if (this.fallbackFadeInterval) {
+            clearInterval(this.fallbackFadeInterval);
+            this.fallbackFadeInterval = null;
         }
+        if (!this.fallbackAudio) return;
+        const vieja = this.fallbackAudio;
+        this.fallbackAudio = null;
+        if (vieja.paused) return;
+
+        const pasos = Math.max(1, Math.round((duracionSeg * 1000) / 35));
+        const decremento = vieja.volume / pasos;
+        const intervalo = setInterval(() => {
+            if (vieja.volume - decremento <= 0.01) {
+                vieja.pause();
+                vieja.volume = 0;
+                clearInterval(intervalo);
+            } else {
+                vieja.volume = Math.max(0, vieja.volume - decremento);
+            }
+        }, 35);
+    },
+
+    reproducirMusicaFallback(nombreArchivo) {
+        this.detenerFallback(0.4);
+        this.pistaActual = nombreArchivo;
+        try {
+            const audio = new Audio(`audio/${nombreArchivo}`);
+            audio.loop = true;
+            audio.volume = 0;
+            audio.muted = !ConfigJuego.musicaActiva;
+            this.fallbackAudio = audio;
+
+            audio.play().then(() => {
+                const objetivo = ConfigJuego.volumenMusica;
+                const paso = Math.max(0.02, objetivo / 12);
+                this.fallbackFadeInterval = setInterval(() => {
+                    if (this.fallbackAudio !== audio) {
+                        clearInterval(this.fallbackFadeInterval);
+                        return;
+                    }
+                    if (audio.volume + paso >= objetivo) {
+                        audio.volume = objetivo;
+                        clearInterval(this.fallbackFadeInterval);
+                    } else {
+                        audio.volume = Math.min(1, audio.volume + paso);
+                    }
+                }, 35);
+            }).catch(() => {});
+        } catch (e) {}
     },
 
     desbloquearEnPrimerToque() {
         if (!ConfigJuego.musicaActiva) return;
-        if (this.musicaObj && this.musicaObj.paused && this.pistaActual) {
-            this.musicaObj.volume = ConfigJuego.volumenMusica;
-            this.musicaObj.play().catch(() => {});
-        } else if (!this.musicaObj && this.pistaPendiente) {
-            this.reproducirMusica(this.pistaPendiente);
+
+        if (this.usandoFallback) {
+            if (this.fallbackAudio && this.fallbackAudio.paused && this.pistaActual && this.pistaActual !== "SILENCIO") {
+                this.fallbackAudio.volume = ConfigJuego.volumenMusica;
+                this.fallbackAudio.play().catch(() => {});
+            } else if (!this.fallbackAudio && this.pistaPendiente && this.pistaPendiente !== "SILENCIO") {
+                this.reproducirMusica(this.pistaPendiente);
+            }
+            return;
+        }
+
+        const ctx = this.obtenerContexto();
+        if (!ctx) return;
+
+        const arrancarPendiente = () => {
+            if (ConfigJuego.musicaActiva && this.pistaPendiente && this.pistaPendiente !== "SILENCIO" && !this.canalActivo) {
+                this.reproducirMusica(this.pistaPendiente);
+            }
+        };
+
+        if (ctx.state === "suspended") {
+            ctx.resume().then(arrancarPendiente).catch(() => {});
+        } else {
+            arrancarPendiente();
         }
     },
 
@@ -301,13 +581,33 @@ const AudioMotor = {
     }
 };
 
-// Pausa la música automáticamente si el jugador minimiza la app en el celular
+// Pausa y reanuda la música limpiamente al minimizar o volver a la app
 document.addEventListener("visibilitychange", () => {
-    if (!AudioMotor.musicaObj) return;
+    if (AudioMotor.usandoFallback) {
+        if (!AudioMotor.fallbackAudio) return;
+        if (document.hidden) {
+            AudioMotor.fallbackAudio.pause();
+        } else if (ConfigJuego.musicaActiva && AudioMotor.pistaActual && AudioMotor.pistaActual !== "SILENCIO") {
+            AudioMotor.fallbackAudio.play().catch(() => {});
+        }
+        return;
+    }
+
+    if (!AudioMotor.ctx) return;
     if (document.hidden) {
-        AudioMotor.musicaObj.pause();
-    } else if (ConfigJuego.musicaActiva && AudioMotor.pistaActual) {
-        AudioMotor.musicaObj.play().catch(() => {});
+        if (AudioMotor.canalActivo && AudioMotor.canalActivo.timerId) {
+            clearTimeout(AudioMotor.canalActivo.timerId);
+            AudioMotor.canalActivo.timerId = null;
+        }
+        if (AudioMotor.ctx.state === "running") {
+            AudioMotor.ctx.suspend().catch(() => {});
+        }
+    } else if (ConfigJuego.musicaActiva) {
+        AudioMotor.ctx.resume().then(() => {
+            if (AudioMotor.canalActivo && AudioMotor.canalActivo.reprogramarAlVolver) {
+                AudioMotor.canalActivo.reprogramarAlVolver();
+            }
+        }).catch(() => {});
     }
 });
 
@@ -409,7 +709,7 @@ function dispararEfecto(tipo) {
     }
 }
 
-// Efectos automáticos para escenas clave del Capítulo I (sin modificar script.js)
+// Efectos al presionar botones de combate/acción directa del Cap. I
 function detectarEfectoAutoCap1(idOrigen, idDestino) {
     const golpes = [
         "matar_bicho_moto", "matar_empleado_llave", "combate_escalera",
@@ -418,10 +718,6 @@ function detectarEfectoAutoCap1(idOrigen, idDestino) {
     if (golpes.includes(idDestino)) return "golpe";
     if (idDestino === "arranque_patada") return "patada";
     if (idDestino === "brecha_fuego") return "fuego";
-    if (idDestino === "salida_ventanales_rioja") return "vidrio";
-    if ((idDestino === "llegada_aeroclub_rapida" || idDestino === "llegada_aeroclub_grupo") && stats.pistola) {
-        return "disparo";
-    }
     return null;
 }
 
@@ -565,11 +861,7 @@ function inicializarEventosConfig() {
             ConfigJuego.musicaActiva = chkMus.checked;
             ConfigJuego.guardar();
             sincronizarUIModalConfig();
-            if (ConfigJuego.musicaActiva && AudioMotor.pistaPendiente && !AudioMotor.musicaObj) {
-                AudioMotor.reproducirMusica(AudioMotor.pistaPendiente);
-            } else {
-                AudioMotor.aplicarConfigMusica();
-            }
+            AudioMotor.aplicarConfigMusica();
         };
     }
 
@@ -687,7 +979,8 @@ function cargarEscena(id, desdeGuardado = false) {
         setTimeout(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, 10);
     } else {
         const bloqueId = "bloque-" + Date.now();
-        contenedorHistoria.innerHTML += `<div id="${bloqueId}"><div class="separador">✥</div><div class="texto-nuevo">${textoMostrar}</div></div>`;
+        const sep = escenaActual.continuacion ? "" : `<div class="separador">✥</div>`;
+        contenedorHistoria.innerHTML += `<div id="${bloqueId}">${sep}<div class="texto-nuevo">${textoMostrar}</div></div>`;
 
         setTimeout(() => {
             const nuevoBloque = document.getElementById(bloqueId);
