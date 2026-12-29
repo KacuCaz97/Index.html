@@ -74,6 +74,13 @@ const ConfigJuego = {
 };
 
 // ============================================================================
+// NIVELACIÓN DE VOLUMEN POR PISTA (1.0 = normal | < 1 baja | > 1 sube)
+// ============================================================================
+const GANANCIA_MUSICA = {
+    "cap1_lluvia_tension.mp3": 0.42
+};
+
+// ============================================================================
 // MAPAS CENTRALES DE AUDIO (CAPÍTULO I Y CAPÍTULO II)
 // ============================================================================
 const MAPA_MUSICA_CAP1 = {
@@ -108,9 +115,9 @@ const MAPA_MUSICA_CAP1 = {
 
     // Jueves a la mañana en Posadas (ya no llueve)
     jueves_antesala: "cap2_manana_tensa.mp3",
+    prologo2_clase: "cap2_manana_tensa.mp3",
 
     // Estallido en el Montoya
-    prologo2_clase: "cap1_caos_montoya.mp3",
     huir_solo: "cap1_caos_montoya.mp3",
     salto_exitoso: "cap1_caos_montoya.mp3",
     esperar_fernando: "cap1_caos_montoya.mp3",
@@ -204,6 +211,12 @@ const AudioMotor = {
     usandoFallback: false,
     fallbackAudio: null,
     fallbackFadeInterval: null,
+
+    obtenerGananciaPista(nombreArchivo) {
+        return typeof GANANCIA_MUSICA[nombreArchivo] === "number"
+            ? GANANCIA_MUSICA[nombreArchivo]
+            : 1;
+    },
 
     obtenerContexto() {
         if (this.ctx) return this.ctx;
@@ -313,7 +326,8 @@ const AudioMotor = {
             if (!this.fallbackAudio) return;
             this.fallbackAudio.muted = !ConfigJuego.musicaActiva;
             if (ConfigJuego.musicaActiva) {
-                this.fallbackAudio.volume = ConfigJuego.volumenMusica;
+                const ganancia = this.obtenerGananciaPista(this.pistaActual);
+                this.fallbackAudio.volume = Math.min(1, ConfigJuego.volumenMusica * ganancia);
                 if (this.fallbackAudio.paused && this.pistaActual && this.pistaActual !== "SILENCIO") {
                     this.fallbackAudio.play().catch(() => {});
                 }
@@ -412,10 +426,11 @@ const AudioMotor = {
             : (duracion >= 4 ? Math.min(1.6, duracion * 0.28) : Math.max(0.15, duracion * 0.22));
         fade = Math.min(fade, duracion * 0.4);
 
+        const gananciaPista = this.obtenerGananciaPista(nombreArchivo);
         const trackGain = ctx.createGain();
         const ahora = ctx.currentTime;
         trackGain.gain.setValueAtTime(0.0001, ahora);
-        trackGain.gain.linearRampToValueAtTime(1, ahora + 0.9);
+        trackGain.gain.linearRampToValueAtTime(gananciaPista, ahora + 0.9);
         trackGain.connect(this.masterGain);
 
         const canal = {
@@ -524,7 +539,8 @@ const AudioMotor = {
             this.fallbackAudio = audio;
 
             audio.play().then(() => {
-                const objetivo = ConfigJuego.volumenMusica;
+                const ganancia = this.obtenerGananciaPista(nombreArchivo);
+                const objetivo = Math.min(1, ConfigJuego.volumenMusica * ganancia);
                 const paso = Math.max(0.02, objetivo / 12);
                 this.fallbackFadeInterval = setInterval(() => {
                     if (this.fallbackAudio !== audio) {
@@ -547,7 +563,8 @@ const AudioMotor = {
 
         if (this.usandoFallback) {
             if (this.fallbackAudio && this.fallbackAudio.paused && this.pistaActual && this.pistaActual !== "SILENCIO") {
-                this.fallbackAudio.volume = ConfigJuego.volumenMusica;
+                const ganancia = this.obtenerGananciaPista(this.pistaActual);
+                this.fallbackAudio.volume = Math.min(1, ConfigJuego.volumenMusica * ganancia);
                 this.fallbackAudio.play().catch(() => {});
             } else if (!this.fallbackAudio && this.pistaPendiente && this.pistaPendiente !== "SILENCIO") {
                 this.reproducirMusica(this.pistaPendiente);
@@ -571,11 +588,11 @@ const AudioMotor = {
         }
     },
 
-    reproducirEfecto(nombreArchivo) {
+    reproducirEfecto(nombreArchivo, escala = 1) {
         if (!nombreArchivo || !ConfigJuego.sfxActivo || ConfigJuego.volumenSfx <= 0) return;
         try {
             const sfx = new Audio(`audio/${nombreArchivo}`);
-            sfx.volume = ConfigJuego.volumenSfx;
+            sfx.volume = Math.max(0, Math.min(1, ConfigJuego.volumenSfx * escala));
             sfx.play().catch(() => {});
         } catch (e) {}
     }
@@ -691,6 +708,15 @@ function dispararEfecto(tipo) {
             break;
         case "chapa_metal":
             vibrar([70, 30, 110]);
+            break;
+        case "grito_montoya":
+            sacudirPantalla();
+            vibrar([120, 50, 220]);
+            AudioMotor.reproducirEfecto("grito_montoya.mp3", 0.58);
+            break;
+        case "bocina_camion":
+            vibrar([260, 70, 260]);
+            AudioMotor.reproducirEfecto("bocina_camion.mp3", 0.48);
             break;
         case "aullido":
             vibrar([180, 70, 260]);
