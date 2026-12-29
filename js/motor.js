@@ -196,16 +196,23 @@ const MAPA_EFECTOS_ENTRADA = {
 };
 
 // ============================================================================
-// SISTEMA DE AUDIO CON LOOP CONTINUO POR CROSSFADE (WEB AUDIO + FALLBACK)
+// SISTEMA DE AUDIO CON LOOP CONTINUO POR CROSSFADE + SFX CON GANANCIA REAL
 // ============================================================================
 const AudioMotor = {
     pistaActual: "",
     pistaPendiente: "",
     ctx: null,
     masterGain: null,
+    sfxLimiter: null,
     cacheBuffers: new Map(),
+    cacheSfxBuffers: new Map(),
     canalActivo: null,
     tokenActual: 0,
+
+    // Control de efectos de escena (bucle de silbido y efectos largos que se cortan al cambiar de página)
+    efectosDeEscena: new Set(),
+    bucleSfxToken: 0,
+    bucleSfxTimer: null,
 
     // Respaldo HTML5 (por si se abre local con file://)
     usandoFallback: false,
@@ -227,10 +234,33 @@ const AudioMotor = {
             this.masterGain = this.ctx.createGain();
             this.masterGain.gain.value = ConfigJuego.musicaActiva ? ConfigJuego.volumenMusica : 0;
             this.masterGain.connect(this.ctx.destination);
+
+            // Limitador suave para SFX reforzados (escopetazo, aullido cercano) sin distorsión
+            this.sfxLimiter = this.ctx.createDynamicsCompressor();
+            this.sfxLimiter.threshold.value = -3;
+            this.sfxLimiter.knee.value = 6;
+            this.sfxLimiter.ratio.value = 12;
+            this.sfxLimiter.attack.value = 0.003;
+            this.sfxLimiter.release.value = 0.12;
+            this.sfxLimiter.connect(this.ctx.destination);
+
             return this.ctx;
         } catch (e) {
             return null;
         }
+    },
+
+    // Baja un instante la música de fondo para que un impacto fuerte (ej. escopetazo) golpee limpio
+    atenuarMusicaBreve(factor = 0.35, duracionSeg = 0.85) {
+        if (this.usandoFallback || !this.ctx || !this.masterGain || !ConfigJuego.musicaActiva) return;
+        const ahora = this.ctx.currentTime;
+        const volNormal = ConfigJuego.volumenMusica;
+        const volBajo = Math.max(0.01, volNormal * factor);
+        try {
+            this.masterGain.gain.cancelScheduledValues(ahora);
+            this.masterGain.gain.setTargetAtTime(volBajo, ahora, 0.02);
+            this.masterGain.gain.setTargetAtTime(volNormal, ahora + duracionSeg, 0.25);
+        } catch (e) {}
     },
 
     // Detecta y recorta silencios de relleno al inicio y final del MP3
@@ -272,11 +302,14 @@ const AudioMotor = {
         return { inicio, duracion: fin - inicio };
     },
 
-    async cargarBuffer(nombreArchivo) {
-        if (this.cacheBuffers.has(nombreArchivo)) {
-            const buf = this.cacheBuffers.get(nombreArchivo);
-            this.cacheBuffers.delete(nombreArchivo);
-            this.cacheBuffers.set(nombreArchivo, buf);
+    async cargarBuffer(nombreArchivo, esSfx = false) {
+        const cache = esSfx ? this.cacheSfxBuffers : this.cacheBuffers;
+        const maxEntradas = esSfx ? 14 : 5;
+
+        if (cache.has(nombreArchivo)) {
+            const buf = cache.get(nombreArchivo);
+            cache.delete(nombreArchivo);
+            cache.set(nombreArchivo, buf);
             return buf;
         }
 
@@ -285,10 +318,10 @@ const AudioMotor = {
         const arrayBuf = await resp.arrayBuffer();
         const audioBuf = await this.ctx.decodeAudioData(arrayBuf);
 
-        this.cacheBuffers.set(nombreArchivo, audioBuf);
-        if (this.cacheBuffers.size > 4) {
-            const claveVieja = this.cacheBuffers.keys().next().value;
-            this.cacheBuffers.delete(claveVieja);
+        cache.set(nombreArchivo, audioBuf);
+        if (cache.size > maxEntradas) {
+            const claveVieja = cache.keys().next().value;
+            cache.delete(claveVieja);
         }
         return audioBuf;
     },
@@ -362,12 +395,12 @@ const AudioMotor = {
         if (!nombreArchivo) return;
         this.pistaPendiente = nombreArchivo;
 
-        // Apagar música suavemente si la escena pide silencio
+        // Apagar música limpiamente si la escena pide silencio absoluto
         if (nombreArchivo === "SILENCIO") {
             this.tokenActual++;
             this.pistaActual = "SILENCIO";
-            this.detenerCanalActivo(1.0);
-            this.detenerFallback(1.0);
+            this.detenerCanalActivo(0.45);
+            this.detenerFallback(0.45);
             return;
         }
 
@@ -398,9 +431,15 @@ const AudioMotor = {
 
         const miToken = ++this.tokenActual;
 
+        // Apagar enseguida la pista anterior para que no se arrastre mientras descarga la nueva
+        if (this.pistaActual && this.pistaActual !== nombreArchivo) {
+            this.detenerCanalActivo(0.6);
+            this.pistaActual = "";
+        }
+
         let buffer;
         try {
-            buffer = await this.cargarBuffer(nombreArchivo);
+            buffer = await this.cargarBuffer(nombreArchivo, false);
         } catch (e) {
             if (miToken !== this.tokenActual) return;
             this.usandoFallback = true;
@@ -416,7 +455,7 @@ const AudioMotor = {
             if (ctx.state !== "running") return;
         }
 
-        this.detenerCanalActivo(0.85);
+        this.detenerCanalActivo(0.5);
         this.pistaActual = nombreArchivo;
 
         const { inicio, duracion } = this.calcularRecorteUtil(buffer);
@@ -430,7 +469,7 @@ const AudioMotor = {
         const trackGain = ctx.createGain();
         const ahora = ctx.currentTime;
         trackGain.gain.setValueAtTime(0.0001, ahora);
-        trackGain.gain.linearRampToValueAtTime(gananciaPista, ahora + 0.9);
+        trackGain.gain.linearRampToValueAtTime(gananciaPista, ahora + 0.85);
         trackGain.connect(this.masterGain);
 
         const canal = {
@@ -588,13 +627,138 @@ const AudioMotor = {
         }
     },
 
-    reproducirEfecto(nombreArchivo, escala = 1) {
-        if (!nombreArchivo || !ConfigJuego.sfxActivo || ConfigJuego.volumenSfx <= 0) return;
+    // Corta efectos largos o en bucle (ej. bocina del Oratorio o silbido del Yasí) al pasar de página
+    detenerEfectosDeEscena() {
+        this.bucleSfxToken++;
+        if (this.bucleSfxTimer) {
+            clearTimeout(this.bucleSfxTimer);
+            this.bucleSfxTimer = null;
+        }
+
+        this.efectosDeEscena.forEach(item => {
+            try { item.detener(); } catch (e) {}
+        });
+        this.efectosDeEscena.clear();
+    },
+
+    reproducirEfectoHtml5(nombreArchivo, escala = 1, opciones = {}) {
         try {
             const sfx = new Audio(`audio/${nombreArchivo}`);
             sfx.volume = Math.max(0, Math.min(1, ConfigJuego.volumenSfx * escala));
-            sfx.play().catch(() => {});
+
+            const registro = {
+                detener: () => {
+                    try {
+                        sfx.pause();
+                        sfx.currentTime = 0;
+                    } catch (e) {}
+                }
+            };
+
+            if (opciones.cortarAlSalir) {
+                this.efectosDeEscena.add(registro);
+            }
+
+            sfx.onended = () => {
+                this.efectosDeEscena.delete(registro);
+                if (typeof opciones.alTerminar === "function") opciones.alTerminar();
+            };
+
+            sfx.play().catch(() => {
+                this.efectosDeEscena.delete(registro);
+            });
         } catch (e) {}
+    },
+
+    async reproducirEfecto(nombreArchivo, escala = 1, opciones = {}) {
+        if (!nombreArchivo || !ConfigJuego.sfxActivo || ConfigJuego.volumenSfx <= 0) return;
+
+        const tokenGuardado = opciones.tokenBucle;
+
+        if (!this.usandoFallback) {
+            const ctx = this.obtenerContexto();
+            if (ctx && this.sfxLimiter) {
+                try {
+                    if (ctx.state === "suspended") await ctx.resume();
+                    const buffer = await this.cargarBuffer(nombreArchivo, true);
+
+                    if (typeof tokenGuardado === "number" && tokenGuardado !== this.bucleSfxToken) return;
+                    if (!ConfigJuego.sfxActivo || ConfigJuego.volumenSfx <= 0) return;
+
+                    const source = ctx.createBufferSource();
+                    source.buffer = buffer;
+
+                    const gainNode = ctx.createGain();
+                    gainNode.gain.value = Math.max(0, ConfigJuego.volumenSfx * escala);
+
+                    source.connect(gainNode);
+                    gainNode.connect(this.sfxLimiter);
+
+                    let detenidoManual = false;
+                    const registro = {
+                        detener: () => {
+                            detenidoManual = true;
+                            try {
+                                const ahora = ctx.currentTime;
+                                gainNode.gain.cancelScheduledValues(ahora);
+                                gainNode.gain.setValueAtTime(Math.max(0.0001, gainNode.gain.value), ahora);
+                                gainNode.gain.linearRampToValueAtTime(0.0001, ahora + 0.18);
+                                source.stop(ahora + 0.2);
+                            } catch (e) {
+                                try { source.stop(); } catch (err) {}
+                            }
+                        }
+                    };
+
+                    if (opciones.cortarAlSalir) {
+                        this.efectosDeEscena.add(registro);
+                    }
+
+                    source.onended = () => {
+                        this.efectosDeEscena.delete(registro);
+                        try { source.disconnect(); } catch (e) {}
+                        try { gainNode.disconnect(); } catch (e) {}
+                        if (!detenidoManual && typeof opciones.alTerminar === "function") {
+                            opciones.alTerminar();
+                        }
+                    };
+
+                    source.start(0);
+                    return;
+                } catch (e) {
+                    // Si falla Web Audio, cae al reproductor HTML5
+                }
+            }
+        }
+
+        if (typeof tokenGuardado === "number" && tokenGuardado !== this.bucleSfxToken) return;
+        this.reproducirEfectoHtml5(nombreArchivo, escala, opciones);
+    },
+
+    // Reproduce un SFX en bucle con pausa natural hasta cambiar de pantalla (ej. Yasí Yateré)
+    iniciarEfectoRepetido(nombreArchivo, escala = 0.85, pausaMs = 2200) {
+        if (!nombreArchivo || !ConfigJuego.sfxActivo || ConfigJuego.volumenSfx <= 0) return;
+
+        this.detenerEfectosDeEscena();
+        const miToken = this.bucleSfxToken;
+
+        const sonar = () => {
+            if (miToken !== this.bucleSfxToken || !ConfigJuego.sfxActivo) return;
+            this.reproducirEfecto(nombreArchivo, escala, {
+                cortarAlSalir: true,
+                tokenBucle: miToken,
+                alTerminar: () => {
+                    if (miToken !== this.bucleSfxToken || !ConfigJuego.sfxActivo) return;
+                    this.bucleSfxTimer = setTimeout(() => {
+                        if (miToken === this.bucleSfxToken && !document.hidden) {
+                            sonar();
+                        }
+                    }, pausaMs);
+                }
+            });
+        };
+
+        sonar();
     }
 };
 
@@ -666,22 +830,23 @@ function dispararEfecto(tipo) {
             dispararFlash("flash-blanco");
             sacudirPantalla();
             vibrar([60, 30, 200]);
-            AudioMotor.reproducirEfecto("disparo_9mm.mp3");
+            AudioMotor.reproducirEfecto("disparo_9mm.mp3", 1.15);
             break;
         case "escopeta":
             dispararFlash("flash-naranja");
             sacudirPantalla();
-            vibrar([180, 50, 220]);
-            AudioMotor.reproducirEfecto("escopeta.mp3");
+            vibrar([200, 50, 260]);
+            AudioMotor.atenuarMusicaBreve(0.32, 0.9);
+            AudioMotor.reproducirEfecto("escopeta.mp3", 1.95);
             break;
         case "escopeta_montar":
             vibrar([45, 30, 45]);
-            AudioMotor.reproducirEfecto("escopeta_montar.mp3");
+            AudioMotor.reproducirEfecto("escopeta_montar.mp3", 1.0);
             break;
         case "golpe":
             sacudirPantalla();
             vibrar([120, 40, 180]);
-            AudioMotor.reproducirEfecto("golpe_fuerte.mp3");
+            AudioMotor.reproducirEfecto("golpe_fuerte.mp3", 1.0);
             break;
         case "patada":
             sacudirPantalla();
@@ -695,16 +860,16 @@ function dispararEfecto(tipo) {
             dispararFlash("flash-blanco");
             sacudirPantalla();
             vibrar([70, 30, 130, 30, 80]);
-            AudioMotor.reproducirEfecto("vidrio_roto.mp3");
+            AudioMotor.reproducirEfecto("vidrio_roto.mp3", 1.0);
             break;
         case "puerta_golpe":
             sacudirPantalla();
             vibrar([140, 60, 160]);
-            AudioMotor.reproducirEfecto("puerta_golpe.mp3");
+            AudioMotor.reproducirEfecto("puerta_golpe.mp3", 1.0);
             break;
         case "termo_metal":
             vibrar([50, 40, 90]);
-            AudioMotor.reproducirEfecto("termo_metal.mp3");
+            AudioMotor.reproducirEfecto("termo_metal.mp3", 1.0);
             break;
         case "chapa_metal":
             vibrar([70, 30, 110]);
@@ -716,21 +881,31 @@ function dispararEfecto(tipo) {
             break;
         case "bocina_camion":
             vibrar([260, 70, 260]);
-            AudioMotor.reproducirEfecto("bocina_camion.mp3", 0.48);
+            AudioMotor.reproducirEfecto("bocina_camion.mp3", 0.52, { cortarAlSalir: true });
             break;
+        case "aullido_fuerte":
         case "aullido":
-            vibrar([180, 70, 260]);
-            AudioMotor.reproducirEfecto("aullido.mp3");
+            sacudirPantalla();
+            vibrar([220, 60, 300]);
+            AudioMotor.reproducirEfecto("aullido.mp3", 1.45);
+            break;
+        case "aullido_medio":
+            vibrar([140, 60, 200]);
+            AudioMotor.reproducirEfecto("aullido.mp3", 0.72);
+            break;
+        case "aullido_lejano":
+            vibrar([70, 50, 90]);
+            AudioMotor.reproducirEfecto("aullido.mp3", 0.24);
             break;
         case "silbido_yasi":
             vibrar([60, 80, 60]);
-            AudioMotor.reproducirEfecto("silbido_yasi.mp3");
+            AudioMotor.iniciarEfectoRepetido("silbido_yasi.mp3", 0.85, 2200);
             break;
         case "muerte":
             dispararFlash("flash-rojo");
             sacudirPantalla();
             vibrar([200, 60, 250]);
-            AudioMotor.reproducirEfecto("muerte_impacto.mp3");
+            AudioMotor.reproducirEfecto("muerte_impacto.mp3", 1.05);
             break;
     }
 }
@@ -903,6 +1078,7 @@ function inicializarEventosConfig() {
         chkSfx.onchange = () => {
             ConfigJuego.sfxActivo = chkSfx.checked;
             ConfigJuego.guardar();
+            if (!ConfigJuego.sfxActivo) AudioMotor.detenerEfectosDeEscena();
             sincronizarUIModalConfig();
         };
     }
@@ -935,6 +1111,7 @@ function inicializarEventosConfig() {
         btnBorrar.onclick = () => {
             const ok = confirm("¿Seguro que querés borrar la partida guardada y volver a la portada?");
             if (!ok) return;
+            AudioMotor.detenerEfectosDeEscena();
             borrarPartidaGuardada();
             try { localStorage.removeItem("yvy_maraey_save_cap2_v1"); } catch (e) {}
             modal.classList.add("modal-oculto");
@@ -961,6 +1138,7 @@ function cargarEscena(id, desdeGuardado = false) {
 
     if (idReal === "tapa") {
         historialTester = [];
+        AudioMotor.detenerEfectosDeEscena();
     }
 
     if (escenaActual.accion && !desdeGuardado) {
@@ -971,8 +1149,11 @@ function cargarEscena(id, desdeGuardado = false) {
         ? escenaActual.esMuerte()
         : !!escenaActual.esMuerte;
 
-    // Música de fondo (prioriza la declarada en la escena, o busca en el mapa del Cap. I)
-    const pista = escenaActual.musica || MAPA_MUSICA_CAP1[idReal];
+    // Música de fondo (admite string o función; prioriza la declarada en la escena)
+    const pistaEscena = typeof escenaActual.musica === "function"
+        ? escenaActual.musica()
+        : escenaActual.musica;
+    const pista = pistaEscena || MAPA_MUSICA_CAP1[idReal];
     if (pista) {
         AudioMotor.reproducirMusica(pista);
     }
@@ -1011,9 +1192,12 @@ function cargarEscena(id, desdeGuardado = false) {
         setTimeout(() => {
             const nuevoBloque = document.getElementById(bloqueId);
             if (nuevoBloque) {
-                nuevoBloque.scrollIntoView({ behavior: "smooth", block: "start" });
+                const barra = document.getElementById("barra-herramientas");
+                const margenSuperior = barra ? Math.max(96, barra.offsetHeight + 28) : 96;
+                const destinoY = Math.max(0, nuevoBloque.getBoundingClientRect().top + window.scrollY - margenSuperior);
+                window.scrollTo({ top: destinoY, behavior: "smooth" });
             }
-        }, 50);
+        }, 60);
     }
 
     // Si es una escena de Combate Rápido (QTE), renderiza el contador (con retardo opcional)
@@ -1048,6 +1232,7 @@ function cargarEscena(id, desdeGuardado = false) {
 
             qteTimeout = setTimeout(() => {
                 limpiarQTE();
+                AudioMotor.detenerEfectosDeEscena();
                 if (escenaActual.alExpirar) {
                     cargarEscena(escenaActual.alExpirar);
                 }
@@ -1082,6 +1267,8 @@ function cargarEscena(id, desdeGuardado = false) {
 
                 if (opcion.guardarDatos) opcion.guardarDatos();
                 if (opcion.accion) opcion.accion();
+
+                AudioMotor.detenerEfectosDeEscena();
 
                 const destinoFinal = typeof opcion.destino === "function" ? opcion.destino() : opcion.destino;
                 const efecto = opcion.efecto || detectarEfectoAutoCap1(idReal, destinoFinal);
@@ -1175,6 +1362,7 @@ function cargarEscena(id, desdeGuardado = false) {
             b.style.padding = "10px 14px";
             b.style.borderStyle = "dashed";
             b.onclick = () => {
+                AudioMotor.detenerEfectosDeEscena();
                 reiniciarStats();
                 pf.cargar();
                 cargarEscena("cap2_amanecer");
@@ -1199,6 +1387,7 @@ function cargarEscena(id, desdeGuardado = false) {
 
         btnVolver.onclick = () => {
             limpiarQTE();
+            AudioMotor.detenerEfectosDeEscena();
             const anterior = historialTester.pop();
             if (anterior) {
                 stats = anterior.stats;

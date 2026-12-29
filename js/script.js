@@ -520,7 +520,7 @@ Object.assign(escenas, {
             Mía intenta correr, pero la niebla la atrapa por los tobillos. Su ropa se desgarra mientras su cuerpo se alarga de forma antinatural, su rostro se borra bajo un velo de pelo negro y mugriento, convirtiéndose en una figura altísima y espectral.<br><br>
             Yara suelta la cámara. El dispositivo cae al fango, apuntando en un ángulo torcido hacia Mateo. El porteñito de Palermo ya no grita. Está en cuatro patas. Su mandíbula se disloca con un sonido húmedo, extendiéndose hacia adelante. Un pelaje oscuro y erizado brota de su espalda rasgando su camisa, mientras sus ojos se vuelven dos brasas amarillas.`;
         },
-        opciones: [{ texto: "No apartar la vista de la pantalla...", destino: "la_transformacion_aullido", efecto: "aullido" }]
+        opciones: [{ texto: "No apartar la vista de la pantalla...", destino: "la_transformacion_aullido", efecto: "aullido_fuerte" }]
     },
 
     la_transformacion_aullido: {
@@ -2147,7 +2147,7 @@ Object.assign(escenas, {
     refugio_oratorio_desenlace: {
         nuevaPagina: false,
         continuacion: true,
-        musica: "cap1_calma_refugio.mp3",
+        musica: () => stats.linaje === "Fe" ? "SILENCIO" : "cap1_calma_refugio.mp3",
         esMuerte: () => stats.linaje !== "Fe",
         texto: () => {
             if (stats.linaje === "Fe") {
@@ -2174,7 +2174,7 @@ Object.assign(escenas, {
     refugio_oratorio_milagro: {
         nuevaPagina: false,
         continuacion: true,
-        musica: "cap1_calma_refugio.mp3",
+        musica: "SILENCIO",
         accion: () => {
             aplicarUnaVez("milagro_oratorio", () => {
                 stats.aliados.fernando = true;
@@ -3195,7 +3195,7 @@ Object.assign(escenas, {
             ${reflejoMoral}<br><br>
             ${ecoLinaje}${ecosExtra.length ? "<br><br>" + ecosExtra.join(" ") : ""}`;
         },
-        opciones: [{ texto: "Salir del baño hacia la casa", destino: "reflexion_cierre_cap1_aullido", efecto: "aullido" }]
+        opciones: [{ texto: "Salir del baño hacia la casa", destino: "reflexion_cierre_cap1_aullido", efecto: "aullido_lejano" }]
     },
 
     reflexion_cierre_cap1_aullido: {
