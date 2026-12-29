@@ -181,7 +181,6 @@ const MAPA_EFECTOS_ENTRADA = {
     barricada_aula: "puerta_golpe",
     silencio_y_error: "termo_metal",
     cap2_corralon_encuentro: "escopeta_montar",
-    cap2_corralon_trato: "chapa_metal",
     cap2_mayorista_carga: "vidrio",
     cap2_siesta_yasi: "silbido_yasi"
 };
@@ -370,12 +369,10 @@ function dispararEfecto(tipo) {
         case "patada":
             sacudirPantalla();
             vibrar([80, 40, 120]);
-            AudioMotor.reproducirEfecto("moto_patada.mp3");
             break;
         case "fuego":
             dispararFlash("flash-naranja");
             vibrar([90, 40, 140]);
-            AudioMotor.reproducirEfecto("fuego.mp3");
             break;
         case "vidrio":
             dispararFlash("flash-blanco");
@@ -394,7 +391,6 @@ function dispararEfecto(tipo) {
             break;
         case "chapa_metal":
             vibrar([70, 30, 110]);
-            AudioMotor.reproducirEfecto("chapa_metal.mp3");
             break;
         case "aullido":
             vibrar([180, 70, 260]);
