@@ -1274,7 +1274,7 @@ Object.assign(escenas, {
         musica: "cap2_manana_tensa.mp3",
         texto: `<div class="pantalla-capitulo">
             <div class="cap-etiqueta">CAPÍTULO VII</div>
-            <h2 class="cap-titulo">DOS CERO TRES</h2>
+            <h2 class="cap-titulo">AVENIDA 213</h2>
             <div class="cap-epigrafe">
                 «En la tierra colorada las huellas mienten, y las voces en la sombra casi nunca pertenecen a quien creés escuchar».
             </div>

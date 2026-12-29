@@ -347,13 +347,14 @@ body.texto-grande .narrativa {
 }
 
 .texto-borroso {
-    display: inline-block;
-    animation: desenfoqueVertigo 3.2s ease-in-out forwards;
+    display: inline;
+    animation: desenfoqueVertigo 4.2s ease-in-out 3s forwards;
 }
 
 @keyframes desenfoqueVertigo {
-    0% { filter: blur(4px); opacity: 0.6; }
-    45% { filter: blur(2.2px); opacity: 0.8; }
+    0% { filter: blur(0px); opacity: 1; }
+    25% { filter: blur(4px); opacity: 0.6; }
+    60% { filter: blur(2.4px); opacity: 0.78; }
     100% { filter: blur(0px); opacity: 1; }
 }
 
