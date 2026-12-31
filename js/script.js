@@ -2559,31 +2559,16 @@ Object.assign(escenas, {
             }
 
             let obsCasa = (stats.vinculo === "familia" || stats.vinculo === "pareja")
-                ? `Tu cabeza martilla con una sola obsesión: tu casa prefabricada de madera en el barrio Aeroclub. ${fraseExpuestosCasa()}.`
-                : `Necesitás salir del microcentro cuanto antes y llegar a tu casa en Aeroclub para atrincherarte.`;
+                ? `Tu cabeza martilla con una sola obsesión: salir de este edificio ya mismo y volver a tu casa prefabricada de madera en el barrio Aeroclub, donde ${fraseExpuestosCasa()}.`
+                : `Necesitás salir de este edificio y del microcentro cuanto antes para llegar a tu casa en Aeroclub y atrincherarte.`;
 
-            let dialogos = [];
-            if (stats.aliados.milagros) {
-                dialogos.push(`—Yo vivo en Itaembé Miní, profe... —dice <b>Milagros</b> temblando—. Para el mismo lado del sur, por Quaranta. Sola a pie ni a palos llego.`);
-            }
-            if (stats.aliados.sofia) {
-                dialogos.push(`—Yo alquilo una pieza acá en el centro, no tengo familia en Posadas —confiesa <b>Sofía</b> en voz baja, aferrando su mochila—. Si salimos de acá, voy con vos a donde vayas.`);
-            }
-            if (stats.aliados.damian) {
-                dialogos.push(`—Yo vivo para el lado de Villa Sarita, para el otro lado —escupe <b>Damián</b> mirando las rejas—. En cuanto pisemos la vereda yo rajo a mi casa, no me voy a meter en la boca del lobo con todos atrás.`);
-            }
-            if (stats.aliados.fernando) {
-                dialogos.push(`—Yo vivo justo en la entrada del barrio Aeroclub, profe —susurra <b>Fernando</b>, sacando de su cinto el <b>manojo de llaves de recepción</b>—. El portón de autos sobre Ayacucho tiene cadena y candado; acá tengo la llave. Lo abrimos sin hacer un solo ruido.`);
-            }
-            if (stats.aliados.enzo) {
-                dialogos.push(`<b>Enzo</b> se pasa la mano por la cara llena de sudor y niega con la cabeza.<br>—Yo soy del interior, profe, vivo en el albergue del campus allá por Miguel Lanús. Con el quilombo que viene subiendo por la Ruta 12 para ese lado no puedo ir ni en pedo, y quedarme regalado en el centro es suicidio —jadea, tanteándose el bolsillo donde tintinean unas llaves—. Dejé mi Fiorino vieja del laburo estacionada a una cuadra y media, sobre calle Córdoba. Si vamos para Aeroclub e Itaembé Miní nos metemos todos atrás, salimos por Corrientes hasta la Avenida Las Heras y tiramos derecho para el sur.`);
-            }
+            let notaFernando = stats.aliados.fernando
+                ? `<br><br><b>Fernando</b> saca despacio de su cinto el <b>manojo de llaves de recepción</b> y señala hacia la izquierda en un susurro:<br>—El portón de autos sobre Ayacucho tiene cadena y candado, profe. Acá tengo la llave; lo abrimos sin hacer un solo ruido.`
+                : "";
 
             return `${llegada}<br><br>
             El cielo nocturno de Posadas se abre arriba de los canteros verdes, pero el patio está encerrado por los muros de hormigón del instituto y las medianeras que dan a Canal 12. Hacia el pasillo principal de ingreso sobre Ayacucho se escuchan gruñidos y cristales crujiendo bajo patas rápidas: la entrada de los molinetes está tomada.<br><br>
-            Están agazapados detrás de uno de los canteros, respirando agitados. ${obsCasa}<br><br>
-            —Yo tengo que salir del centro ya mismo y llegar a mi casa en el barrio Aeroclub —les decís en voz baja, midiendo la cara de cada uno—. ¿Hacia dónde van ustedes?<br><br>
-            ${dialogos.join("<br><br>")}`;
+            Están agazapados detrás de uno de los canteros, respirando agitados. ${obsCasa}${notaFernando}`;
         },
         opciones: [{ texto: "Escanear las salidas del patio", destino: "patio_central_salidas" }]
     },
@@ -2784,20 +2769,26 @@ Object.assign(escenas, {
                 ? `Los alaridos se acercan rápido desde el instituto y desde la plaza. El ruido que hicieron al salir los marcó como un faro en la oscuridad.`
                 : `La salida limpia les regaló unos segundos de oro. El caos hierve hacia la Plaza San Martín, pero todavía nadie los vio.`;
 
-            let bloqueDamian = "";
-            if (stats.aliados.damian) {
-                let regalo = (stats.uso_fuego || !stats.ruido_salida)
-                    ? ` Antes de darse vuelta, saca de su mochila un <b>power bank cargado y una navaja suiza chica</b> y te los tira al pecho. —Tomá, tenés cabeza fría. Ojalá llegues a tu casa, che.`
-                    : "";
-                bloqueDamian = `<br><br><b>Damián</b> da dos pasos hacia calle Córdoba, mirando de reojo las sombras que se mueven entre los autos.<br>—Hasta acá voy con ustedes, profe —te dice con la voz seca, sin rencor pero sin dudas—. Mi casa está para el lado de Villa Sarita, para el otro lado. Si me voy al sur con ustedes no vuelvo más.${regalo}<br>En dos segundos se pierde corriendo hacia el norte por la sombra de las paredes.`;
+            let listaTodos = listarAliados(true, true);
+
+            let motivoAeroclub = "";
+            if (stats.vinculo === "familia") {
+                motivoAeroclub = `, <b>${stats.nom_pareja}</b> y <b>${stats.nom_hijo}</b> están solos en mi casa de madera`;
+            } else if (stats.vinculo === "pareja") {
+                motivoAeroclub = `, <b>${stats.nom_pareja}</b> está ${parejaTexto("solo", "sola")} en mi casa de madera`;
+            } else {
+                motivoAeroclub = `, a mi casa`;
             }
 
-            let listaRestante = listarAliados(true, false);
+            let ubicacionGaleria = stats.salida_tipo === "ventanales"
+                ? `doblando la esquina sobre Ayacucho`
+                : `acá enfrente, cruzando Ayacucho`;
 
-            return `${estadoRuido}${bloqueDamian}<br><br>
-            Te quedás ${p("parado", "parada")} con los que siguen pegados a vos: ${listaRestante}. La ciudad se está viniendo abajo.`;
+            return `${estadoRuido}<br><br>
+            Te quedás ${p("parado", "parada")} en la vereda con los que siguen pegados a vos: ${listaTodos}. La ciudad se está viniendo abajo.<br><br>
+            —Escuchen bien —les decís rápido, con la voz baja y firme—. Yo tengo que ir para el barrio Aeroclub ya mismo${motivoAeroclub}. A pocos metros sobre La Rioja tengo estacionada mi moto, pero ahí no entramos todos; si no, podemos cruzar ${ubicacionGaleria} por la <b>Galería Vía del Sol</b> hasta la estación <b>Axion</b> de San Lorenzo y ver si rescatamos agua, refugio o algún vehículo. ¿Ustedes para dónde van?`;
         },
-        opciones: [{ texto: "Definir cómo salir del microcentro", destino: "calle_con_grupo_decision" }]
+        opciones: [{ texto: "Escuchar qué responde cada uno", destino: "calle_con_grupo_decision" }]
     },
 
     calle_con_grupo_decision: {
@@ -2806,29 +2797,30 @@ Object.assign(escenas, {
         musica: "cap1_escape_posadas.mp3",
         texto: () => {
             let dialogos = [];
-            if (stats.aliados.enzo) {
-                dialogos.push(`—¡Es ahora, profe! Mi Fiorino está acá nomás, a cuadra y media sobre Córdoba pasando el súper California. Corremos pegados a la pared y rajamos todos juntos para la Avenida Las Heras —te apura <b>Enzo</b>.`);
+
+            if (stats.aliados.damian) {
+                let regalo = (stats.uso_fuego || !stats.ruido_salida)
+                    ? ` Antes de darse vuelta, saca de su mochila un <b>power bank cargado y una navaja suiza chica</b> y te los tira al pecho. —Tomá, tenés cabeza fría. Ojalá llegues a tu casa, che.`
+                    : "";
+                dialogos.push(`<b>Damián</b> da dos pasos hacia calle Córdoba, mirando de reojo las sombras que se mueven entre los autos.<br>—Yo vivo para el lado de Villa Sarita, profe, para el otro lado —te dice con la voz seca, sin rencor pero sin dudas—. Hasta acá voy con ustedes; si me voy al sur no vuelvo más.${regalo}<br>En dos segundos se pierde corriendo hacia el norte por la sombra de las paredes.`);
+            }
+            if (stats.aliados.milagros) {
+                dialogos.push(`—Yo vivo en Itaembé Miní, profe... —dice <b>Milagros</b> temblando—. Para el mismo lado del sur, por Quaranta. Sola a pie ni a palos llego.`);
+            }
+            if (stats.aliados.sofia) {
+                dialogos.push(`—Yo alquilo una pieza acá en el centro, no tengo familia en Posadas —confiesa <b>Sofía</b> en voz baja, aferrando su mochila—. Si salimos de acá, voy con vos a donde vayas.`);
             }
             if (stats.aliados.fernando) {
-                dialogos.push(`—Conseguimos cualquier camioneta y voy con ustedes, profe —jadea <b>Fernando</b>, aferrando su Biblia y el manojo de llaves—. Me dejan en la entrada del Aeroclub y yo camino las dos cuadras hasta mi casa.`);
+                dialogos.push(`—Yo vivo justo a dos cuadras de la entrada del Aeroclub, profe —susurra <b>Fernando</b> con alivio contenido, aferrando su Biblia y el manojo de llaves—. Si conseguimos en qué salir de acá, voy con ustedes y me dejan en la entrada del barrio.`);
             }
-            if (!stats.aliados.enzo) {
-                let ubicacionGaleria = stats.salida_tipo === "ventanales"
-                    ? `doblando la esquina hacia la boca oscura de la <b>Galería Vía del Sol</b> sobre Ayacucho`
-                    : `hacia la boca oscura de la <b>Galería Vía del Sol</b> sobre Ayacucho`;
-                dialogos.push(`<b>Sofía</b> señala ${ubicacionGaleria}. —A la vuelta, por San Lorenzo y La Rioja, está la Axion —dice rápido—. No podemos caminar cincuenta cuadras a campo abierto, profe. Hay que meterse ahí y buscar agua o algún vehículo.`);
-            }
-
-            let reflexionGaleria = "";
             if (stats.aliados.enzo) {
-                let vistaGaleria = stats.salida_tipo === "ventanales"
-                    ? `doblando apenas la esquina sobre Ayacucho`
-                    : `justo enfrente, cruzando Ayacucho`;
-                reflexionGaleria = `<br><br>Mirás de reojo hacia el frente: ${vistaGaleria} se abre la boca oscura de la <b>Galería Vía del Sol</b>. También está esa opción: cruzar por adentro de la galería hasta la estación Axion de San Lorenzo y La Rioja para conseguir refugio bajo techo, combustible o algún vehículo sin arriesgar la corrida abierta por calle Córdoba.`;
+                dialogos.push(`<b>Enzo</b> se pasa la mano por la cara llena de sudor y niega con la cabeza.<br>—Yo soy del interior, profe, vivo en el albergue del campus allá por Miguel Lanús. Con el quilombo que viene subiendo por la Ruta 12 para ese lado no puedo ir ni en pedo, y quedarme regalado en el centro es suicidio —jadea, tanteándose el bolsillo donde tintinean unas llaves—. Dejé mi <b>Fiorino</b> vieja del laburo estacionada acá nomás, a cuadra y media sobre calle Córdoba pasando el súper California. Si vamos para Aeroclub e Itaembé Miní nos metemos todos atrás, salimos por Corrientes hasta la Avenida Las Heras y tiramos derecho para el sur.`);
+            } else {
+                dialogos.push(`<b>Sofía</b> señala hacia la boca oscura de la <b>Galería Vía del Sol</b>. —Sin camioneta no podemos caminar cincuenta cuadras a campo abierto, profe. Hay que meterse hasta la Axion y ver si conseguimos algo allá.`);
             }
 
-            return `${dialogos.join("<br><br>")}${reflexionGaleria}<br><br>
-            Y a pocos metros sobre La Rioja también sabés que está estacionada tu <b>Rouser P150</b>. En una moto chica no entran todos; ir hacia ella significa dejar al resto a su suerte.`;
+            return `${dialogos.join("<br><br>")}<br><br>
+            Mirás de reojo la boca oscura de la galería, la esquina de calle Córdoba y el tramo de La Rioja donde espera tu <b>Rouser P150</b>. Ir ${p("solo", "sola")} hacia tu moto significa dejar al resto a su suerte. Tenés segundos para decidir.`;
         },
         opciones: () => [
             {
@@ -2973,11 +2965,15 @@ Object.assign(escenas, {
             });
         },
         texto: () => {
+            let cruceInicio = stats.salida_tipo === "ventanales"
+                ? `Doblan rápido la esquina, cruzan Ayacucho en bloque compacto`
+                : `Cruzan Ayacucho en bloque compacto`;
+
             let notaFernandoRelojero = stats.aliados.fernando
                 ? ` y al ver a Fernando detrás tuyo`
                 : "";
 
-            return `Cruzan Ayacucho en bloque compacto y se meten en la boca oscura de la <b>Galería Vía del Sol</b>. Adentro el silencio es espeso; los locales tienen las persianas bajas y el piso cruje con vidrios rotos.<br><br>
+            return `${cruceInicio} y se meten en la boca oscura de la <b>Galería Vía del Sol</b>. Adentro el silencio es espeso; los locales tienen las persianas bajas y el piso cruje con vidrios rotos.<br><br>
             Cuando avanzan veinte metros, sombras rabiosas aparecen corriendo desde el extremo de San Lorenzo.<br><br>
             —¡Profe, vienen de allá! —susurra Sofía, frenando en seco.<br><br>
             Antes de que las criaturas los alcancen, una puerta lateral se entreabre en la oscuridad y un brazo flaco les hace señas desesperadas. Es el <b>viejo relojero</b> de la galería; trabaja hace treinta años justo enfrente del Montoya, te cruza todas las tardes en la vereda y más de una vez le llevaste tu reloj a cambiar la pila. Apenas escucha a los chicos decirte «profe»${notaFernandoRelojero}, entiende todo de golpe.<br><br>
@@ -3003,7 +2999,7 @@ Object.assign(escenas, {
             let luzSofia = stats.linterna ? `la linterna de su celular` : `su linterna`;
 
             let notaFernandoViaje = stats.aliados.fernando
-                ? ` <b>Fernando</b> saluda al relojero con un apretón de manos cansado y te confirma en voz baja que sigue viaje con ustedes en la camioneta hasta la entrada del Aeroclub.`
+                ? `<br><br><b>Fernando</b> saluda al relojero con un apretón de manos cansado y agradecido, y asiente hacia vos en voz baja:<br>—Con esa camioneta llegamos todos hasta la entrada del Aeroclub, profe. Voy con ustedes.`
                 : "";
 
             let urgencia = "";
@@ -3016,8 +3012,8 @@ Object.assign(escenas, {
             return `Sin perder un segundo, el viejo señala la pared astillada de durlock del fondo y abre su caja de herramientas para pasarte una llave inglesa pesada. ${fuerzaChapa} Caen todos dentro del pasillo trasero del <b>Spot! de la Axion</b>.<br><br>
             El minimercado es un pueblo fantasma: las persianas metálicas sobre La Rioja están abolladas y a medio bajar, y los vidrios estallaron cuando la primera oleada intentó saquearlo sin encontrar a nadie. Entre todos cierran las persianas del todo y las traban cruzando los exhibidores de aceite.<br><br>
             Mientras reparten botellas de agua del piso, Sofía alumbra con ${luzSofia} y revisa rápido el depósito con vos cubriéndole la espalda. Detrás de unos cajones de bebidas encuentran a un <b>playero del turno noche</b> aplastado bajo una estantería pesada que cedió durante el primer saqueo, ya sin vida. La escena les hiela la sangre y les revuelve el estómago, pero les ahorra otra pelea. En silencio, rescatan un <b>botiquín completo</b> y un <b>bidón de nafta de 20 litros</b>.<br><br>
-            El relojero se deja caer contra la caja registradora, respirando agitado.${notaFernandoViaje}<br>
-            —Afuera es un matadero. Hay que esperar a que aclare; con el sol capaz se guardan —murmura el relojero, sacando unas llaves viejas del bolsillo—. Atrás, en el playón cerrado, tengo mi <b>Ford F-100</b> cargada. Si esperamos al amanecer los dejo llevarse la chata para llegar hasta sus casas.<br><br>
+            El relojero se deja caer contra la caja registradora, respirando agitado.<br><br>
+            —Afuera es un matadero. Hay que esperar a que aclare; con el sol capaz se guardan —murmura el relojero, sacando unas llaves viejas del bolsillo—. Atrás, en el playón cerrado, tengo mi <b>Ford F-100</b> cargada. Si esperamos al amanecer los dejo llevarse la chata para llegar hasta sus casas.${notaFernandoViaje}<br><br>
             Tu cabeza viaja directo a tu casa prefabricada de madera en el barrio <b>Aeroclub</b>, sin muro perimetral, totalmente expuesta. ${urgencia}`;
         },
         opciones: [
@@ -3045,9 +3041,16 @@ Object.assign(escenas, {
                 stats.asedio += 15;
             });
         },
-        texto: `El relojero te mira un segundo, entiende el fuego que tenés en los ojos y te tira las llaves de la <b>Ford F-100</b> al pecho.<br>
-        —Dios te acompañe, profe. Cuidá a esos gurises.<br><br>
-        Salen en silencio al playón trasero y se suben a la cabina ancha de la camioneta vieja. Apenas girás la llave, el motor V8 brama como un trueno, haciendo vibrar los vidrios rotos del Spot!. Dos figuras deformes salen corriendo desde la esquina de San Lorenzo y se tiran sobre los guardabarros.`,
+        texto: () => {
+            const cantAliados = [stats.aliados.enzo, stats.aliados.milagros, stats.aliados.sofia, stats.aliados.fernando].filter(Boolean).length;
+            const ubicacionChata = cantAliados >= 3
+                ? `a la cabina ancha y a la caja trasera de la camioneta vieja`
+                : `a la cabina ancha de la camioneta vieja`;
+
+            return `El relojero te mira un segundo, entiende el fuego que tenés en los ojos y te tira las llaves de la <b>Ford F-100</b> al pecho.<br>
+            —Dios te acompañe, profe. Cuidá a esos gurises.<br><br>
+            Salen en silencio al playón trasero y se suben ${ubicacionChata}. Apenas girás la llave, el motor V8 brama como un trueno, haciendo vibrar los vidrios rotos del Spot!. Dos figuras deformes salen corriendo desde la esquina de San Lorenzo y se tiran sobre los guardabarros.`;
+        },
         opciones: [{ texto: "¡Meter primera y pisar a fondo!", destino: "axion_grupo_noche_impacto", efecto: "golpe" }]
     },
 
