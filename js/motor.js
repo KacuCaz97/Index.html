@@ -235,8 +235,8 @@ const AudioMotor = {
     bucleSfxToken: 0,
     bucleSfxTimer: null,
 
-    // Respaldo HTML5 (por si se abre local con file://)
-    usandoFallback: false,
+    // Respaldo HTML5 (permanente solo en file:// o sin Web Audio; puntual si una pista falla en red)
+    usandoFallback: window.location.protocol === "file:",
     fallbackAudio: null,
     fallbackFadeInterval: null,
 
@@ -376,8 +376,7 @@ const AudioMotor = {
     },
 
     aplicarConfigMusica() {
-        if (this.usandoFallback) {
-            if (!this.fallbackAudio) return;
+        if (this.fallbackAudio) {
             this.fallbackAudio.muted = !ConfigJuego.musicaActiva;
             if (ConfigJuego.musicaActiva) {
                 const ganancia = this.obtenerGananciaPista(this.pistaActual);
@@ -387,6 +386,12 @@ const AudioMotor = {
                 }
             } else {
                 this.fallbackAudio.pause();
+            }
+        }
+
+        if (this.usandoFallback) {
+            if (ConfigJuego.musicaActiva && !this.fallbackAudio && this.pistaPendiente && this.pistaPendiente !== "SILENCIO") {
+                this.reproducirMusicaFallback(this.pistaPendiente);
             }
             return;
         }
@@ -400,7 +405,7 @@ const AudioMotor = {
             if (this.ctx.state === "suspended") {
                 this.ctx.resume().catch(() => {});
             }
-            if (!this.canalActivo && this.pistaPendiente && this.pistaPendiente !== "SILENCIO") {
+            if (!this.canalActivo && !this.fallbackAudio && this.pistaPendiente && this.pistaPendiente !== "SILENCIO") {
                 this.reproducirMusica(this.pistaPendiente);
             }
         } else {
@@ -409,6 +414,7 @@ const AudioMotor = {
             this.tokenActual++;
             this.pistaActual = "";
             this.detenerCanalActivo(0.35);
+            this.detenerFallback(0.35);
         }
     },
 
@@ -434,8 +440,8 @@ const AudioMotor = {
         }
 
         if (nombreArchivo === this.pistaActual) {
-            if (!this.usandoFallback && this.canalActivo) return;
-            if (this.usandoFallback && this.fallbackAudio && !this.fallbackAudio.paused) return;
+            if (this.canalActivo) return;
+            if (this.fallbackAudio && !this.fallbackAudio.paused) return;
         }
 
         if (this.usandoFallback) {
@@ -455,6 +461,7 @@ const AudioMotor = {
         // Apagar enseguida la pista anterior para que no se arrastre mientras descarga la nueva
         if (this.pistaActual && this.pistaActual !== nombreArchivo) {
             this.detenerCanalActivo(0.6);
+            this.detenerFallback(0.5);
             this.pistaActual = "";
         }
 
@@ -463,19 +470,27 @@ const AudioMotor = {
             buffer = await this.cargarBuffer(nombreArchivo, false);
         } catch (e) {
             if (miToken !== this.tokenActual) return;
-            this.usandoFallback = true;
+            // Respaldo puntual para esta pista sin apagar Web Audio el resto de la partida
+            this.detenerCanalActivo(0.4);
             this.reproducirMusicaFallback(nombreArchivo);
             return;
         }
 
         if (miToken !== this.tokenActual || !ConfigJuego.musicaActiva) return;
 
-        // Si el navegador aún bloquea autoplay antes del primer toque, queda precargada
+        // Espera breve al desbloqueo de Web Audio tras un toque (sin colgarse antes del primer gesto)
         if (ctx.state === "suspended") {
-            ctx.resume().catch(() => {});
+            try {
+                await Promise.race([
+                    ctx.resume(),
+                    new Promise(resolve => setTimeout(resolve, 250))
+                ]);
+            } catch (e) {}
+            if (miToken !== this.tokenActual || !ConfigJuego.musicaActiva) return;
             if (ctx.state !== "running") return;
         }
 
+        this.detenerFallback(0.4);
         this.detenerCanalActivo(0.5);
         this.pistaActual = nombreArchivo;
 
@@ -621,12 +636,15 @@ const AudioMotor = {
     desbloquearEnPrimerToque() {
         if (!ConfigJuego.musicaActiva) return;
 
+        if (this.fallbackAudio && this.fallbackAudio.paused && this.pistaActual && this.pistaActual !== "SILENCIO") {
+            const ganancia = this.obtenerGananciaPista(this.pistaActual);
+            this.fallbackAudio.volume = Math.min(1, ConfigJuego.volumenMusica * ganancia);
+            this.fallbackAudio.play().catch(() => {});
+            return;
+        }
+
         if (this.usandoFallback) {
-            if (this.fallbackAudio && this.fallbackAudio.paused && this.pistaActual && this.pistaActual !== "SILENCIO") {
-                const ganancia = this.obtenerGananciaPista(this.pistaActual);
-                this.fallbackAudio.volume = Math.min(1, ConfigJuego.volumenMusica * ganancia);
-                this.fallbackAudio.play().catch(() => {});
-            } else if (!this.fallbackAudio && this.pistaPendiente && this.pistaPendiente !== "SILENCIO") {
+            if (!this.fallbackAudio && this.pistaPendiente && this.pistaPendiente !== "SILENCIO") {
                 this.reproducirMusica(this.pistaPendiente);
             }
             return;
@@ -636,7 +654,8 @@ const AudioMotor = {
         if (!ctx) return;
 
         const arrancarPendiente = () => {
-            if (ConfigJuego.musicaActiva && this.pistaPendiente && this.pistaPendiente !== "SILENCIO" && !this.canalActivo) {
+            const fallbackSonando = Boolean(this.fallbackAudio && !this.fallbackAudio.paused);
+            if (ConfigJuego.musicaActiva && this.pistaPendiente && this.pistaPendiente !== "SILENCIO" && !this.canalActivo && !fallbackSonando) {
                 this.reproducirMusica(this.pistaPendiente);
             }
         };
@@ -785,14 +804,12 @@ const AudioMotor = {
 
 // Pausa y reanuda la música limpiamente al minimizar o volver a la app
 document.addEventListener("visibilitychange", () => {
-    if (AudioMotor.usandoFallback) {
-        if (!AudioMotor.fallbackAudio) return;
+    if (AudioMotor.fallbackAudio) {
         if (document.hidden) {
             AudioMotor.fallbackAudio.pause();
         } else if (ConfigJuego.musicaActiva && AudioMotor.pistaActual && AudioMotor.pistaActual !== "SILENCIO") {
             AudioMotor.fallbackAudio.play().catch(() => {});
         }
-        return;
     }
 
     if (!AudioMotor.ctx) return;
@@ -1439,7 +1456,7 @@ function inicializarEventosConfig() {
 // ============================================================================
 // MOTOR PRINCIPAL DE ESCENAS
 // ============================================================================
-function cargarEscena(id, desdeGuardado = false) {
+function cargarEscena(id, desdeGuardado = false, forzarNuevaPagina = false) {
     limpiarQTE();
     limpiarAutoAvance();
 
@@ -1512,7 +1529,7 @@ function cargarEscena(id, desdeGuardado = false) {
     textoMostrar = animarCuentasRegresivas(textoMostrar);
     textoMostrar = animarOnomatopeyas(textoMostrar);
 
-    if (escenaActual.nuevaPagina || desdeGuardado) {
+    if (escenaActual.nuevaPagina || desdeGuardado || forzarNuevaPagina) {
         contenedorHistoria.innerHTML = `<div class="texto-nuevo">${textoMostrar}</div>`;
         setTimeout(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, 10);
     } else {
@@ -1639,10 +1656,15 @@ function cargarEscena(id, desdeGuardado = false) {
                     if (!opcion.mantenerEfectos) AudioMotor.detenerEfectosDeEscena();
 
                     const destinoFinal = typeof opcion.destino === "function" ? opcion.destino() : opcion.destino;
-                    const efecto = opcion.efecto || detectarEfectoAutoCap1(idReal, destinoFinal);
-                    if (efecto) dispararEfecto(efecto);
+                    const escenaDestino = escenas[destinoFinal];
+                    const destinoEsMuerte = escenaDestino
+                        ? (typeof escenaDestino.esMuerte === "function" ? escenaDestino.esMuerte() : !!escenaDestino.esMuerte)
+                        : false;
 
-                    cargarEscena(destinoFinal, !!opcion.desdeGuardado);
+                    const efecto = opcion.efecto || detectarEfectoAutoCap1(idReal, destinoFinal);
+                    if (efecto && !destinoEsMuerte) dispararEfecto(efecto);
+
+                    cargarEscena(destinoFinal, !!opcion.desdeGuardado, esPantallaMuerte);
                 };
             }
 

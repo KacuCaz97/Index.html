@@ -67,12 +67,34 @@ function inicializarStatsCap2() {
 // ============================================================================
 // HELPERS PROPIOS DE LA SEGUNDA JORNADA (CON SINGULAR/PLURAL EXACTO)
 // ============================================================================
+function cantidadAliadosCap2() {
+    if (!stats.aliados) return 0;
+    return [stats.aliados.enzo, stats.aliados.sofia, stats.aliados.milagros].filter(Boolean).length;
+}
+
+function cantidadAliadosSalidaCap2() {
+    if (!stats.aliados) return 0;
+    return [stats.aliados.enzo, stats.aliados.sofia].filter(Boolean).length;
+}
+
 function hayAliadosCap2() {
-    return Boolean(stats.aliados && (stats.aliados.enzo || stats.aliados.sofia || stats.aliados.milagros));
+    return cantidadAliadosCap2() > 0;
 }
 
 function hayAliadosSalidaCap2() {
-    return Boolean(stats.aliados && (stats.aliados.enzo || stats.aliados.sofia));
+    return cantidadAliadosSalidaCap2() > 0;
+}
+
+function sonVariosAliadosCap2() {
+    return cantidadAliadosCap2() > 1;
+}
+
+function sonVariosAliadosSalidaCap2() {
+    return cantidadAliadosSalidaCap2() > 1;
+}
+
+function soloMujeresAliadasCasa() {
+    return Boolean(stats.aliados && !stats.aliados.enzo && (stats.aliados.sofia || stats.aliados.milagros));
 }
 
 function estaSoloCasa() {
@@ -167,11 +189,13 @@ Object.assign(escenas, {
         },
         texto: () => {
             const hayAliados = hayAliadosCap2();
+            const variosAliados = sonVariosAliadosCap2();
+            const soloMujeres = soloMujeresAliadasCasa();
             const esFamiliaOPareja = stats.vinculo === "familia" || stats.vinculo === "pareja";
             let despertar = "";
 
             if (stats.llego_de_dia) {
-                const llegada = (esFamiliaOPareja || hayAliados)
+                const llegada = hayAliados
                     ? `Apenas alcanzaron a dejar las mochilas junto al sofá de la sala y bajar un cambio después de toda la madrugada encerrados en la Axion`
                     : `Apenas alcanzaste a tirar tu mochila junto al sofá de la sala y soltar el aire acumulado de toda la madrugada ${p("encerrado", "encerrada")} en la Axion`;
                 const miliNota = stats.aliados.milagros
@@ -185,10 +209,13 @@ Object.assign(escenas, {
                 const origenColchon = stats.vinculo === "familia"
                     ? `de la pieza de <b>${stats.nom_hijo}</b>`
                     : `de la segunda habitación`;
+                const nocheAliados = variosAliados
+                    ? `pasaron la madrugada ${soloMujeres ? "vestidas" : "vestidos"}`
+                    : `pasó la madrugada ${soloMujeres ? "vestida" : "vestido"}`;
                 const miliNota = stats.aliados.milagros
                     ? ` Cuando salís al comedor, <b>Milagros</b> ya está despierta en la punta del sofá con la mochila puesta y los ojos rojos de no haber pegado un ojo, clavada mirando el camino de tierra hacia Itaembé Miní.`
                     : "";
-                despertar = `Dormiste mal y cortado en la habitación matrimonial junto a <b>${stats.nom_pareja}</b>${notaHijo}. En la sala, sobre el sofá y el colchón de dos plazas de visitas que sacaron ${origenColchon}, ${listarAliados(false, false)} pasaron la madrugada vestidos, sobresaltándose con cada ruido lejano.${miliNota}`;
+                despertar = `Dormiste mal y cortado en la habitación matrimonial junto a <b>${stats.nom_pareja}</b>${notaHijo}. En la sala, sobre el sofá y el colchón de dos plazas de visitas que sacaron ${origenColchon}, ${listarAliados(false, false)} ${nocheAliados}, sobresaltándose con cada ruido lejano.${miliNota}`;
             } else if (esFamiliaOPareja && !hayAliados) {
                 const notaHijo = stats.vinculo === "familia"
                     ? `, levantándote dos veces en la madrugada a mirar por la puerta entreabierta la cama de una plaza de <b>${stats.nom_hijo}</b>`
@@ -198,7 +225,10 @@ Object.assign(escenas, {
                 const miliNota = stats.aliados.milagros
                     ? ` Al despuntar la luz, <b>Milagros</b> sale de la pieza con la mochila ya colgada al hombro, mirando por la rendija de la persiana hacia el oeste sin probar bocado.`
                     : "";
-                despertar = `Les dejaste las dos habitaciones a los gurises para que pudieran bajar un cambio y vos te quedaste en el sofá de la sala, ${p("vestido", "vestida")} y con tu arma al alcance de la mano, cabeceando entre ruidos del barrio.${miliNota}`;
+                const piezasTexto = variosAliados
+                    ? `Les dejaste las dos habitaciones a los gurises para que pudieran bajar un cambio`
+                    : `Le dejaste una de las habitaciones a ${listarAliados(false, false)} para que pudiera bajar un cambio`;
+                despertar = `${piezasTexto} y vos te quedaste en el sofá de la sala, ${p("vestido", "vestida")} y con tu arma al alcance de la mano, cabeceando entre ruidos del barrio.${miliNota}`;
             } else {
                 despertar = `Aunque tenías la habitación matrimonial a dos metros, por puro reflejo dormiste ${p("vestido", "vestida")} en el sofá de la sala, ${p("pegado", "pegada")} a la puerta y a la ventana, despertándote cada veinte minutos con el pulso acelerado.`;
             }
@@ -211,7 +241,10 @@ Object.assign(escenas, {
                 escenaCocina += `<br><br><b>${stats.nom_pareja}</b> se acerca a tu lado en la cocina, pasándose la mano por la cara cansada. —<b>${nombreProta()}</b>, cerrá eso o vamos a tirar oro por la pileta —te avisa en voz baja.${bloqueHijo}`;
             }
             if (hayAliados) {
-                escenaCocina += `<br><br>Desde la sala se van acercando ${listarAliados(false, false)}, moviéndose con esa incomodidad tiesa de los desconocidos metidos de golpe bajo el mismo techo, todos igual de asustados y sin saber bien qué lugar ocupar.`;
+                const acercamiento = variosAliados
+                    ? `Desde la sala se van acercando ${listarAliados(false, false)}, moviéndose con esa incomodidad tiesa de los desconocidos metidos de golpe bajo el mismo techo, ${soloMujeres ? "todas igual de asustadas" : "todos igual de asustados"} y sin saber bien qué lugar ocupar.`
+                    : `Desde la sala se acerca ${listarAliados(false, false)}, moviéndose con esa incomodidad tiesa de quien cayó de golpe bajo techo ajeno, igual de ${soloMujeres ? "asustada" : "asustado"} y sin saber bien qué lugar ocupar.`;
+                escenaCocina += `<br><br>${acercamiento}`;
             }
 
             return `<b>Viernes, 07:45 hs. Barrio Aeroclub, Posadas.</b><br><br>
@@ -254,8 +287,9 @@ Object.assign(escenas, {
                 ? `En cinco minutos ${sCasa("llenás", "llenan")} cuanto bidón, botella, olla y termo ${sCasa("encontrás", "encuentran")} en las alacenas, ordenándolos contra la pared de la cocina. Recién cuando el último envase rebalsa, entreabrís la puerta lateral vigilando la zanja de enfrente, salís dos pasos y girás con fuerza la <b>llave de paso del tanque</b> antes de volver a trabar el pasador. Esa reserva no se toca sin orden.`
                 : `${sCasa("Llenás", "Llenan")} la pava para calentar agua con la garrafa y ${sCasa("te mojás", "se mojan")} la cara antes de cerrar bien las canillas. ${sCasa("La llave queda abierta si te descuidás", "El agua sigue corriendo si alguien se descuida")}, pero el primer mate baja apenas el temblor de las manos.`;
 
+            const cuandoRadio = stats.llego_de_dia ? "en el camino" : "anoche";
             const radioTexto = stats.radio
-                ? `Apoyás sobre la mesa la radio policial que rescataste anoche. Entre ráfagas de estática blanca se alcanza a colar un último parte quebrado antes de que la frecuencia muera para siempre:
+                ? `Apoyás sobre la mesa la radio policial que rescataste ${cuandoRadio}. Entre ráfagas de estática blanca se alcanza a colar un último parte quebrado antes de que la frecuencia muera para siempre:
                 <div class="widget-radio">📻 VHF POLICIAL — «...cayeron el microcentro, Villa Cabello y Garupá... puente internacional cerrado desde Paraguay... sin respuesta de Oberá ni Eldorado... repliegue a...»<br><span style="color:#ff4444;">✕ SEÑAL PERDIDA</span></div>
                 Después, nada. Silencio muerto.`
                 : `Prendés la vieja radio portátil a pilas de la mesada y movés el dial despacio. De diez emisoras de Posadas, nueve son estática pura. En una AM de Corrientes que entra y sale con ruido metálico, un locutor con la voz rota alcanza a decir que Misiones está incomunicada desde la madrugada, que cerraron el puente con Encarnación y que los grandes centros urbanos cayeron en menos de doce horas.
@@ -273,10 +307,13 @@ Object.assign(escenas, {
         musica: "cap2_manana_tensa.mp3",
         texto: () => {
             const hayAliados = hayAliadosCap2();
+            const promesaMili = stats.llego_de_dia
+                ? `hace un rato en Quaranta me prometió que apenas nos organizáramos cortábamos`
+                : `anoche me prometió que hoy temprano cortábamos`;
 
             if (stats.vinculo === "familia" && hayAliados) {
                 const detonante = stats.aliados.milagros
-                    ? `Apenas muere la radio, <b>Milagros</b> se para de golpe arrastrando la silla contra el piso. Tiene la voz quebrada al límite del llanto:<br>—¿Escucharon eso?! ¡Cayó todo el sur! Profe, anoche me prometió que hoy temprano cortábamos por los caminos de tierra hasta Itaembé Miní, ¡mi mamá y mis hermanos están solos allá!`
+                    ? `Apenas muere la radio, <b>Milagros</b> se para de golpe arrastrando la silla contra el piso. Tiene la voz quebrada al límite del llanto:<br>—¿Escucharon eso?! ¡Cayó todo el sur! Profe, ${promesaMili} por los caminos de tierra hasta Itaembé Miní, ¡mi mamá y mis hermanos están solos allá!`
                     : `Apenas muere la radio, ${stats.aliados.enzo ? "<b>Enzo</b>" : "<b>Sofía</b>"} se levanta ${stats.aliados.enzo ? "nervioso" : "nerviosa"} golpeando sin querer el borde de la mesa y levantando la voz:<br>—¡No puede ser que se haya cortado todo así, alguien tiene que tener señal en algún lado!`;
 
                 const frenoPareja = stats.pareja_gen === "f"
@@ -296,14 +333,17 @@ Object.assign(escenas, {
             }
 
             if (stats.vinculo === "familia" && !hayAliados) {
-                return `Cuando la radio se apaga, el silencio de la casa se vuelve asfixiante. <b>${stats.nom_hijo}</b> empieza a balancearse cada vez más rápido contra la silla, inquieto por la falta de luz y por los aullidos que se escucharon anoche, tarareando fuerte para tapar la quietud rara del barrio.<br><br>
+                return `Cuando la radio se apaga, el silencio de la casa se vuelve asfixiante. <b>${stats.nom_hijo}</b> empieza a balancearse cada vez más rápido contra la silla, ${hijoTexto("inquieto", "inquieta")} por la falta de luz y por los aullidos que se escucharon anoche, tarareando fuerte para tapar la quietud rara del barrio.<br><br>
                 <b>${stats.nom_pareja}</b> se sienta a su lado para ${hijoTexto("acompañarlo", "acompañarla")} y te mira con una angustia serena pero filosa.<br>
                 —<b>${nombreProta()}</b>, pensá en frío —te dice en voz baja para no ${hijoTexto("alterarlo", "alterarla")} más—. Con el autismo de <b>${stats.nom_hijo}</b>, si tenemos que quedarnos en silencio absoluto o salir corriendo en medio de un quilombo, no le podés pedir que se quede ${hijoTexto("quieto y mudo", "quieta y muda")} como un soldado. Esta casa es de madera, no tenemos luz y el tanque no dura para siempre. Y desde el martes a la siesta vos sabés algo que todavía no terminaste de contarme.`;
             }
 
             if (stats.vinculo === "pareja" && hayAliados) {
+                const promesaPareja = stats.llego_de_dia
+                    ? `hace un rato me prometió que apenas nos organizáramos íbamos a Itaembé Miní`
+                    : `anoche me prometió que hoy temprano íbamos a Itaembé Miní`;
                 const miliPaso = stats.aliados.milagros
-                    ? `Apenas se apaga la radio, <b>Milagros</b> da un paso hacia la puerta apretando su mochila. —Profe, dijeron que cayó todo el sur... usted me prometió anoche que hoy temprano íbamos a Itaembé Miní. No me puedo quedar sentada acá.<br><br>`
+                    ? `Apenas se apaga la radio, <b>Milagros</b> da un paso hacia la puerta apretando su mochila. —Profe, dijeron que cayó todo el sur... usted ${promesaPareja}. No me puedo quedar sentada acá.<br><br>`
                     : "";
                 const vocero = stats.aliados.enzo ? "<b>Enzo</b>" : "<b>Sofía</b>";
                 return `${miliPaso}<b>${stats.nom_pareja}</b> se apoya contra la mesada con los brazos cruzados, midiendo en silencio a ${listarAliados(false, false)} antes de clavarte la mirada a vos.<br>
@@ -317,12 +357,16 @@ Object.assign(escenas, {
             }
 
             if (stats.vinculo === "soltero" && hayAliados) {
+                const promesaSoltero = stats.llego_de_dia
+                    ? `Hace un rato me dijo que íbamos a Itaembé Miní...`
+                    : `Anoche me dijo que hoy íbamos a Itaembé Miní...`;
                 const miliPaso = stats.aliados.milagros
-                    ? `Apenas se apaga la radio, <b>Milagros</b> se levanta tensa apretando las correas de su mochila. —Profe, usted escuchó igual que yo: cayó todo el sur. Anoche me dijo que hoy íbamos a Itaembé Miní...<br><br>`
+                    ? `Apenas se apaga la radio, <b>Milagros</b> se levanta tensa apretando las correas de su mochila. —Profe, usted escuchó igual que yo: cayó todo el sur. ${promesaSoltero}<br><br>`
                     : "";
                 const vocero = stats.aliados.enzo ? "<b>Enzo</b>" : "<b>Sofía</b>";
                 const gestoMili = stats.aliados.milagros ? ` la frena despacio del brazo y` : "";
-                return `${miliPaso}${vocero}${gestoMili} te mira con franqueza seca: —Profe, sin ofender, apenas nos conocemos de cursar y estamos todos igual de cagados en las patas. Antes de salir a la calle a ciegas, decinos la posta: ¿qué mierda son esos bichos?`;
+                const todasMujeres = stats.prota === "f" && !stats.aliados.enzo;
+                return `${miliPaso}${vocero}${gestoMili} te mira con franqueza seca: —Profe, sin ofender, apenas nos conocemos de cursar y estamos ${todasMujeres ? "todas igual de cagadas" : "todos igual de cagados"} en las patas. Antes de salir a la calle a ciegas, decinos la posta: ¿qué mierda son esos bichos?`;
             }
 
             return `Apagás la radio. Posadas, Oberá y Eldorado callaron en menos de doce horas; del resto del país y del mundo no llega una sola señal. Nadie sabe cuántos quedaron vivos ni hasta dónde llegó esto. Estás ${p("solo", "sola")} frente a la mesa: si no ordenás ahora mismo lo que viste desde el martes, la próxima puerta que abras te va a matar.`;
@@ -474,10 +518,10 @@ Object.assign(escenas, {
                     bloqueLinaje = `El jesuita que escribió el pergamino hablaba de un chamán al que llamó <b>«el hereje Ñamandú»</b>. Al principio no te cerraba que un guaraní usara el nombre sagrado del Creador, hasta que recordaste <b>1616</b>: cuando arrancaban las primeras reducciones, hubo un líder chamánico que resistió el bautismo hasta el último día, el viejo <b>Karaí Paytara</b>. Veinticinco años después, en plena matanza de Mbororé, su hijo —<b>Karaí Paytara Mirĩ</b>, <i>Paytara chico</i>— vio a su propia gente desangrarse peleando con cristianos contra otros cristianos. Se convenció de que el agua del bautismo los había atado a un dios ajeno. Creyó que con un rito de sangre sobre tres altares podía <b>desbautizar a los guaraníes y darles una nueva vida</b>; por eso usurpó el nombre de Ñamandú.<br><br>
                     ${cierreLinaje}`;
                 } else {
-                    bloqueLinaje = `Cerraste el video antes de leer el final de esa hoja. Nombraba 1641, el año de Mbororé, y a un tal «hereje Ñamandú», seguramente <b>Karaí Paytara Mirĩ</b> —el hijo del viejo chamán Paytara de 1616—, queriendo desbautizar a su gente en medio de la guerra colonial. Pero los curas del siglo XVII le decían «demonio» a cualquier peste que no sabían explicar. Seguís sin comprar cuentos de brujería: para vos abrieron una cripta sellada y soltaron una peste real... aunque el odio que había detrás de ese manuscrito te deja helado igual.`;
+                    bloqueLinaje = `Cerraste el video antes de leer el final de esa hoja. Nombraba 1641, el año de Mbororé, y a un tal «hereje Ñamandú», seguramente <b>Karaí Paytara Mirĩ</b> —el hijo del viejo chamán Paytara de 1616—, queriendo desbautizar a su gente en medio de la guerra colonial. Pero los curas del siglo XVII le decían «demonio» a cualquier peste que no sabían explicar. Seguís sin comprar cuentos de brujería: para vos abrieron una cripta sellada y soltaron una peste real... aunque el odio que había detrás de ese manuscrito te deja ${p("helado", "helada")} igual.`;
                 }
 
-                return `Apoyás la lapicera en el margen izquierdo del cuaderno y escribís dos fechas una debajo de la otra: <b>1616</b> y <b>1641</b>. Ordenar el pasado te devuelve el eje; por unos minutos dejás de ser un sobreviviente ${p("acorralado", "acorralada")} y volvés a ser el docente que busca entender por qué el mundo se parte.<br><br>
+                return `Apoyás la lapicera en el margen izquierdo del cuaderno y escribís dos fechas una debajo de la otra: <b>1616</b> y <b>1641</b>. Ordenar el pasado te devuelve el eje; por unos minutos dejás de ser ${p("un sobreviviente acorralado", "una sobreviviente acorralada")} y volvés a ser ${p("el docente", "la docente")} que busca entender por qué el mundo se parte.<br><br>
                 Antes de pensar qué son esos bichos, anotás en limpio qué significa <b>Yvy Marãey</b>. Para los guaraníes antiguos, la <i>Tierra Sin Mal</i> no era un cuento lindo ni el cielo después de la muerte. Era un lugar real al que se caminaba en vida, hacia el este, huyendo de la corrupción, del hambre y de la violencia. Una tierra limpia, guiada por <b>Ñamandú</b>, el Padre Primero, el Creador.<br><br>
                 Subrayás las dos fechas en el margen. En la historia de Misiones, <b>1641</b> no es un año más: fue el año de la <b>Batalla de Mbororé</b>, cuando miles de guaraníes de las reducciones jesuíticas se mataron a tiros y flechazos contra los bandeirantes paulistas.<br><br>
                 ${bloqueLinaje}`;
@@ -498,10 +542,10 @@ Object.assign(escenas, {
                 bloqueLinaje = `—El jesuita que escribió el pergamino hablaba de un chamán al que llamó <b>«el hereje Ñamandú»</b>. Al principio no me cerraba que un guaraní usara el nombre sagrado del Creador, hasta que me acordé de <b>1616</b>: cuando arrancaban las primeras reducciones, hubo un líder chamánico que resistió el bautismo hasta el último día, el viejo <b>Karaí Paytara</b>. Veinticinco años después, en plena matanza de Mbororé, su hijo —<b>Karaí Paytara Mirĩ</b>, <i>Paytara chico</i>— vio a su propia gente desangrarse peleando con cristianos contra otros cristianos. Se convenció de que el agua del bautismo los había atado a un dios ajeno. Creyó que con un rito de sangre sobre tres altares podía <b>desbautizar a los guaraníes y darles una nueva vida</b>; por eso usurpó el nombre de Ñamandú.<br><br>
                 ${cierreLinaje}`;
             } else {
-                bloqueLinaje = `—Cerré el video antes de leer el final de esa hoja —admitís—. Nombraba 1641, el año de Mbororé, y a un tal «hereje Ñamandú», seguramente <b>Karaí Paytara Mirĩ</b> —el hijo del viejo chamán Paytara de 1616—, queriendo desbautizar a su gente en medio de la guerra colonial. Pero los curas del siglo XVII le decían «demonio» a cualquier peste que no sabían explicar. Yo sigo sin comprar cuentos de brujería: para mí abrieron una cripta sellada y soltaron una peste real... aunque el odio que había detrás de ese manuscrito te deja helado igual.`;
+                bloqueLinaje = `—Cerré el video antes de leer el final de esa hoja —admitís—. Nombraba 1641, el año de Mbororé, y a un tal «hereje Ñamandú», seguramente <b>Karaí Paytara Mirĩ</b> —el hijo del viejo chamán Paytara de 1616—, queriendo desbautizar a su gente en medio de la guerra colonial. Pero los curas del siglo XVII le decían «demonio» a cualquier peste que no sabían explicar. Yo sigo sin comprar cuentos de brujería: para mí abrieron una cripta sellada y soltaron una peste real... aunque el odio que había detrás de ese manuscrito te deja ${p("helado", "helada")} igual.`;
             }
 
-            return `Apoyás la lapicera en el margen izquierdo del cuaderno y escribís dos fechas una debajo de la otra: <b>1616</b> y <b>1641</b>. Cuando hablás de historia, la voz te sale más firme; por unos minutos dejás de ser un sobreviviente ${p("acorralado", "acorralada")} y volvés a ser el docente que busca entender por qué el mundo se parte.<br><br>
+            return `Apoyás la lapicera en el margen izquierdo del cuaderno y escribís dos fechas una debajo de la otra: <b>1616</b> y <b>1641</b>. Cuando hablás de historia, la voz te sale más firme; por unos minutos dejás de ser ${p("un sobreviviente acorralado", "una sobreviviente acorralada")} y volvés a ser ${p("el docente", "la docente")} que busca entender por qué el mundo se parte.<br><br>
             —Antes de pensar qué son esos bichos, hay que entender qué significa <b>Yvy Marãey</b> —decís en voz baja—. Para los guaraníes antiguos, la <i>Tierra Sin Mal</i> no era un cuento lindo ni el cielo después de la muerte. Era un lugar real al que se caminaba en vida, hacia el este, huyendo de la corrupción, del hambre y de la violencia. Una tierra limpia, guiada por <b>Ñamandú</b>, el Padre Primero, el Creador.<br><br>
             Señalás las dos fechas en el margen.<br>
             —Ahora fijate en el año del códice: <b>1641</b>. En la historia de Misiones ese año no es uno más: fue el año de la <b>Batalla de Mbororé</b>, cuando miles de guaraníes de las reducciones jesuíticas se mataron a tiros y flechazos contra los bandeirantes paulistas.<br><br>
@@ -673,7 +717,7 @@ Object.assign(escenas, {
             if (estaSoloCasa()) {
                 return `Te frenás un segundo con la lapicera en el aire, mirando la lista de síntomas físicos que acabás de escribir: <i>sangre y bilis, venas reventadas, ojos sangrando, esfuerzo extremo sin parar ni tomar una gota de agua</i>.<br><br>
                 De golpe te cae la ficha de lo que implica todo esto. Ningún cuerpo humano aguanta vomitando sangre y corriendo así durante semanas sin colapsar. Si ${motivoExterminio} busca vaciar la tierra de seres humanos, <b>los infectados no necesitan vivir para siempre: solo necesitan matarnos rápido antes de reventar ellos mismos</b>.<br><br>
-                Subrayás la frase con cautela en el cuaderno: es apenas una hipótesis. Todavía no viste morir a ninguno solo, así que no podés apostar la vida a eso hoy. Pero si llegara a ser verdad y lograste aguantar encerrado varios días, el problema a largo plazo no van a ser los vecinos rabiosos... <b>van a ser las bestias conscientes de San Ignacio, que esas sí siguen vivas y pensando</b>.<br><br>
+                Subrayás la frase con cautela en el cuaderno: es apenas una hipótesis. Todavía no viste morir a ninguno solo, así que no podés apostar la vida a eso hoy. Pero si llegara a ser verdad y lograste aguantar ${p("encerrado", "encerrada")} varios días, el problema a largo plazo no van a ser los vecinos rabiosos... <b>van a ser las bestias conscientes de San Ignacio, que esas sí siguen vivas y pensando</b>.<br><br>
                 Dejás la lapicera apoyada en el medio del cuaderno abierto. Quedan montones de hojas en blanco esperando lo que todavía no conocés.`;
             }
 
@@ -719,8 +763,12 @@ Object.assign(escenas, {
                 cierreGrupo = `Te levantás de la silla mirando tus propias notas sobre el papel. No sabés si afuera queda algún vecino sano, si la rabia va a matar a los contagiados en una semana ni dónde están los cuatro de San Ignacio. Solo sabés que si te quedás ${p("sentado", "sentada")} mirando las paredes de machimbre, esta casa va a ser tu cajón.`;
             }
 
+            const cuandoPromesa = stats.llego_de_dia
+                ? `Hace un rato en Quaranta me dijo que apenas nos organizáramos cortábamos`
+                : `Anoche me dijo que hoy temprano cortábamos`;
+
             const deudaMilagros = (stats.milagros_llevada_jueves === false && stats.aliados.milagros)
-                ? `<br><br>Pero antes de que puedas dar un solo paso hacia la puerta, <b>Milagros</b> se planta en el medio del comedor con la mochila ya colgada en los hombros y las llaves de su casa apretadas entre los dedos. Tiene los ojos húmedos y fijos en vos.<br>—Profe... ya escuché todo lo del cuaderno —dice con la voz temblando pero firme—. Ahora cumpla su palabra. Anoche me dijo que hoy temprano cortábamos por las calles de tierra hasta Itaembé Miní.`
+                ? `<br><br>Pero antes de que puedas dar un solo paso hacia la puerta, <b>Milagros</b> se planta en el medio del comedor con la mochila ya colgada en los hombros y las llaves de su casa apretadas entre los dedos. Tiene los ojos húmedos y fijos en vos.<br>—Profe... ya escuché todo lo del cuaderno —dice con la voz temblando pero firme—. Ahora cumpla su palabra. ${cuandoPromesa} por las calles de tierra hasta Itaembé Miní.`
                 : "";
 
             const silencioMesa = estaSoloCasa()
@@ -791,9 +839,13 @@ Object.assign(escenas, {
 
             const bloqueVoces = bloques.length ? `<br><br>${bloques.join("<br><br>")}` : "";
 
+            const reclamoMilagros = stats.llego_de_dia
+                ? `—En Quaranta me dijo que la avenida estaba cortada, profe —te dice con la voz temblando de bronca y miedo contenido—. Le hice caso después de toda una madrugada sin pegar un ojo en la Axion, me vine hasta acá sin pasar por mi casa y ahora la radio acaba de decir que cayó todo el sur. Usted me dio su palabra de que apenas nos organizáramos cortábamos por las calles de tierra hasta Itaembé Miní.`
+                : `—Anoche me dijo que Quaranta estaba cortada, profe —te dice con la voz temblando de bronca y miedo contenido—. Le hice caso. Me vine hasta acá y me pasé toda la noche sin pegar un ojo mirando la ventana. Ahora es de día y la radio acaba de decir que cayó todo el sur. Usted me dio su palabra de que hoy temprano cortábamos por las calles de tierra hasta Itaembé Miní.`;
+
             return `<b>Viernes, 08:30 hs. Comedor de tu casa, Barrio Aeroclub.</b><br><br>
             El silencio del comedor se vuelve filoso. <b>Milagros</b> sigue parada frente a la mesa con la mochila colgada y las llaves de su casa apretadas entre los nudillos blancos.<br><br>
-            —Anoche me dijo que Quaranta estaba cortada, profe —te dice con la voz temblando de bronca y miedo contenido—. Le hice caso. Me vine hasta acá y me pasé toda la noche sin pegar un ojo mirando la ventana. Ahora es de día y la radio acaba de decir que cayó todo el sur. Usted me dio su palabra de que hoy temprano cortábamos por las calles de tierra hasta Itaembé Miní.${bloqueVoces}<br><br>
+            ${reclamoMilagros}${bloqueVoces}<br><br>
             Tenés a Milagros a un metro, mirándote como si de tu boca dependiera la vida de su madre y sus hermanos.`;
         },
         opciones: [
@@ -863,7 +915,7 @@ Object.assign(escenas, {
                 const extraHijo = stats.vinculo === "familia"
                     ? ` —<b>${stats.nom_hijo}</b> queda acá conmigo, no tarden.`
                     : "";
-                despedida = `<br><br>Antes de salir, <b>${stats.nom_pareja}</b> traba la puerta desde adentro y te mira por el hueco apenas abierto: —Volvé ${p("entero", "entera")}, <b>${nombreProta()}</b>. No te hagas el héroe allá.${extraHijo}`;
+                despedida = `<br><br>Antes de salir, <b>${stats.nom_pareja}</b> traba la puerta desde adentro y te mira por el hueco apenas abierto: —Volvé ${p("entero", "entera")}, <b>${nombreProta()}</b>. No te hagas ${p("el héroe", "la heroína")} allá.${extraHijo}`;
             }
 
             const vehiculoTexto = stats.vehiculo === "fiorino" ? "la Fiorino blanca" : "la Ford F-100";
@@ -927,10 +979,15 @@ Object.assign(escenas, {
                 ? `Entrás en tensión absoluta escaneando cada rincón oscuro hasta comprobar que ya no queda ninguna criatura viva adentro; recién ahí dejás pasar a Milagros, deseando con toda el alma poder taparle los ojos.`
                 : `Milagros frena en seco en el marco de la cocina, y cuando llegás a su espalda entendés por qué no pudo dar un paso más.`;
 
+            const cuandoAtaque = stats.llego_de_dia ? `hace apenas unas horas` : `durante la madrugada`;
+            const culpaQuaranta = stats.llego_de_dia
+                ? `cuando te rogó en Quaranta al amanecer, todavía podías haber llegado`
+                : `anoche, cuando te rogó en Quaranta, todavía estaban vivos`;
+
             return `El aire adentro de la casa te golpea la cara como una pared caliente: olor a hierro, bilis seca y madera astillada. Las sillas del comedor están volcadas. El televisor cayó al suelo con la pantalla partida.<br><br>
             ${ingreso}<br><br>
-            Tirado junto a la mesada hay un <b>machete de monte</b> manchado hasta el cabo. A dos metros, contra la puerta del dormitorio que intentaron trabar con un ropero, yacen la madre y los dos hermanos de Milagros. No llegaron a mutar: los acorralaron adentro durante la madrugada.<br><br>
-            La culpa te parte el pecho en dos con una claridad salvaje: <i>anoche, cuando te rogó en Quaranta, todavía estaban vivos</i>.`;
+            Tirado junto a la mesada hay un <b>machete de monte</b> manchado hasta el cabo. A dos metros, contra la puerta del dormitorio que intentaron trabar con un ropero, yacen la madre y los dos hermanos de Milagros. No llegaron a mutar: los acorralaron adentro ${cuandoAtaque}.<br><br>
+            La culpa te parte el pecho en dos con una claridad salvaje: <i>${culpaQuaranta}</i>.`;
         },
         opciones: [{ texto: "Mirar a Milagros...", destino: "cap2_tragedia_milagros_quiebre" }]
     },
@@ -943,9 +1000,10 @@ Object.assign(escenas, {
             const fraseQuiebre = stats.cap2_visto_historia
                 ? `Tenía razón lo que anotó en el cuaderno... el mal somos nosotros.`
                 : `Tiene razón lo que sea que salió de San Ignacio... acá no se salva nadie.`;
+            const cuandoSeguro = stats.llego_de_dia ? `más tarde` : `hoy`;
 
             return `Milagros no llora a los gritos. Se arrodilla despacio al lado de su madre, le toca la mano fría y durante diez segundos eternos no respira. Cuando por fin levanta la cabeza y se gira hacia vos, sus ojos están completamente secos, vacíos, partidos por dentro.<br><br>
-            —Estábamos a diez minutos —susurra con un hilo de voz roto—. Diez minutos, profe. Usted me dijo que hoy era más seguro. Usted me hizo mirar para otro lado mientras se morían solos.<br><br>
+            —Estábamos a diez minutos —susurra con un hilo de voz roto—. Diez minutos, profe. Usted me dijo que ${cuandoSeguro} era más seguro. Usted me hizo mirar para otro lado mientras se morían solos.<br><br>
             Se levanta de golpe, retrocediendo hacia la puerta trasera del patio que da directo contra el borde del <b>monte espeso y el arroyo</b> del fondo del barrio.<br><br>
             —¿Qué mierda importa defender una casa de madera si ya no quedó nadie? —su voz se quiebra en una risa seca, espantosa, al borde de la locura—. ${fraseQuiebre} Yo no vuelvo a encerrarme con usted.<br><br>
             Empuja la puerta trasera y sale corriendo descalza hacia la muralla oscura de yuyales y tacuaras que rodea el fondo del terreno, gritando hacia la espesura como si estuviera llamando a lo que vive ahí adentro.`;
@@ -1110,16 +1168,17 @@ Object.assign(escenas, {
             }
 
             const destinoNombre = stats.ruta_cap2 === "corralon" ? "el corralón" : "el ChangoMás";
+            const cuandoBajo = stats.llego_de_dia ? "esta mañana" : "anoche";
             let vozCompa = "";
             if (stats.aliados.enzo) {
-                vozCompa = `<br><br><b>Enzo</b> mira el reloj y después mira las dos cuadras silenciosas hacia la derecha. —Es ahí nomás donde bajó el viejo anoche, profe. ¿Frenamos dos minutos a ver si llegó bien o seguimos derecho hacia ${destinoNombre}?`;
+                vozCompa = `<br><br><b>Enzo</b> mira el reloj y después mira las dos cuadras silenciosas hacia la derecha. —Es ahí nomás donde bajó el viejo ${cuandoBajo}, profe. ¿Frenamos dos minutos a ver si llegó bien o seguimos derecho hacia ${destinoNombre}?`;
             } else if (stats.aliados.sofia) {
-                vozCompa = `<br><br><b>Sofía</b> señala la esquina en silencio. —Ahí dobló Fernando anoche, profe. ¿Querés pasar a ver si está vivo o seguimos sin perder tiempo?`;
+                vozCompa = `<br><br><b>Sofía</b> señala la esquina en silencio. —Ahí dobló Fernando ${cuandoBajo}, profe. ¿Querés pasar a ver si está vivo o seguimos sin perder tiempo?`;
             }
 
             return `${prepCasa}${salidaQuien}<br><br>
             A diez cuadras de tu casa, justo cuando ${sSal("estás", "están")} saliendo del barrio Aeroclub rumbo a la <b>avenida 213</b>, te frenás en seco al reconocer la esquina.<br><br>
-            Es exactamente el cruce donde anoche se bajó <b>Fernando</b>, el recepcionista del Montoya, con su Biblia apretada contra el pecho. A dos cuadras para la derecha está su casa. La calle se ve desierta bajo el sol fuerte, con un par de bolsas de basura rotas volando despacio sobre el ripio.${vozCompa}`;
+            Es exactamente el cruce donde ${cuandoBajo} se bajó <b>Fernando</b>, el recepcionista del Montoya, con su Biblia apretada contra el pecho. A dos cuadras para la derecha está su casa. La calle se ve desierta bajo el sol fuerte, con un par de bolsas de basura rotas volando despacio sobre el ripio.${vozCompa}`;
         },
         opciones: () => {
             const tieneCruceFernando = stats.fernando_estado === "aeroclub_armado" || stats.fernando_estado === "aeroclub_desarmado";
@@ -1169,10 +1228,11 @@ Object.assign(escenas, {
         },
         texto: () => {
             const saludoVivo = sSal(`¡Gracias a Dios estás ${p("vivo", "viva")}!`, `¡Gracias a Dios están vivos!`);
+            const cuandoArma = stats.llego_de_dia ? "esta mañana" : "anoche";
 
             return `${sSal("Doblás", "Doblan")} despacio esas dos cuadras por el ripio suelto. Casi todas las casas tienen las persianas bajas hasta el piso. Al llegar a una casa baja de material con reja negra al frente, golpeás dos veces suave el hierro llamándolo por su nombre en voz baja.<br><br>
-            Durante cinco segundos no se mueve nada. Después, una cortina pesada se corre apenas dos dedos y aparece la cara cansada, viva y entera de <b>Fernando</b>. Apenas te reconoce, abre la puerta de golpe y sale hasta la reja empuñando todavía <b>el arma que le estiraste por la ventanilla anoche</b>, con manchas secas y oscuras en la punta.<br><br>
-            —¡Profe! ${saludoVivo} —susurra emocionado, aferrándose a los barrotes—. No sabe lo que me salvó esto anoche. A media cuadra de acá me salió un vecino de atrás de un poste... si hubiera venido solo con mi Biblia, no llegaba a meter la llave en el candado.`;
+            Durante cinco segundos no se mueve nada. Después, una cortina pesada se corre apenas dos dedos y aparece la cara cansada, viva y entera de <b>Fernando</b>. Apenas te reconoce, abre la puerta de golpe y sale hasta la reja empuñando todavía <b>el arma que le estiraste por la ventanilla ${cuandoArma}</b>, con manchas secas y oscuras en la punta.<br><br>
+            —¡Profe! ${saludoVivo} —susurra emocionado, aferrándose a los barrotes—. No sabe lo que me salvó esto ${cuandoArma}. A media cuadra de acá me salió un vecino de atrás de un poste... si hubiera venido solo con mi Biblia, no llegaba a meter la llave en el candado.`;
         },
         opciones: [{ texto: "Intercambiar noticias con Fernando", destino: "cap2_fernando_vivo_regalo" }]
     },
@@ -1186,8 +1246,8 @@ Object.assign(escenas, {
                 ? `Si allá en su casa de madera se le complica la cosa, véngase para acá; lugar sobra.`
                 : `Si allá en su casa de madera se les complica la cosa, vénganse para acá con su gente; lugar sobra.`;
             const miCasa = estaSoloCasa()
-                ? `en mi casa siempre tiene un lugar.`
-                : `en tu terreno están organizándose juntos.`;
+                ? `en tu casa siempre tiene un lugar.`
+                : `en tu terreno están organizándose juntos y las puertas quedan abiertas.`;
             const miradaVeh = stats.vehiculo === "pie" ? `tu mochila` : `el vehículo`;
 
             return `Intercambian rápido las pocas noticias que tienen: el silencio de las radios, la caída del centro y los rumores del barrio. Fernando mira ${miradaVeh} y después mira hacia atrás, hacia su casa sólida de ladrillo.<br><br>
@@ -1221,7 +1281,7 @@ Object.assign(escenas, {
                 ? ` ${p("cubierto", "cubierta")} por ${listarAliadosSalidaCap2()}`
                 : "";
 
-            return `${sSal("Doblás", "Doblan")} despacio esas dos cuadras por el ripio suelto. No hace falta llegar hasta la puerta para entender lo que pasó anoche.<br><br>
+            return `${sSal("Doblás", "Doblan")} despacio esas dos cuadras por el ripio suelto. No hace falta llegar hasta la puerta para entender lo que pasó.<br><br>
             El portón de rejas negras está entreabierto, golpeando suavemente con la brisa caliente. A treinta metros de la entrada, junto a la zanja de tierra colorada, hay un rastro oscuro y arrastrado que se pierde entre los yuyos altos del baldío de enfrente. Fernando no llegó a cruzar su propia reja.<br><br>
             ${stats.vehiculo === "pie" ? "Te acercás un segundo" : "Bajás un segundo"}${cobertura}, con el estómago hecho un nudo de plomo. Tirado en medio de la calle, a tres metros del cordón, ves un bulto de cuero negro empapado en barro seco.<br><br>
             Es <b>la Biblia gastada de Fernando</b>.`;
@@ -1249,11 +1309,12 @@ Object.assign(escenas, {
                 : `Mirás las páginas hechas trizas flotando sobre la tierra colorada y sentís un escalofrío que ningún argumento biológico puede tapar: lo que anda suelto en Aeroclub <b>reconoce lo bautizado y lo odia con conciencia propia</b>.`;
 
             const dondeAnota = stats.vehiculo === "pie" ? `de pie junto al cordón` : `en el asiento`;
+            const cuandoDespedida = stats.llego_de_dia ? `en esa esquina` : `anoche`;
 
             return `Cuando te agachás a mirarla, se te congela la sangre en las venas. No cayó simplemente al piso en un forcejeo: <b>la destrozaron con saña</b>. El lomo de cuero está partido al medio como si lo hubieran desgarrado con garras, las tapas arrancadas de cuajo y decenas de páginas de papel finísimo hechas jirones y pisoteadas contra el barro colorado y la sangre seca, volando despacio con el viento caliente de la mañana.${bloqueReacciones}<br><br>
             ${notaFe}<br><br>
             Sacás rápido el cuaderno un segundo ${dondeAnota} y anotás una sola línea subrayada al margen: <i>«Destrozaron la Biblia de Fernando a propósito. Rechazo consciente a lo cristiano»</i>.<br><br>
-            El peso de no haberle entregado un arma anoche te arde en la garganta, pero no ${sSal("podés quedarte", "pueden quedarse")} un segundo más ${sSal(p("parado", "parada"), "parados")} junto a ese baldío.`;
+            El peso de no haberle entregado un arma ${cuandoDespedida} te arde en la garganta, pero no ${sSal("podés quedarte", "pueden quedarse")} un segundo más ${sSal(p("parado", "parada"), "parados")} junto a ese baldío.`;
         },
         opciones: () => [
             {
@@ -1265,7 +1326,7 @@ Object.assign(escenas, {
 });
 
 // ============================================================================
-// BLOQUE 3A: CAPÍTULO VII — DOS CERO TRES (PORTADA + RAMA A: CORRALÓN)
+// BLOQUE 3A: CAPÍTULO VII — AVENIDA 213 (PORTADA + RAMA A: CORRALÓN)
 // ============================================================================
 Object.assign(escenas, {
     cap7_portada: {
@@ -1686,7 +1747,7 @@ Object.assign(escenas, {
     cap2_corralon_muerte_tiempo: {
         nuevaPagina: true,
         esMuerte: true,
-        texto: `Dudas medio segundo de más. En este mundo nuevo, dudar es morir.<br><br>
+        texto: `Dudás medio segundo de más. En este mundo nuevo, dudar es morir.<br><br>
         El infectado te choca de lleno en el pecho y te aplasta contra el hormigón del playón. Antes de que logres levantar los brazos, sus uñas negras y astilladas te abren un surco profundo en el cuello mientras sus dientes se hunden en tu hombro.<br><br>
         Sentís el fuego helado correrte por las venas al instante. El ruido de la avenida se apaga detrás de un zumbido insoportable.
         <div class="cuenta-infeccion-vertical">
@@ -1735,12 +1796,17 @@ Object.assign(escenas, {
                 texto: () => `«Nadie aguanta ${p("solo", "sola")} haciéndose enemigos a los tiros... Si tan solo pudieras volver el tiempo atrás...»`,
                 destino: "cap2_corralon_dialogo",
                 accion: () => {
+                    if (stats.flags.cap2_trato_raul) {
+                        stats.culpa = Math.max(0, stats.culpa - 15);
+                        stats.moral += 10;
+                        stats.temerario = Math.max(0, stats.temerario - 1);
+                        delete stats.flags.cap2_trato_raul;
+                    }
                     stats.raul_hostil = false;
                     stats.vecinos_contacto = false;
                     stats.contacto_barrio = "ninguno";
                     stats.uso_segunda_oportunidad = false;
                     stats.metodo_corralon = "";
-                    delete stats.flags.cap2_trato_raul;
                 }
             }
         ]
@@ -2237,7 +2303,7 @@ Object.assign(escenas, {
     cap2_mayorista_muerte_tiempo: {
         nuevaPagina: true,
         esMuerte: true,
-        texto: () => `Dudas medio segundo de más en el pasillo oscuro.<br><br>
+        texto: () => `Dudás medio segundo de más en el pasillo oscuro.<br><br>
         La bestia cae de lleno sobre tus hombros, tirándote de espaldas sobre los frascos partidos. El vidrio te corta la espalda mientras unas uñas negras y astilladas se hunden limpias en tu cuello. El aire podrido del supermercado desaparece detrás de un zumbido rojo que te revienta los tímpanos.
         <div class="cuenta-infeccion-vertical">
             <span class="paso-cuenta p1">Uno...</span>
@@ -2284,13 +2350,18 @@ Object.assign(escenas, {
                 texto: () => `«Dejar enemigos atrás estando ${p("solo", "sola")} te cierra todas las salidas... Si tan solo pudieras volver el tiempo atrás...»`,
                 destino: "cap2_mayorista_silvina",
                 accion: () => {
+                    if (stats.flags.cap2_trato_silvina) {
+                        stats.culpa = Math.max(0, stats.culpa - 15);
+                        stats.moral += 15;
+                        stats.temerario = Math.max(0, stats.temerario - 1);
+                        delete stats.flags.cap2_trato_silvina;
+                    }
                     stats.enfermera_hostil = false;
                     stats.vecinos_contacto = false;
                     stats.contacto_barrio = "ninguno";
                     stats.medicamentos_cap2 = false;
                     stats.uso_segunda_oportunidad_may = false;
                     stats.metodo_mayorista = "";
-                    delete stats.flags.cap2_trato_silvina;
                 }
             }
         ]
@@ -2425,7 +2496,7 @@ Object.assign(escenas, {
         },
         texto: () => {
             const reaccionCompa = hayAliadosSalidaCap2()
-                ? ` ${listarAliadosSalidaCap2()} se frena en seco con la piel de gallina y los ojos desorbitados.`
+                ? ` ${listarAliadosSalidaCap2()} ${sonVariosAliadosSalidaCap2() ? "se frenan" : "se frena"} en seco con la piel de gallina y los ojos desorbitados.`
                 : "";
 
             return `${sSal("Salís", "Salen")} a la <b>playa de estacionamiento techada</b> del ChangoMás, donde el techo bajo de chapa corta el sol del mediodía y deja todo envuelto en una penumbra gris.<br><br>
@@ -2541,7 +2612,7 @@ Object.assign(escenas, {
 
                 const cargaProv = stats.provisiones_mayorista === "completo"
                     ? `latas, fideos, arroz, velas y pilas`
-                    : `provisiones básicas`;
+                    : `algunos paquetes de arroz y fideos`;
                 const ecoMia = stats.flags.malavision_desafiada
                     ? `Aunque el sol de las dos y media quema la nuca, el frío imposible del estacionamiento del ChangoMás te cala todavía el pecho y la voz burlona de Mía diciendo tu cargo y tu casa de madera no deja de resonarte detrás de los oídos.`
                     : `Aunque el sol de las dos y media quema la nuca, todavía tenés clavado en la espalda el frío imposible del estacionamiento del ChangoMás y la voz burlona de Mía diciendo tu cargo y tu casa de madera.`;
@@ -2723,7 +2794,7 @@ Object.assign(escenas, {
                 const contencionFamilia = stats.vinculo === "familia"
                     ? `, con <b>${stats.nom_hijo}</b> ${hijoTexto("apretado", "apretada")} entre vos y <b>${stats.nom_pareja}</b>, tapándole suavemente las orejas mientras le tararean despacio hasta que su respiración vuelve a bajar`
                     : "";
-                resolucionYasi = `${sCasa("Trabás", "Traban")} los cerrojos altos, ${sCasa("bajás", "bajan")} las persianas y ${sCasa(`te quedás ${p("inmóvil", "inmóvil")}`, "se quedan inmóviles")} en el pasillo interno, lejos de las aberturas${contencionFamilia}.`;
+                resolucionYasi = `${sCasa("Trabás", "Traban")} los cerrojos altos, ${sCasa("bajás", "bajan")} las persianas y ${sCasa("te quedás inmóvil", "se quedan inmóviles")} en el pasillo interno, lejos de las aberturas${contencionFamilia}.`;
             }
 
             return `${resolucionYasi}<br><br>
@@ -2774,8 +2845,10 @@ Object.assign(escenas, {
                     : `Sin mano de obra de albañil, ${sCasa("hacés", "hacen")} lo más inteligente antes de que caiga el sol`;
 
                 balanceFisico = `${motivoParcial}: <b>blindaje de emergencia</b>. ${sCasa("Clavás", "Clavan")} chapas de zinc y tirantes cruzados por fuera en las ventanas vulnerables de la casa de madera, ${sCasa("tendés", "tienden")} el alambre de púa sobre el cerco del frente y ${sCasa("apilás", "apilan")} los bloques trabados formando un parapeto bajo frente a la puerta principal. Las manos te tiemblan del esfuerzo y las ampollas arden. La casa aguanta mucho más que anoche, aunque los costados del terreno siguen abiertos... y en la cocina <b>el agua y la comida están contadas</b> para no más de dos días.`;
-            } else {
+            } else if (stats.provisiones_mayorista === "completo") {
                 balanceFisico = `Al caer la tarde, el rincón de la cocina parece otro mundo: filas prolijas de <b>bidones de agua potable de seis litros</b>, cajas de antibióticos, vendas y gasas, paquetes de arroz, fideos, latas de conserva, velas y pilas nuevas. Tenés agua y alimento asegurados para aguantar ${sCasa(p("encerrado", "encerrada"), "encerrados")} si el brote dura semanas. Pero cuando salís un segundo a la galería con el sol poniéndose detrás de los árboles, mirás el <b>terreno de treinta por treinta y cinco completamente abierto</b> y las paredes finitas de machimbre. Apenas ${sCasa("trabaste", "trabaron")} la puerta principal con una barra de madera y ${sCasa("corriste", "corrieron")} dos muebles pesados contra las ventanas del frente.`;
+            } else {
+                balanceFisico = `Al caer la tarde, el rincón de la cocina respira otro aire: <b>bidones de agua potable de seis litros</b>, cajas de antibióticos, vendas y gasas, y los pocos paquetes de arroz y fideos que alcanzaste a sacar antes de rajar del salón. Tenés agua y remedios asegurados, aunque las latas, las velas y las pilas quedaron atrás y la comida seca alcanza justo para los próximos días. Y cuando salís un segundo a la galería con el sol poniéndose detrás de los árboles, mirás el <b>terreno de treinta por treinta y cinco completamente abierto</b> y las paredes finitas de machimbre. Apenas ${sCasa("trabaste", "trabaron")} la puerta principal con una barra de madera y ${sCasa("corriste", "corrieron")} dos muebles pesados contra las ventanas del frente.`;
             }
 
             return `Diez minutos después el silbido se aleja hacia el arroyo... y de golpe las chicharras vuelven a zumbar todas juntas como si nada hubiera pasado.${notaMilagros}<br><br>
@@ -2850,18 +2923,26 @@ Object.assign(escenas, {
         musica: "cap2_noche_silencio.mp3",
         texto: () => {
             let distribucion = "";
-            const notaAliadosSala = hayAliadosSalidaCap2()
-                ? `, mientras ${listarAliadosSalidaCap2()} descansan vestidos sobre el colchón de dos plazas de visitas, listos para el relevo`
-                : "";
+            const tieneArmaPropia = stats.pistola || obtenerArmaCuerpoCap2().tiene;
+            const armaEnGuardia = tieneArmaPropia ? "tu arma apoyada" : "un cuchillo de cocina apoyado";
+
+            let notaAliadosSala = "";
+            if (stats.aliados.enzo && stats.aliados.sofia) {
+                notaAliadosSala = `, mientras <b>Enzo</b> y <b>Sofía</b> descansan vestidos sobre el colchón de dos plazas de visitas, listos para el relevo`;
+            } else if (stats.aliados.enzo) {
+                notaAliadosSala = `, mientras <b>Enzo</b> descansa vestido sobre el colchón de dos plazas de visitas, listo para el relevo`;
+            } else if (stats.aliados.sofia) {
+                notaAliadosSala = `, mientras <b>Sofía</b> descansa vestida sobre el colchón de dos plazas de visitas, lista para el relevo`;
+            }
 
             if (stats.vinculo === "familia") {
                 distribucion = `<b>${stats.nom_hijo}</b> por fin logró dormirse en su cama de una plaza después de una tarde al límite; <b>${stats.nom_pareja}</b> se quedó un rato ${parejaTexto("sentado", "sentada")} en el borde de su cama hasta escuchar su respiración pareja y ahora viene en silencio a la sala a hacerte compañía en el primer turno${notaAliadosSala}.`;
             } else if (stats.vinculo === "pareja") {
                 distribucion = `<b>${stats.nom_pareja}</b> está a tu lado junto a la mesa, sin soltar el cuchillo de cocina${notaAliadosSala}.`;
             } else if (hayAliadosSalidaCap2()) {
-                distribucion = `${listarAliadosSalidaCap2()} ${stats.aliados.enzo && stats.aliados.sofia ? "duermen cortado" : "duerme cortado"} en las piezas mientras vos sostenés el primer turno en el sofá de la sala, con la espalda apoyada en la pared y el arma cruzada sobre las rodillas.`;
+                distribucion = `${listarAliadosSalidaCap2()} ${sonVariosAliadosSalidaCap2() ? "duermen cortado" : "duerme cortado"} en las piezas mientras vos sostenés el primer turno en el sofá de la sala, con la espalda apoyada en la pared y ${armaEnGuardia} sobre las rodillas.`;
             } else {
-                distribucion = `Estás ${p("solo", "sola")} en el sofá de la sala, con las zapatillas puestas y el arma apoyada sobre los muslos, escuchando tu propia respiración en el silencio de las paredes de madera.`;
+                distribucion = `Estás ${p("solo", "sola")} en el sofá de la sala, con las zapatillas puestas y ${armaEnGuardia} sobre los muslos, escuchando tu propia respiración en el silencio de las paredes de madera.`;
             }
 
             const luzAmbiente = stats.guardia_noche_cap2 === "oscuras"
@@ -2898,10 +2979,13 @@ Object.assign(escenas, {
                 ? `las chapas y bloques del frente`
                 : `la madera desnuda de la puerta`;
 
+            const tieneArmaPropia = stats.pistola || obtenerArmaCuerpoCap2().tiene;
+            const objetoApretado = tieneArmaPropia ? "de tu arma" : "del mango del cuchillo";
+
             return `Dos segundos después, el aire húmedo de la noche vibra entero. Desde el borde sur de Aeroclub —mucho más cerca que anoche— sube un <b>aullido grave, largo y brutal</b> que hace temblar suavemente el vidrio de la ventana de tu sala y te afloja el estómago. No es un perro. No es el chillido agudo de un vecino infectado. Es el llamado profundo del que comanda la purga.<br><br>
             El aullido se apaga.<br><br>
             Y detrás cae un <b>silencio total, espeso, insoportable</b>.<br><br>
-            Apretás los dedos alrededor de tu arma hasta que te duelen los nudillos${gestoPareja}. Contás mentalmente esperando el golpe seco contra <b>${barreraFrente}</b>. Esperás pasos en el ripio. Esperás el chirrido del alambre.<br><br>
+            Apretás los dedos alrededor ${objetoApretado} hasta que te duelen los nudillos${gestoPareja}. Contás mentalmente esperando el golpe seco contra <b>${barreraFrente}</b>. Esperás pasos en el ripio. Esperás el chirrido del alambre.<br><br>
             Pasa un minuto entero. Pasan dos.<br><br>
             <b>No golpea nadie.</b><br><br>
             Solo el crujido lento de una tabla de madera enfriándose con el rocío de la noche... y la certeza helada, mucho peor que un ataque directo, de que afuera siguen caminando, que ya saben dónde está cada casa viva del barrio y que el silencio de esta noche es apenas la respiración honda antes de que se desate la tormenta.`;
@@ -2926,7 +3010,10 @@ Object.assign(escenas, {
                 bloqueRefugio = `Las chapas clavadas en las ventanas y el parapeto bajo del frente te compran segundos vitales si algo intenta entrar esta noche, pero sabés que es un parche a medio camino. Y en la cocina, el agua y la comida apenas alcanzan para estirar el fin de semana.`;
             } else {
                 const adentro = estaSoloCasa() ? `tu propia garganta` : `los que duermen adentro`;
-                bloqueRefugio = `En la cocina hay agua potable, comida y medicamentos para aguantar días ${sCasa(p("encerrado", "encerrada"), "encerrados")} sin morir de sed ni de infección. Pero cada crujido de la madera te recuerda el precio que pagaste hoy: el terreno de treinta por treinta y cinco sigue abierto de par en par, y entre la oscuridad de afuera y ${adentro} solo hay dos centímetros de machimbre.`;
+                const nivelProvisiones = stats.provisiones_mayorista === "completo"
+                    ? `agua potable, comida y medicamentos para aguantar días ${sCasa(p("encerrado", "encerrada"), "encerrados")} sin morir de sed ni de infección`
+                    : `agua potable y medicamentos para pasar los próximos días, aunque la comida seca quedó justa`;
+                bloqueRefugio = `En la cocina hay ${nivelProvisiones}. Pero cada crujido de la madera te recuerda el precio que pagaste hoy: el terreno de treinta por treinta y cinco sigue abierto de par en par, y entre la oscuridad de afuera y ${adentro} solo hay dos centímetros de machimbre.`;
             }
 
             // Bloque 2: El peso de las personas
@@ -2934,9 +3021,11 @@ Object.assign(escenas, {
             if (stats.milagros_destino === "entregada_monte") {
                 ecosPersonas.push(`Te cierra el pecho recordar el portón doblado de Itaembé Miní y la mirada rota de <b>Milagros</b> corriendo hacia la pared negra del monte. No murió ahí; se entregó. Y en el fondo sabés que esa herida no se cerró todavía.`);
             } else if (stats.milagros_destino === "yasi_yatere") {
-                ecosPersonas.push(`La culpa te quema como ácido en el estómago. El lugar vacío donde durmió anoche, la puerta trasera destrabada y esa risa perdida detrás de los bananales al son del silbido de la siesta no se te van a borrar nunca de la cabeza.`);
+                const lugarMili = stats.llego_de_dia ? `El lugar vacío en la punta del sofá` : `El lugar vacío donde durmió anoche`;
+                ecosPersonas.push(`La culpa te quema como ácido en el estómago. ${lugarMili}, la puerta trasera destrabada y esa risa perdida detrás de los bananales al son del silbido de la siesta no se te van a borrar nunca de la cabeza.`);
             } else if (stats.milagros_llevada_jueves === true) {
-                ecosPersonas.push(`En medio de tanta ruina, un solo alivio te sostiene ${p("entero", "entera")}: anoche te jugaste el cuero en Quaranta, y <b>Milagros</b> está viva detrás de un portón cerrado con su madre y sus hermanos.`);
+                const cuandoQuaranta = stats.llego_de_dia ? `esta mañana` : `anoche`;
+                ecosPersonas.push(`En medio de tanta ruina, un solo alivio te sostiene ${p("entero", "entera")}: ${cuandoQuaranta} te jugaste el cuero en Quaranta, y <b>Milagros</b> está viva detrás de un portón cerrado con su madre y sus hermanos.`);
             }
 
             if (stats.fernando_vivo_aeroclub) {
@@ -3106,7 +3195,7 @@ Object.assign(escenas, {
                 • <b>Destino de Fernando:</b> ${estadoFernando}<br>
                 • <b>Contacto humano en la zona:</b> ${contactoTexto}<br>
                 • <b>Equipo destacado:</b> ${equipo.length ? equipo.join(", ") : "Manos vacías"}<br>
-                • <b>Cuaderno de Campo:</b> ${cuadernoLista.join(", ")}
+                • <b>Cuaderno de Campo:</b> ${cuadernoLista.length ? cuadernoLista.join(", ") : "Sin registros"}
             </div>`;
         },
         opciones: [
