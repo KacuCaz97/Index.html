@@ -880,3 +880,28 @@ body:not(.en-portada) #barra-herramientas {
     font-size: 1rem;
     padding: 11px 20px;
 }
+
+/* ============================================================================
+   AJUSTE FINO DE LEGIBILIDAD SOBRE EL PAPEL VIEJO
+   ============================================================================ */
+body:not(.en-portada)::before {
+    background-image:
+        radial-gradient(circle at center, rgba(22, 7, 7, 0.45) 0%, rgba(10, 3, 3, 0.72) 100%),
+        url("../img/papel_viejo.jpg");
+}
+
+.narrativa {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.intro-derechos,
+.cap-fuente {
+    color: #c9948e;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.intro-saltear,
+.autor {
+    color: #bfa582;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
