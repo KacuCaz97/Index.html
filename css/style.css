@@ -910,3 +910,136 @@ body:not(.en-portada)::before {
     max-width: 680px;
     margin: 0 auto;
 }
+
+/* Columna cómoda en pantalla ancha sin afectar celular */
+#juego-contenedor {
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+/* ============================================================================
+   TRANSICIONES CINEMÁTICAS (EFECTO KEN BURNS)
+   ============================================================================ */
+#cinematica-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9800;
+    background-color: #090303;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+}
+
+#cinematica-overlay.activa {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#cinematica-overlay.saliendo {
+    opacity: 0;
+}
+
+.cinematica-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    will-change: transform;
+}
+
+.cinematica-img.kb-zoom-in {
+    animation: kbZoomIn var(--kb-dur, 4.2s) ease-out forwards;
+}
+
+.cinematica-img.kb-zoom-out {
+    animation: kbZoomOut var(--kb-dur, 4.2s) ease-out forwards;
+}
+
+.cinematica-img.kb-pan-left {
+    animation: kbPanLeft var(--kb-dur, 4.2s) ease-out forwards;
+}
+
+.cinematica-img.kb-pan-right {
+    animation: kbPanRight var(--kb-dur, 4.2s) ease-out forwards;
+}
+
+@keyframes kbZoomIn {
+    from { transform: scale(1.0); }
+    to { transform: scale(1.13); }
+}
+
+@keyframes kbZoomOut {
+    from { transform: scale(1.15); }
+    to { transform: scale(1.02); }
+}
+
+@keyframes kbPanLeft {
+    from { transform: scale(1.12) translateX(2.5%); }
+    to { transform: scale(1.12) translateX(-2.5%); }
+}
+
+@keyframes kbPanRight {
+    from { transform: scale(1.12) translateX(-2.5%); }
+    to { transform: scale(1.12) translateX(2.5%); }
+}
+
+.cinematica-velo {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at center, rgba(10, 3, 3, 0.08) 35%, rgba(6, 2, 2, 0.72) 100%),
+        linear-gradient(to top, rgba(9, 3, 3, 0.94) 0%, rgba(9, 3, 3, 0.45) 26%, rgba(9, 3, 3, 0) 55%);
+}
+
+.cinematica-pie {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 24px 22px 30px;
+    text-align: center;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.cinematica-texto {
+    max-width: 520px;
+    margin: 0 auto 14px auto;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    line-height: 1.45;
+    color: #e8dcc8;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    opacity: 0;
+    animation: aparecerSuave 0.8s ease 0.25s forwards;
+}
+
+.cinematica-barra-fondo {
+    width: 160px;
+    height: 3px;
+    background: rgba(196, 153, 92, 0.25);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 0 auto 10px auto;
+}
+
+.cinematica-barra-progreso {
+    width: 0%;
+    height: 100%;
+    background: #c4995c;
+    animation: llenarBarraIntro var(--kb-dur, 4.2s) linear forwards;
+}
+
+.cinematica-saltear {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #bfa582;
+    opacity: 0.8;
+}

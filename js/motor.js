@@ -1,20 +1,23 @@
 // @ts-nocheck
 
 // ============================================================================
-// MOTOR DE RENDERIZADO, CONFIGURACIÓN, AUDIO, EFECTOS, QTE Y CUADERNO
+// MOTOR DE RENDERIZADO, CONFIGURACIÓN, AUDIO, EFECTOS, CINEMÁTICAS, QTE Y CUADERNO
 // ============================================================================
 
 const MODO_TESTER = true; // Cambiar a false para la versión final
 let historialTester = [];
 let modoPerfilTester = "grupo"; // "grupo" (Familia + Aliados) | "solitario"
 
-// Control de temporizadores QTE y pantallas con auto-avance
+// Control de temporizadores QTE, auto-avance y cinemáticas
 let qteTimeout = null;
 let qteInterval = null;
 let qteDelayTimeout = null;
 let autoAvanceTimeout = null;
 let autoAvanceFadeTimeout = null;
 let golpePortadaTimeout = null;
+let cinematicaTimeout = null;
+let cinematicaFadeTimeout = null;
+let cinematicaToken = 0;
 
 function limpiarQTE() {
     if (qteDelayTimeout) {
@@ -28,6 +31,23 @@ function limpiarQTE() {
     if (qteInterval) {
         clearInterval(qteInterval);
         qteInterval = null;
+    }
+}
+
+function limpiarCinematica() {
+    cinematicaToken++;
+    if (cinematicaTimeout) {
+        clearTimeout(cinematicaTimeout);
+        cinematicaTimeout = null;
+    }
+    if (cinematicaFadeTimeout) {
+        clearTimeout(cinematicaFadeTimeout);
+        cinematicaFadeTimeout = null;
+    }
+    const overlay = document.getElementById("cinematica-overlay");
+    if (overlay) {
+        overlay.classList.remove("activa", "saliendo");
+        overlay.onclick = null;
     }
 }
 
@@ -93,6 +113,205 @@ const ConfigJuego = {
         document.body.classList.add(`texto-${this.tamanoTexto}`);
     }
 };
+
+// ============================================================================
+// MAPA DE TRANSICIONES CINEMÁTICAS (SI EL .JPG NO EXISTE AÚN, SE SALTEA SOLA)
+// ============================================================================
+const MAPA_CINEMATICAS = {
+    // Prólogo y Cap. I
+    inicio: {
+        img: "vivo_san_ignacio.jpg",
+        texto: "San Ignacio Miní — Martes, 15:40 hs.",
+        anim: "kb-zoom-in",
+        duracionMs: 4200
+    },
+    miercoles_viaje: {
+        img: "reten_el_alcazar.jpg",
+        texto: "Ruta Nacional 12 — El monte cierra el camino.",
+        anim: "kb-pan-right",
+        duracionMs: 4000
+    },
+
+    // Cap. II: Las 3 bifurcaciones del Aula 504
+    barricada_aula: {
+        img: "aula_barricada.jpg",
+        texto: "«¡Los bancos contra la puerta! ¡Ya!»",
+        anim: "kb-zoom-in",
+        duracionMs: 3600
+    },
+    huida_grupo: {
+        img: "aula_escaleras.jpg",
+        texto: "Treinta pasos bajando a oscuras hacia el estallido.",
+        anim: "kb-zoom-out",
+        duracionMs: 3600
+    },
+    huir_solo: {
+        img: "montoya_molinetes.jpg",
+        texto: "La masa es una trampa. Bajás los cinco pisos solo.",
+        anim: "kb-zoom-in",
+        duracionMs: 3600
+    },
+
+    // Cap. III: Escape por Posadas
+    galeria_via_del_sol: {
+        img: "galeria_oscura.jpg",
+        texto: "Galería Vía del Sol — Persianas bajas y vidrios rotos.",
+        anim: "kb-zoom-in",
+        duracionMs: 3600
+    },
+    grupo_axion: {
+        img: "galeria_oscura.jpg",
+        texto: "Cruzan Ayacucho hacia la boca oscura de la galería.",
+        anim: "kb-zoom-in",
+        duracionMs: 3600
+    },
+    sigilo_motos: {
+        img: "plaza_caos_moto.jpg",
+        texto: "Calle La Rioja — Plaza San Martín arde frente a tu moto.",
+        anim: "kb-pan-left",
+        duracionMs: 3800
+    },
+    grupo_fiorino_cordoba: {
+        img: "fiorino_cordoba.jpg",
+        texto: "Calle Córdoba — Corriendo a ciegas hacia la Fiorino.",
+        anim: "kb-pan-right",
+        duracionMs: 3800
+    },
+
+    // Cap. IV: Llegada a Aeroclub
+    llegada_aeroclub_rapida: {
+        img: "casa_aeroclub.jpg",
+        texto: "Barrio Aeroclub — Dos centímetros de machimbre frente al monte.",
+        anim: "kb-zoom-out",
+        duracionMs: 3800
+    },
+    llegada_aeroclub_lento: {
+        img: "casa_aeroclub.jpg",
+        texto: "Barrio Aeroclub — Dos centímetros de machimbre frente al monte.",
+        anim: "kb-zoom-out",
+        duracionMs: 3800
+    },
+    llegada_aeroclub_grupo: {
+        img: "casa_aeroclub.jpg",
+        texto: "Barrio Aeroclub — Dos centímetros de machimbre frente al monte.",
+        anim: "kb-zoom-out",
+        duracionMs: 3800
+    },
+
+    // Cap. VII y VIII: Incursiones de la 213 y La Siesta Blanca
+    cap2_corralon_llegada: {
+        img: "corralon_el_amigo.jpg",
+        texto: "Av. 213 y Quaranta — Corralón «El Amigo».",
+        anim: "kb-pan-left",
+        duracionMs: 3800
+    },
+    cap2_mayorista_malavision: {
+        img: "changomas_malavision.jpg",
+        texto: "El calor de noviembre desaparece de golpe bajo el techo gris.",
+        anim: "kb-zoom-in",
+        duracionMs: 4200
+    },
+    cap2_siesta_yasi: {
+        img: "siesta_bananales.jpg",
+        texto: "Todas las chicharras del barrio se callan en el mismo segundo.",
+        anim: "kb-zoom-in",
+        duracionMs: 4200
+    }
+};
+
+function asegurarOverlayCinematica() {
+    let overlay = document.getElementById("cinematica-overlay");
+    if (overlay) return overlay;
+
+    overlay = document.createElement("div");
+    overlay.id = "cinematica-overlay";
+    overlay.innerHTML = `
+        <img id="cinematica-img" class="cinematica-img" alt="">
+        <div class="cinematica-velo"></div>
+        <div class="cinematica-pie">
+            <div id="cinematica-texto" class="cinematica-texto"></div>
+            <div class="cinematica-barra-fondo">
+                <div id="cinematica-barra" class="cinematica-barra-progreso"></div>
+            </div>
+            <div class="cinematica-saltear">Tocá para continuar</div>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+    return overlay;
+}
+
+function mostrarCinematica(cfg, alTerminar) {
+    if (!cfg || !cfg.img) {
+        alTerminar();
+        return;
+    }
+
+    const miToken = ++cinematicaToken;
+    const precarga = new Image();
+
+    precarga.onerror = () => {
+        if (miToken !== cinematicaToken) return;
+        alTerminar();
+    };
+
+    precarga.onload = () => {
+        if (miToken !== cinematicaToken) return;
+
+        const overlay = asegurarOverlayCinematica();
+        const imgEl = document.getElementById("cinematica-img");
+        const txtEl = document.getElementById("cinematica-texto");
+        const barraEl = document.getElementById("cinematica-barra");
+
+        const duracion = cfg.duracionMs || 3800;
+        const animClase = cfg.anim || "kb-zoom-in";
+
+        overlay.style.setProperty("--kb-dur", `${duracion}ms`);
+        imgEl.src = precarga.src;
+        imgEl.className = "cinematica-img";
+        void imgEl.offsetWidth;
+        imgEl.classList.add(animClase);
+
+        txtEl.innerText = typeof cfg.texto === "function" ? cfg.texto() : (cfg.texto || "");
+        txtEl.style.display = txtEl.innerText ? "block" : "none";
+
+        barraEl.style.animation = "none";
+        void barraEl.offsetWidth;
+        barraEl.style.animation = "";
+
+        overlay.classList.remove("saliendo");
+        overlay.classList.add("activa");
+
+        let cerrando = false;
+        const tiempoInicio = Date.now();
+
+        const cerrarAhora = () => {
+            if (cerrando || miToken !== cinematicaToken) return;
+            cerrando = true;
+            if (cinematicaTimeout) {
+                clearTimeout(cinematicaTimeout);
+                cinematicaTimeout = null;
+            }
+            overlay.onclick = null;
+            overlay.classList.add("saliendo");
+
+            cinematicaFadeTimeout = setTimeout(() => {
+                if (miToken !== cinematicaToken) return;
+                overlay.classList.remove("activa", "saliendo");
+                alTerminar();
+            }, 430);
+        };
+
+        overlay.onclick = () => {
+            // Margen de 350ms para que el toque del botón anterior no la saltee accidentalmente
+            if (Date.now() - tiempoInicio < 350) return;
+            cerrarAhora();
+        };
+
+        cinematicaTimeout = setTimeout(cerrarAhora, Math.max(1200, duracion - 430));
+    };
+
+    precarga.src = `img/${cfg.img}`;
+}
 
 // ============================================================================
 // NIVELACIÓN DE VOLUMEN POR PISTA (1.0 = normal | < 1 baja | > 1 sube)
@@ -1459,6 +1678,7 @@ function inicializarEventosConfig() {
 function cargarEscena(id, desdeGuardado = false, forzarNuevaPagina = false) {
     limpiarQTE();
     limpiarAutoAvance();
+    limpiarCinematica();
 
     let idReal = typeof id === "function" ? id() : id;
     const escenaActual = escenas[idReal];
@@ -1490,7 +1710,7 @@ function cargarEscena(id, desdeGuardado = false, forzarNuevaPagina = false) {
         ? escenaActual.esMuerte()
         : !!escenaActual.esMuerte;
 
-    // Música de fondo (admite string o función; prioriza la declarada en la escena)
+    // Música de fondo (entra ya durante la cinemática para dar clima)
     const pistaEscena = typeof escenaActual.musica === "function"
         ? escenaActual.musica()
         : escenaActual.musica;
@@ -1499,206 +1719,217 @@ function cargarEscena(id, desdeGuardado = false, forzarNuevaPagina = false) {
         AudioMotor.reproducirMusica(pista);
     }
 
-    // Efectos al entrar a escena
-    const efectoAutoEntrada = escenaActual.efectoEntrada || MAPA_EFECTOS_ENTRADA[idReal];
-    if (esPantallaMuerte) {
-        dispararEfecto("muerte");
-    } else if (efectoAutoEntrada) {
-        dispararEfecto(efectoAutoEntrada);
-    }
-
-    // Guarda automáticamente en escenas vivas (no guarda en intro, portada, muerte ni QTE)
-    if (!esPortada && !escenaActual.noGuardar && !esPantallaMuerte && !escenaActual.temporizadorMs) {
-        guardarPartida(idReal);
-    }
-
-    actualizarBotonCuaderno(idReal);
-
-    const contenedorHistoria = document.getElementById("historia");
-    const contenedorOpciones = document.getElementById("opciones");
-
-    contenedorHistoria.onclick = null;
-    contenedorOpciones.innerHTML = "";
-    contenedorOpciones.classList.remove("opciones-tapa");
-    if (escenaActual.animarOpciones) {
-        void contenedorOpciones.offsetWidth;
-        contenedorOpciones.classList.add("opciones-tapa");
-    }
-
-    let textoMostrar = typeof escenaActual.texto === "function" ? escenaActual.texto() : escenaActual.texto;
-    textoMostrar = animarCuentasRegresivas(textoMostrar);
-    textoMostrar = animarOnomatopeyas(textoMostrar);
-
-    if (escenaActual.nuevaPagina || desdeGuardado || forzarNuevaPagina) {
-        contenedorHistoria.innerHTML = `<div class="texto-nuevo">${textoMostrar}</div>`;
-        setTimeout(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, 10);
-    } else {
-        const bloqueId = "bloque-" + Date.now();
-        const sep = escenaActual.continuacion ? "" : `<div class="separador">✥</div>`;
-        contenedorHistoria.innerHTML += `<div id="${bloqueId}">${sep}<div class="texto-nuevo">${textoMostrar}</div></div>`;
-
-        setTimeout(() => {
-            const nuevoBloque = document.getElementById(bloqueId);
-            if (nuevoBloque) {
-                const barra = document.getElementById("barra-herramientas");
-                const margenSuperior = barra ? Math.max(96, barra.offsetHeight + 28) : 96;
-                const destinoY = Math.max(0, nuevoBloque.getBoundingClientRect().top + window.scrollY - margenSuperior);
-                window.scrollTo({ top: destinoY, behavior: "smooth" });
-            }
-        }, 60);
-    }
-
-    // Soporte de auto-avance con fade-out suave (ej. pantalla legal previa)
-    if (escenaActual.autoAvanceMs && escenaActual.destinoAuto) {
-        const avanzarAhora = () => {
-            limpiarAutoAvance();
-            const cont = document.getElementById("juego-contenedor");
-            if (cont) cont.classList.add("pantalla-saliendo");
-            autoAvanceFadeTimeout = setTimeout(() => {
-                cargarEscena(escenaActual.destinoAuto);
-            }, 420);
-        };
-
-        autoAvanceTimeout = setTimeout(avanzarAhora, Math.max(800, escenaActual.autoAvanceMs - 420));
-
-        if (escenaActual.saltearConToque) {
-            contenedorHistoria.style.cursor = "pointer";
-            contenedorHistoria.onclick = () => {
-                contenedorHistoria.style.cursor = "";
-                avanzarAhora();
-            };
+    const renderizarContenidoEscena = () => {
+        // Efectos al entrar a escena
+        const efectoAutoEntrada = escenaActual.efectoEntrada || MAPA_EFECTOS_ENTRADA[idReal];
+        if (esPantallaMuerte) {
+            dispararEfecto("muerte");
+        } else if (efectoAutoEntrada) {
+            dispararEfecto(efectoAutoEntrada);
         }
-    } else {
-        contenedorHistoria.style.cursor = "";
-    }
 
-    // Si es una escena de Combate Rápido (QTE), renderiza el contador (con retardo opcional)
-    if (escenaActual.temporizadorMs) {
-        const duracion = escenaActual.temporizadorMs;
-        const retardo = escenaActual.retardoQteMs || 0;
-        const segundosIniciales = Math.ceil(duracion / 1000);
+        // Guarda automáticamente en escenas vivas (no guarda en intro, portada, muerte ni QTE)
+        if (!esPortada && !escenaActual.noGuardar && !esPantallaMuerte && !escenaActual.temporizadorMs) {
+            guardarPartida(idReal);
+        }
 
-        const cajaQte = document.createElement("div");
-        cajaQte.className = "qte-caja";
-        cajaQte.innerHTML = `
-            <div id="qte-estado" class="qte-estado">${retardo > 0 ? "PREPARATE..." : "¡REACCIONÁ!"}</div>
-            <div id="qte-numero" class="qte-numero ${retardo > 0 ? "qte-pausa" : ""}">${segundosIniciales}</div>
-            <div class="qte-barra-fondo"><div id="qte-barra" class="qte-barra-progreso"></div></div>
-        `;
-        contenedorOpciones.appendChild(cajaQte);
+        actualizarBotonCuaderno(idReal);
 
-        const iniciarCuenta = () => {
-            const numEl = document.getElementById("qte-numero");
-            const estadoEl = document.getElementById("qte-estado");
-            if (numEl) numEl.classList.remove("qte-pausa");
-            if (estadoEl) estadoEl.innerText = "¡REACCIONÁ!";
+        const contenedorHistoria = document.getElementById("historia");
+        const contenedorOpciones = document.getElementById("opciones");
 
-            const inicio = Date.now();
-            qteInterval = setInterval(() => {
-                const restante = Math.max(0, duracion - (Date.now() - inicio));
-                const n = document.getElementById("qte-numero");
-                const b = document.getElementById("qte-barra");
-                if (n) n.innerText = Math.max(1, Math.ceil(restante / 1000));
-                if (b) b.style.width = `${(restante / duracion) * 100}%`;
-            }, 50);
+        contenedorHistoria.onclick = null;
+        contenedorOpciones.innerHTML = "";
+        contenedorOpciones.classList.remove("opciones-tapa");
+        if (escenaActual.animarOpciones) {
+            void contenedorOpciones.offsetWidth;
+            contenedorOpciones.classList.add("opciones-tapa");
+        }
 
-            qteTimeout = setTimeout(() => {
-                limpiarQTE();
-                AudioMotor.detenerEfectosDeEscena();
-                if (escenaActual.alExpirar) {
-                    cargarEscena(escenaActual.alExpirar);
-                }
-            }, duracion);
-        };
+        let textoMostrar = typeof escenaActual.texto === "function" ? escenaActual.texto() : escenaActual.texto;
+        textoMostrar = animarCuentasRegresivas(textoMostrar);
+        textoMostrar = animarOnomatopeyas(textoMostrar);
 
-        if (retardo > 0) {
-            qteDelayTimeout = setTimeout(iniciarCuenta, retardo);
+        if (escenaActual.nuevaPagina || desdeGuardado || forzarNuevaPagina) {
+            contenedorHistoria.innerHTML = `<div class="texto-nuevo">${textoMostrar}</div>`;
+            setTimeout(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, 10);
         } else {
-            iniciarCuenta();
+            const bloqueId = "bloque-" + Date.now();
+            const sep = escenaActual.continuacion ? "" : `<div class="separador">✥</div>`;
+            contenedorHistoria.innerHTML += `<div id="${bloqueId}">${sep}<div class="texto-nuevo">${textoMostrar}</div></div>`;
+
+            setTimeout(() => {
+                const nuevoBloque = document.getElementById(bloqueId);
+                if (nuevoBloque) {
+                    const barra = document.getElementById("barra-herramientas");
+                    const margenSuperior = barra ? Math.max(96, barra.offsetHeight + 28) : 96;
+                    const destinoY = Math.max(0, nuevoBloque.getBoundingClientRect().top + window.scrollY - margenSuperior);
+                    window.scrollTo({ top: destinoY, behavior: "smooth" });
+                }
+            }, 60);
         }
-    }
 
-    if (escenaActual.opciones) {
-        let opcionesArreglo = typeof escenaActual.opciones === "function" ? escenaActual.opciones() : escenaActual.opciones;
+        // Soporte de auto-avance con fade-out suave (ej. pantalla legal previa)
+        if (escenaActual.autoAvanceMs && escenaActual.destinoAuto) {
+            const avanzarAhora = () => {
+                limpiarAutoAvance();
+                const cont = document.getElementById("juego-contenedor");
+                if (cont) cont.classList.add("pantalla-saliendo");
+                autoAvanceFadeTimeout = setTimeout(() => {
+                    cargarEscena(escenaActual.destinoAuto);
+                }, 420);
+            };
 
-        opcionesArreglo.forEach(opcion => {
-            const boton = document.createElement("button");
-            const textoBtn = typeof opcion.texto === "function" ? opcion.texto() : opcion.texto;
-            const estaBloqueada = typeof opcion.bloqueada === "function" ? opcion.bloqueada() : !!opcion.bloqueada;
+            autoAvanceTimeout = setTimeout(avanzarAhora, Math.max(800, escenaActual.autoAvanceMs - 420));
 
-            if (estaBloqueada) {
-                const motivo = typeof opcion.motivoBloqueo === "function"
-                    ? opcion.motivoBloqueo()
-                    : (opcion.motivoBloqueo || "");
-                boton.disabled = true;
-                boton.className = "boton-decision boton-bloqueado";
-                boton.innerHTML = `<span class="candado-icono">🔒</span><span class="texto-tachado">${textoBtn}</span>${motivo ? `<span class="motivo-bloqueo">${motivo}</span>` : ""}`;
-            } else {
-                boton.innerText = textoBtn;
-                boton.className = escenaActual.temporizadorMs ? "boton-decision boton-qte" : "boton-decision";
-
-                boton.onclick = () => {
-                    limpiarQTE();
-                    limpiarAutoAvance();
-                    AudioMotor.desbloquearEnPrimerToque();
-
-                    if (MODO_TESTER && !esPortada && !escenaActual.noGuardar && !escenaActual.temporizadorMs) {
-                        historialTester.push({
-                            escena: idReal,
-                            stats: JSON.parse(JSON.stringify(stats))
-                        });
-                        if (historialTester.length > 40) historialTester.shift();
-                    }
-
-                    if (opcion.guardarDatos) opcion.guardarDatos();
-                    if (opcion.accion) opcion.accion();
-
-                    if (!opcion.mantenerEfectos) AudioMotor.detenerEfectosDeEscena();
-
-                    const destinoFinal = typeof opcion.destino === "function" ? opcion.destino() : opcion.destino;
-                    const escenaDestino = escenas[destinoFinal];
-                    const destinoEsMuerte = escenaDestino
-                        ? (typeof escenaDestino.esMuerte === "function" ? escenaDestino.esMuerte() : !!escenaDestino.esMuerte)
-                        : false;
-
-                    const efecto = opcion.efecto || detectarEfectoAutoCap1(idReal, destinoFinal);
-                    if (efecto && !destinoEsMuerte) dispararEfecto(efecto);
-
-                    cargarEscena(destinoFinal, !!opcion.desdeGuardado, esPantallaMuerte);
+            if (escenaActual.saltearConToque) {
+                contenedorHistoria.style.cursor = "pointer";
+                contenedorHistoria.onclick = () => {
+                    contenedorHistoria.style.cursor = "";
+                    avanzarAhora();
                 };
             }
+        } else {
+            contenedorHistoria.style.cursor = "";
+        }
 
-            contenedorOpciones.appendChild(boton);
-        });
-    }
+        // Si es una escena de Combate Rápido (QTE), renderiza el contador (con retardo opcional)
+        if (escenaActual.temporizadorMs) {
+            const duracion = escenaActual.temporizadorMs;
+            const retardo = escenaActual.retardoQteMs || 0;
+            const segundosIniciales = Math.ceil(duracion / 1000);
 
-    // Índice de capítulos para testers en la portada
-    if (MODO_TESTER && idReal === "tapa") {
-        renderizarIndiceTester(contenedorOpciones);
-    }
+            const cajaQte = document.createElement("div");
+            cajaQte.className = "qte-caja";
+            cajaQte.innerHTML = `
+                <div id="qte-estado" class="qte-estado">${retardo > 0 ? "PREPARATE..." : "¡REACCIONÁ!"}</div>
+                <div id="qte-numero" class="qte-numero ${retardo > 0 ? "qte-pausa" : ""}">${segundosIniciales}</div>
+                <div class="qte-barra-fondo"><div id="qte-barra" class="qte-barra-progreso"></div></div>
+            `;
+            contenedorOpciones.appendChild(cajaQte);
 
-    // Botón temporal para testers (restaura escena y stats exactos del paso anterior)
-    if (MODO_TESTER && historialTester.length > 0 && !esPortada && !escenaActual.noGuardar && !escenaActual.temporizadorMs) {
-        const btnVolver = document.createElement("button");
-        btnVolver.innerText = "← Volver atrás (Modo Tester)";
-        btnVolver.className = "boton-decision";
-        btnVolver.style.marginTop = "22px";
-        btnVolver.style.opacity = "0.75";
-        btnVolver.style.fontSize = "0.9rem";
-        btnVolver.style.borderStyle = "dashed";
+            const iniciarCuenta = () => {
+                const numEl = document.getElementById("qte-numero");
+                const estadoEl = document.getElementById("qte-estado");
+                if (numEl) numEl.classList.remove("qte-pausa");
+                if (estadoEl) estadoEl.innerText = "¡REACCIONÁ!";
 
-        btnVolver.onclick = () => {
-            limpiarQTE();
-            limpiarAutoAvance();
-            AudioMotor.detenerEfectosDeEscena();
-            const anterior = historialTester.pop();
-            if (anterior) {
-                stats = anterior.stats;
-                cargarEscena(anterior.escena, true);
+                const inicio = Date.now();
+                qteInterval = setInterval(() => {
+                    const restante = Math.max(0, duracion - (Date.now() - inicio));
+                    const n = document.getElementById("qte-numero");
+                    const b = document.getElementById("qte-barra");
+                    if (n) n.innerText = Math.max(1, Math.ceil(restante / 1000));
+                    if (b) b.style.width = `${(restante / duracion) * 100}%`;
+                }, 50);
+
+                qteTimeout = setTimeout(() => {
+                    limpiarQTE();
+                    AudioMotor.detenerEfectosDeEscena();
+                    if (escenaActual.alExpirar) {
+                        cargarEscena(escenaActual.alExpirar);
+                    }
+                }, duracion);
+            };
+
+            if (retardo > 0) {
+                qteDelayTimeout = setTimeout(iniciarCuenta, retardo);
+            } else {
+                iniciarCuenta();
             }
-        };
+        }
 
-        contenedorOpciones.appendChild(btnVolver);
+        if (escenaActual.opciones) {
+            let opcionesArreglo = typeof escenaActual.opciones === "function" ? escenaActual.opciones() : escenaActual.opciones;
+
+            opcionesArreglo.forEach(opcion => {
+                const boton = document.createElement("button");
+                const textoBtn = typeof opcion.texto === "function" ? opcion.texto() : opcion.texto;
+                const estaBloqueada = typeof opcion.bloqueada === "function" ? opcion.bloqueada() : !!opcion.bloqueada;
+
+                if (estaBloqueada) {
+                    const motivo = typeof opcion.motivoBloqueo === "function"
+                        ? opcion.motivoBloqueo()
+                        : (opcion.motivoBloqueo || "");
+                    boton.disabled = true;
+                    boton.className = "boton-decision boton-bloqueado";
+                    boton.innerHTML = `<span class="candado-icono">🔒</span><span class="texto-tachado">${textoBtn}</span>${motivo ? `<span class="motivo-bloqueo">${motivo}</span>` : ""}`;
+                } else {
+                    boton.innerText = textoBtn;
+                    boton.className = escenaActual.temporizadorMs ? "boton-decision boton-qte" : "boton-decision";
+
+                    boton.onclick = () => {
+                        limpiarQTE();
+                        limpiarAutoAvance();
+                        AudioMotor.desbloquearEnPrimerToque();
+
+                        if (MODO_TESTER && !esPortada && !escenaActual.noGuardar && !escenaActual.temporizadorMs) {
+                            historialTester.push({
+                                escena: idReal,
+                                stats: JSON.parse(JSON.stringify(stats))
+                            });
+                            if (historialTester.length > 40) historialTester.shift();
+                        }
+
+                        if (opcion.guardarDatos) opcion.guardarDatos();
+                        if (opcion.accion) opcion.accion();
+
+                        if (!opcion.mantenerEfectos) AudioMotor.detenerEfectosDeEscena();
+
+                        const destinoFinal = typeof opcion.destino === "function" ? opcion.destino() : opcion.destino;
+                        const escenaDestino = escenas[destinoFinal];
+                        const destinoEsMuerte = escenaDestino
+                            ? (typeof escenaDestino.esMuerte === "function" ? escenaDestino.esMuerte() : !!escenaDestino.esMuerte)
+                            : false;
+
+                        const efecto = opcion.efecto || detectarEfectoAutoCap1(idReal, destinoFinal);
+                        if (efecto && !destinoEsMuerte) dispararEfecto(efecto);
+
+                        cargarEscena(destinoFinal, !!opcion.desdeGuardado, esPantallaMuerte);
+                    };
+                }
+
+                contenedorOpciones.appendChild(boton);
+            });
+        }
+
+        // Índice de capítulos para testers en la portada
+        if (MODO_TESTER && idReal === "tapa") {
+            renderizarIndiceTester(contenedorOpciones);
+        }
+
+        // Botón temporal para testers (restaura escena y stats exactos del paso anterior)
+        if (MODO_TESTER && historialTester.length > 0 && !esPortada && !escenaActual.noGuardar && !escenaActual.temporizadorMs) {
+            const btnVolver = document.createElement("button");
+            btnVolver.innerText = "← Volver atrás (Modo Tester)";
+            btnVolver.className = "boton-decision";
+            btnVolver.style.marginTop = "22px";
+            btnVolver.style.opacity = "0.75";
+            btnVolver.style.fontSize = "0.9rem";
+            btnVolver.style.borderStyle = "dashed";
+
+            btnVolver.onclick = () => {
+                limpiarQTE();
+                limpiarAutoAvance();
+                limpiarCinematica();
+                AudioMotor.detenerEfectosDeEscena();
+                const anterior = historialTester.pop();
+                if (anterior) {
+                    stats = anterior.stats;
+                    cargarEscena(anterior.escena, true);
+                }
+            };
+
+            contenedorOpciones.appendChild(btnVolver);
+        }
+    };
+
+    // Transición cinemática previa si la escena tiene imagen asignada y es avance normal
+    const cinematicaCfg = escenaActual.cinematica || MAPA_CINEMATICAS[idReal];
+    if (cinematicaCfg && !desdeGuardado && !forzarNuevaPagina && !escenaActual.temporizadorMs) {
+        mostrarCinematica(cinematicaCfg, renderizarContenidoEscena);
+    } else {
+        renderizarContenidoEscena();
     }
 }
 
